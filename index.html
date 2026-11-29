@@ -2576,7 +2576,7 @@ label.tsi{cursor:pointer}
   const overdue=t=>!t.done&&!!t.due&&(t.due<TODAY||(t.due===TODAY&&!!t.time&&t.time<nowHM()));
   const k9=v=>v||'9999';
   const hasOrd=t=>typeof t.ord==='number';
-  const tsort=(a,b)=>k9(a.due)<k9(b.due)?-1:k9(a.due)>k9(b.due)?1:(hasOrd(a)!==hasOrd(b)?(hasOrd(a)?-1:1):hasOrd(a)&&a.ord!==b.ord?a.ord-b.ord:k9(a.time)<k9(b.time)?-1:k9(a.time)>k9(b.time)?1:((b.pri||0)-(a.pri||0)||(a.created||0)-(b.created||0)));
+  const tsort=(a,b)=>k9(a.due)<k9(b.due)?-1:k9(a.due)>k9(b.due)?1:((b.pri||0)!==(a.pri||0))?(b.pri||0)-(a.pri||0):(hasOrd(a)!==hasOrd(b)?(hasOrd(a)?-1:1):hasOrd(a)&&a.ord!==b.ord?a.ord-b.ord:k9(a.time)<k9(b.time)?-1:k9(a.time)>k9(b.time)?1:((b.pri||0)-(a.pri||0)||(a.created||0)-(b.created||0)));
 
   /* quick add: 내일 3시 회의 !높음 #업무 */
   const KWD={'일':0,'월':1,'화':2,'수':3,'목':4,'금':5,'토':6};
