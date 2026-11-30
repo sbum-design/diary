@@ -3038,19 +3038,20 @@ label.tsi{cursor:pointer}
     const tags=L.filter(x=>x.k.startsWith('g:'));
     const lform=S.addingList?`<form class="sform" id="listForm"><input id="listName" placeholder="목록 이름" maxlength="20" autocomplete="off"><button class="btn dark sm" type="submit">추가</button></form>`:'';
     const wN=works().filter(w=>wStat(w)==='doing').length;
-    const inLf=['today','week','all','inbox','done'].includes(S.tl)||/^(l|g):/.test(S.tl||'');
+    const inLf=['today','week','all','inbox','done','quest','books'].includes(S.tl)||/^(l|g):/.test(S.tl||'');
     const lfBtn=`<button class="si lfb ${S.lfold&&inLf?'on':''}" data-act="lfold" aria-expanded="${!S.lfold}" title="${S.lfold?'할 일 목록 펼치기':'할 일 목록 접기'}">${icon(S.lfold?'chevr':'chev')}<span>목록</span></button>`;
     if(mini)return `${tog}<div class="sgrp">
         ${calIt}
         ${it('dash',icon('dash'),'대시보드')}
         ${it('work',icon('brief'),'포트폴리오',wN)}
         ${it('review',icon('review'),'회고')}
-        ${it('quest',icon('trophy'),'레벨')}
-        ${it('books',icon('book'),'서재')}
         ${it('pay',icon('wallet'),'급여')}
         ${it('pdf',icon('pdfi'),'PDF')}
         ${lfBtn}
       </div>${S.lfold?'':`<div class="sgrp lfgrp">
+        ${it('quest',icon('trophy'),'레벨')}
+        ${it('books',icon('book'),'서재')}
+      </div><div class="sdiv"></div><div class="sgrp lfgrp">
         ${it('today',dayIc(+TODAY.slice(8)),'오늘',by('today'))}
         ${it('week',dayIc(WDK[parse(TODAY).getDay()]),'7일',by('week'))}
         ${it('all',icon('stack'),'전체',by('all'))}
@@ -3063,13 +3064,14 @@ label.tsi{cursor:pointer}
         ${it('dash',icon('dash'),'대시보드')}
         ${it('work',icon('brief'),'업무 포트폴리오',wN)}
         ${it('review',icon('review'),'주간 회고')}
-        ${it('quest',icon('trophy'),'레벨')}
-        ${it('books',icon('book'),'서재')}
         ${it('pay',icon('wallet'),'급여')}
         ${it('pdf',icon('pdfi'),'PDF 줄이기')}
       </div>
       <div class="sgrp">${lfBtn}</div>
       ${S.lfold&&!S.addingList?'':`<div class="sgrp lfgrp">
+        ${it('quest',icon('trophy'),'레벨')}
+        ${it('books',icon('book'),'서재')}
+      </div><div class="sgrp lfgrp">
         ${it('all',icon('stack'),'전체',by('all'))}
         ${it('today',dayIc(+TODAY.slice(8)),'오늘',by('today'))}
         ${it('week',dayIc(WDK[parse(TODAY).getDay()]),'다음 7일',by('week'))}
