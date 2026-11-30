@@ -139,12 +139,14 @@ kbd.kc.w{min-width:46px}
 #attv{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;cursor:zoom-out}
 #attv img{max-width:100%;max-height:calc(100vh - 90px);object-fit:contain;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.5);cursor:default}
 #attv .attvb{display:flex;gap:14px;align-items:center;color:#fff;font-size:.85rem}#attv .attvb b{opacity:.7;font-weight:600}#attv .attvb button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:8px;padding:5px 10px;font:inherit;cursor:pointer}
-.pdfw{display:grid;gap:8px}.pdfw iframe{width:100%;height:calc(100vh - 190px);min-height:560px;border:1px solid var(--rule);border-radius:16px;background:#fff}
+.pdfw{display:grid;gap:8px}#pdfslot{width:100%;height:calc(100vh - 190px);min-height:560px;border-radius:16px}
+#pdfhost{position:absolute;z-index:5;border-radius:16px;overflow:hidden;border:1px solid var(--rule)}#pdfhost iframe{width:100%;height:100%;border:0;display:block}
 .qwb{border:0;font:inherit;font-size:.78rem;font-weight:700;padding:3px 9px;border-radius:99px;cursor:pointer}.qwb .qwe{font-style:normal;font-weight:600;opacity:.7;margin-left:4px;font-size:.7rem}.qwb:hover .qwe{opacity:1}
 .qwb.ghost{background:none;border:1px dashed var(--rule);color:var(--ink-3)}.qwb.ghost:hover{color:var(--ac);border-color:var(--ac)}
 .qwx{border:0;background:none;color:var(--ink-3);font-size:1rem;line-height:1;padding:0 4px;cursor:pointer}.qwx:hover{color:var(--ink)}
 .qwl{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;padding:8px;margin-top:4px;border:1px solid var(--rule);border-radius:12px;background:var(--page);max-height:220px;overflow:auto}
 .qwl button{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--rule);background:var(--fill);color:var(--ink-2);border-radius:99px;padding:4px 10px;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer}.qwl button:hover{border-color:var(--ac);color:var(--ac)}.qwl button.on{background:var(--ac);border-color:var(--ac);color:var(--on-ac)}
+.qwl .qwadd{border-style:dashed;background:none;color:var(--ink-3)}.qwn{display:inline-flex;gap:6px;align-items:center;flex:1 1 260px}.qwn input{flex:1;min-width:0;border:1px solid var(--ac);border-radius:99px;padding:5px 12px;background:var(--fill);color:var(--ink);font:inherit;font-size:.8rem}
 .skins{display:flex;flex-wrap:wrap;gap:8px}.skb{display:flex;flex-direction:column;align-items:center;gap:4px;border:2px solid transparent;border-radius:12px;padding:5px 6px;background:none;cursor:pointer;font-size:.74rem;color:var(--ink-2)}.skb[aria-pressed=true]{border-color:var(--ac);color:var(--ink)}.skb i{display:block;width:38px;height:28px;border-radius:8px;border:1px solid rgba(0,0,0,.08);background:linear-gradient(90deg,var(--a) 0 32%,var(--b) 32% 78%,var(--c) 78%)}
 select option,select optgroup{background:var(--page);color:var(--ink)}
 html[data-theme=dark] select option:checked{background:var(--ac-soft);color:#fff}
@@ -2723,7 +2725,7 @@ label.tsi{cursor:pointer}
     if(e.work&&S.docs[e.work])out.push(`<button type="button" class="qw qwb" data-act="qwpick" title="업무 바꾸기">${icon('brief')}${esc(workName(e.work))}${e.workHow==='auto'?' · 자동 연결':e.workHow==='ctx'?' · 열어 둔 업무':''}<i class="qwe">바꾸기 ⌄</i></button><button type="button" class="qwx" data-act="mm-work" data-v="" title="업무 연결 빼기" aria-label="업무 연결 빼기">×</button>`);
     else if(e.workHow==='miss')out.push(`<span class="qw">${icon('plus')}새 업무 '${esc(e.p.wq)}' 만들어 연결</span>`);
     else if(ws.length)out.push(`<button type="button" class="qw qwb ghost" data-act="qwpick">${icon('brief')}업무 연결 ⌄</button>`);
-    if(S.qwPick&&ws.length)out.push(`<div class="qwl" role="listbox">${ws.sort((a,b)=>(b.created||0)-(a.created||0)).map(w=>`<button type="button" class="${e.work===w.id?'on':''}" data-act="mm-work" data-v="${w.id}">${icon('brief')}${esc(w.title||'(제목 없음)')}</button>`).join('')}<button type="button" class="${S.qa.work===''?'on':''}" data-act="mm-work" data-v="">연결 안 함</button>${S.qa.work!=null?`<button type="button" data-act="mm-work" data-v="auto">자동으로</button>`:''}</div>`);
+    if(S.qwPick&&ws.length)out.push(`<div class="qwl" role="listbox">${ws.sort((a,b)=>(b.created||0)-(a.created||0)).map(w=>`<button type="button" class="${e.work===w.id?'on':''}" data-act="mm-work" data-v="${w.id}">${icon('brief')}${esc(w.title||'(제목 없음)')}</button>`).join('')}<button type="button" class="${S.qa.work===''?'on':''}" data-act="mm-work" data-v="">연결 안 함</button>${S.qa.work!=null?`<button type="button" data-act="mm-work" data-v="auto">자동으로</button>`:''}${S.qwNew?`<span class="qwn"><input id="qwNewName" placeholder="새 업무 이름 → Enter" autocomplete="off" enterkeyhint="done"><button type="button" class="on" data-act="qwnewok">만들기</button><button type="button" data-act="qwnew">취소</button></span>`:`<button type="button" class="qwadd" data-act="qwnew">＋ 새 업무</button>`}</div>`);
     return out.join('');
   }
   function composer(){
@@ -4482,7 +4484,7 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
     else if(k==='quest')r=questView();
     else if(k==='books')r=booksView();
     else if(k==='pay')r=payView();
-    else if(k==='pdf')r={title:'PDF 용량 줄이기',nav:false,noAdd:true,noSeg:true,fold:false,body:`<div class="pdfw"><iframe src="pdf.html" title="PDF 용량 줄이기" loading="lazy"></iframe><p class="gnote">파일은 이 기기 안에서만 처리되고 어디에도 올라가지 않습니다 · <a href="pdf.html" target="_blank" rel="noopener">새 창으로 열기</a></p></div>`};
+    else if(k==='pdf')r={title:'PDF 용량 줄이기',nav:false,noAdd:true,noSeg:true,fold:false,body:`<div class="pdfw"><div id="pdfslot"></div><p class="gnote">파일은 이 기기 안에서만 처리되고 어디에도 올라가지 않습니다 · <a href="pdf.html" target="_blank" rel="noopener">새 창으로 열기</a></p></div>`};
     else{const L=smart();let sl=L.find(x=>x.k===k);if(!sl){S.tl='today';sl=L.find(x=>x.k==='today')}
       r={title:esc(sl.n),sub:sl.done?'':String(sl.count||''),nav:false,body:listBody(sl,tasks()),noAdd:!!sl.done}}
     if(S.tsel&&!S.docs[S.tsel])S.tsel=null;
@@ -4868,7 +4870,7 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
   function requestRender(){if(typing())pending=true;else render()}
   function navHtml(r,cls){return r.nav===false?'':`<div class="nav ${cls}"><button data-act="prev" aria-label="이전">◂ PREV</button><span class="sep">|</span><button data-act="today" aria-label="오늘">TODAY</button><span class="sep">|</span><button data-act="next" aria-label="다음">NEXT ▸</button></div>`}
   function render(){
-    pending=false;EVW=null;setTimeout(xpCheck,0);
+    pending=false;EVW=null;setTimeout(xpCheck,0);setTimeout(pdfHost,0);
     syncWatches();
     const r=VIEW_FN[S.view]();
     const sheet=S.tsel&&S.docs[S.tsel]&&!(S.view==='tasks'&&wideDetail.matches)?`<div class="sheet-bg" data-act="tclose"></div><div class="sheet" role="dialog" aria-label="할 일 상세">${taskDetail(S.tsel)}</div>`
@@ -5047,7 +5049,9 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
     'mm-pri':b=>{S.qa.pri=+b.dataset.v;S.mm=false;render();const n=document.getElementById('qa');if(n)n.focus()},
     'mm-cal':b=>{S.qa.evCal=b.dataset.v;S.mm=false;render();const n=document.getElementById('qa');if(n)n.focus()},
     qkind:b=>{const q=document.getElementById('qa');if(q)S.qaText=q.value;S.qkind=b.dataset.v;try{localStorage.setItem('diarybook-qkind',S.qkind)}catch(e){}S.dp=null;S.mm=false;render();const n=document.getElementById('qa');if(n)n.focus()},
-    qwpick:()=>{S.qwPick=!S.qwPick;render()},
+    qwpick:()=>{S.qwPick=!S.qwPick;S.qwNew=false;render()},
+    qwnew:()=>{S.qwNew=!S.qwNew;render();if(S.qwNew)setTimeout(()=>{const n=document.getElementById('qwNewName');if(n)n.focus()},0)},
+    qwnewok:()=>qwCreate(),
     'mm-work':b=>{const v=b.dataset.v;S.qa.work=v==='auto'?null:v;S.mm=false;S.qwPick=false;render();const n=document.getElementById('qa');if(n)n.focus()},
     'mm-list':b=>{S.qa.list=b.dataset.v;S.mm=false;render();const n=document.getElementById('qa');if(n)n.focus()},
     tpush:b=>{pushToday([b.dataset.t]);render()},
@@ -5203,6 +5207,27 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
   document.addEventListener('dragover',e=>{const b=e.target.closest&&e.target.closest('[data-attdrop]');if(b&&e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){e.preventDefault();b.classList.add('over')}});
   document.addEventListener('dragleave',e=>{const b=e.target.closest&&e.target.closest('[data-attdrop]');if(b)b.classList.remove('over')});
   document.addEventListener('drop',e=>{const b=e.target.closest&&e.target.closest('[data-attdrop]');if(!b||!e.dataTransfer||!e.dataTransfer.files.length)return;e.preventDefault();b.classList.remove('over');attAdd(b.dataset.attdrop,e.dataTransfer.files)});
+
+  /* PDF 도구: 다시 그려도 작업이 날아가지 않게 iframe은 화면 밖에서 유지하고 자리만 맞춤 */
+  function pdfTheme(){const h=document.getElementById('pdfhost');if(!h)return;const f=h.querySelector('iframe');let d;try{d=f.contentDocument}catch(e){return}if(!d||!d.documentElement)return;
+    const cs=getComputedStyle(document.documentElement),v=k=>cs.getPropertyValue(k).trim(),bf=getComputedStyle(document.body).fontFamily,fw=v('--fw')||'500';
+    d.documentElement.dataset.theme=document.documentElement.dataset.theme;
+    const fl=document.getElementById('fontcss');let il=d.getElementById('dbfont');if(fl){if(!il){il=d.createElement('link');il.rel='stylesheet';il.id='dbfont';d.head.appendChild(il)}if(il.href!==fl.href)il.href=fl.href}else if(il)il.remove();
+    let st=d.getElementById('dbtheme');if(!st){st=d.createElement('style');st.id='dbtheme';d.head.appendChild(st)}
+    st.textContent=`:root{--bg:${v('--page')};--ink:${v('--ink')};--card:${v('--fill')};--line:${v('--rule')};--pink:${v('--ac')};--mute:${v('--ink-2')}}
+      body,h1,.big,.btn,.pct,.levels span{font-family:${bf}!important}body{font-weight:${fw}}h1,.big,.pct{letter-spacing:-.02em}
+      .btn{color:${v('--on-ac')||'#fff'}}.band{max-width:860px}`}
+  function pdfHost(){let h=document.getElementById('pdfhost');const slot=document.getElementById('pdfslot');
+    if(!slot){if(h)h.style.display='none';return}
+    if(!h){h=document.createElement('div');h.id='pdfhost';h.innerHTML='<iframe src="pdf.html" title="PDF 용량 줄이기"></iframe>';document.body.appendChild(h);h.querySelector('iframe').addEventListener('load',pdfTheme)}
+    const r=slot.getBoundingClientRect();Object.assign(h.style,{display:'block',left:(r.left+scrollX)+'px',top:(r.top+scrollY)+'px',width:r.width+'px',height:r.height+'px'});pdfTheme()}
+  window.addEventListener('resize',()=>{if(document.getElementById('pdfslot'))pdfHost()});
+
+  function qwCreate(){const n=document.getElementById('qwNewName'),v=n&&n.value.trim();if(!v){if(n)n.focus();return}
+    const wid=newWork(v);S.qa.work=wid;S.qwNew=false;S.qwPick=false;flash(`새 업무 '${v.slice(0,20)}'을(를) 만들고 연결했습니다`);render();const q=document.getElementById('qa');if(q)q.focus()}
+  document.addEventListener('keydown',e=>{const t=e.target;if(!t||t.id!=='qwNewName')return;
+    if(e.key==='Enter'&&!e.isComposing){e.preventDefault();e.stopImmediatePropagation();qwCreate()}
+    else if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();S.qwNew=false;render();const q=document.getElementById('qa');if(q)q.focus()}},true);
   /* 단축키 도움말 팝업 */
   const KH=[
     ['전체',[
