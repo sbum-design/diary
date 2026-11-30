@@ -127,6 +127,19 @@ kbd.kc.w{min-width:46px}
 .ymg button.ypc i{position:absolute;top:2px;left:3px;font-style:normal;font-size:.52rem;font-weight:800;line-height:1;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.8)}
 .ymg button.ypc.today{box-shadow:0 0 0 2px var(--ac)}
 .ymg button.ypc:hover{filter:brightness(1.1);transform:scale(1.08);z-index:1}
+.attb{display:grid;gap:8px;width:100%;border-radius:12px;transition:background .15s}.attb.over{background:var(--ac-soft);outline:2px dashed var(--ac);outline-offset:3px}
+.attg{display:flex;flex-wrap:wrap;gap:8px}
+.atti{position:relative}.attimg{display:block;width:96px;height:72px;border-radius:10px;border:1px solid var(--rule);background:center/cover no-repeat var(--fill);cursor:zoom-in}
+.attf{position:relative}.attf>button:first-child{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:8px;align-items:center;text-align:left;max-width:260px;padding:8px 26px 8px 10px;border-radius:10px;border:1px solid var(--rule);background:var(--fill);color:var(--ink);font:inherit;cursor:pointer}
+.attf span{grid-row:1/3;font-size:1.3rem}.attf b{font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.attf small{font-size:.68rem;color:var(--ink-3)}
+.attx{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;border:0;background:var(--ink);color:var(--page);font-size:.8rem;line-height:1;cursor:pointer;opacity:0;transition:opacity .15s}.atti:hover .attx,.attf:hover .attx{opacity:1}
+@media (hover:none){.attx{opacity:.85}}
+.attadd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;border:1px dashed var(--rule);border-radius:10px;color:var(--ink-2);font-size:.82rem;font-weight:700;cursor:pointer}.attadd:hover{border-color:var(--ac);color:var(--ac)}.attadd small{font-weight:500;color:var(--ink-3);display:flex;align-items:center;gap:3px}.attadd kbd.kc{height:20px;min-width:20px;font-size:.64rem;padding:0 5px;border-bottom-width:2px}
+.tatt{font-size:.72rem;color:var(--ink-3)}
+#attv{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;cursor:zoom-out}
+#attv img{max-width:100%;max-height:calc(100vh - 90px);object-fit:contain;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.5);cursor:default}
+#attv .attvb{display:flex;gap:14px;align-items:center;color:#fff;font-size:.85rem}#attv .attvb b{opacity:.7;font-weight:600}#attv .attvb button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:8px;padding:5px 10px;font:inherit;cursor:pointer}
+.pdfw{display:grid;gap:8px}.pdfw iframe{width:100%;height:calc(100vh - 190px);min-height:560px;border:1px solid var(--rule);border-radius:16px;background:#fff}
 .skins{display:flex;flex-wrap:wrap;gap:8px}.skb{display:flex;flex-direction:column;align-items:center;gap:4px;border:2px solid transparent;border-radius:12px;padding:5px 6px;background:none;cursor:pointer;font-size:.74rem;color:var(--ink-2)}.skb[aria-pressed=true]{border-color:var(--ac);color:var(--ink)}.skb i{display:block;width:38px;height:28px;border-radius:8px;border:1px solid rgba(0,0,0,.08);background:linear-gradient(90deg,var(--a) 0 32%,var(--b) 32% 78%,var(--c) 78%)}
 select option,select optgroup{background:var(--page);color:var(--ink)}
 html[data-theme=dark] select option:checked{background:var(--ac-soft);color:#fff}
@@ -2084,7 +2097,7 @@ label.tsi{cursor:pointer}
     gdown:'<path d="M12 5v14M6 13l6 6 6-6"/>',
     gx:'<path d="M6 6l12 12M18 6L6 18"/>',
     link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
-    wallet:'<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="4" y="8" width="16" height="11" rx="2.5"/><path d="M16 13.5h2"/>',
+    pdfi:'<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M12 11v6M9.5 14.5 12 17l2.5-2.5"/>',wallet:'<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="4" y="8" width="16" height="11" rx="2.5"/><path d="M16 13.5h2"/>',
     eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
     eyeoff:'<path d="M3 3l18 18M10.6 6.1A9.6 9.6 0 0 1 12 6c6 0 9.5 6 9.5 6a17 17 0 0 1-3 3.6M6.4 7.6A16.6 16.6 0 0 0 2.5 12s3.5 6 9.5 6a9 9 0 0 0 3.5-.7M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
     review:'<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V2.8h6V4M8.5 12l2.3 2.3 4.7-4.8M8.5 17.5h7"/>',
@@ -2455,6 +2468,55 @@ label.tsi{cursor:pointer}
     photoCache[id]=URL.createObjectURL(blob);
     return id;
   }
+
+
+  /* ---------------- 첨부 (이미지·파일) ---------------- */
+  const ATT_MAX=25*1024*1024;
+  const fmtSize=n=>n>=1048576?(n/1048576).toFixed(1)+'MB':n>=1024?Math.round(n/1024)+'KB':n+'B';
+  const attIcon=a=>/pdf/i.test(a.mime||a.n)?'📕':/sheet|excel|xls|csv/i.test(a.mime||a.n)?'📗':/word|docx?$|hwp/i.test(a.mime||a.n)?'📘':/presentation|ppt/i.test(a.mime||a.n)?'📙':/zip|compressed/i.test(a.mime||a.n)?'🗜️':'📄';
+  function attSrc(a){if(a.u)return a.u;if(a.f){if(photoCache[a.f])return photoCache[a.f];loadPhoto(a.f)}return''}
+  function attBox(id){const t=D(id),L=t.att||[];
+    return `<div class="attb" data-attdrop="${id}">${L.length?`<div class="attg">${L.map((a,i)=>a.img?`<div class="atti"><button class="attimg" data-act="attopen" data-t="${id}" data-i="${i}" style="background-image:url('${attSrc(a)}')" title="${esc(a.n||'이미지')}"></button><button class="attx" data-act="attdel" data-t="${id}" data-i="${i}" aria-label="삭제">×</button></div>`:`<div class="attf"><button data-act="attopen" data-t="${id}" data-i="${i}" title="열기 / 내려받기"><span>${attIcon(a)}</span><b>${esc(a.n||'파일')}</b><small>${a.size?fmtSize(a.size):''}</small></button><button class="attx" data-act="attdel" data-t="${id}" data-i="${i}" aria-label="삭제">×</button></div>`).join('')}</div>`:''}
+      <label class="attadd"><input type="file" multiple data-attfile="${id}" hidden>＋ 파일·이미지 <small>또는 <kbd class="kc">Ctrl</kbd>+<kbd class="kc">V</kbd> 붙여넣기 · 끌어놓기</small></label></div>`}
+  async function uploadAny(blob,name,mime){
+    const fd=new FormData();
+    fd.append('metadata',new Blob([JSON.stringify({name:name||`file-${Date.now()}`,parents:['appDataFolder']})],{type:'application/json'}));
+    fd.append('file',blob);
+    const id=(await(await api(`${UPL}?uploadType=multipart&fields=id`,{method:'POST',body:fd})).json()).id;
+    if(/^image\//.test(mime||''))photoCache[id]=URL.createObjectURL(blob);
+    return id;
+  }
+  async function attAdd(id,files){
+    files=[...files].filter(Boolean);if(!files.length||!S.docs[id])return;
+    for(const f of files){
+      const img=/^image\//.test(f.type),name=f.name&&f.name!=='image.png'?f.name:(img?`캡처-${new Date().toLocaleString('ko-KR').replace(/[^\d]/g,'').slice(0,12)}.png`:'파일');
+      if(f.size>ATT_MAX){flash(`${name}: 25MB 이하 파일만 올릴 수 있습니다`);continue}
+      setSaving(`${name} 올리는 중…`);
+      try{let a;
+        if(img){const c=await shrink(f,authed()?2000:900,.88);
+          if(authed()){const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));a={f:await uploadAny(blob,name,'image/jpeg'),img:1,n:name,mime:'image/jpeg',size:blob.size}}
+          else a={u:c.toDataURL('image/jpeg',.75),img:1,n:name,mime:'image/jpeg'}}
+        else{if(!authed()){if(f.size>400*1024){flash('파일 첨부는 구글 연결 후 사용할 수 있습니다 (400KB 이하만 임시 저장)');continue}
+            a={u:await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)}),n:name,mime:f.type,size:f.size}}
+          else a={f:await uploadAny(f,name,f.type),n:name,mime:f.type,size:f.size}}
+        update(id,d=>{d.att=d.att||[];d.att.push(a)},true);setSaving('');
+      }catch(e){setSaving(e&&e.code==='auth'?'구글 연결이 끊겨 첨부하지 못했습니다':e&&e.status===403?'구글 드라이브 저장 공간이 부족합니다':'첨부하지 못했습니다')}
+    }
+    render();
+  }
+  async function attOpen(id,i){const a=(D(id).att||[])[i];if(!a)return;
+    if(a.img){attShow(id,i);return}
+    let url=a.u;if(!url&&a.f){try{setSaving('파일 여는 중…');url=URL.createObjectURL(await(await api(`${DRV}/${a.f}?alt=media`)).blob());setSaving('')}catch(e){setSaving('파일을 열지 못했습니다');return}}
+    const x=document.createElement('a');x.href=url;x.download=a.n||'file';if(/pdf|image|text/i.test(a.mime||'')){x.target='_blank';x.removeAttribute('download')}document.body.appendChild(x);x.click();x.remove()}
+  function attShow(id,i){let el=document.getElementById('attv');if(el)el.remove();const L=D(id).att||[],a=L[i];if(!a)return;
+    const imgs=L.map((x,k)=>[x,k]).filter(([x])=>x.img),k=imgs.findIndex(([,j])=>j===i);
+    el=document.createElement('div');el.id='attv';el.innerHTML=`<img src="${attSrc(a)}" alt=""><div class="attvb"><span>${esc(a.n||'')}</span>${imgs.length>1?`<b>${k+1}/${imgs.length} · ← →</b>`:''}<button data-x>닫기 (Esc)</button></div>`;
+    document.body.appendChild(el);const close=()=>{el.remove();document.removeEventListener('keydown',kd,true)};
+    const kd=e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();close()}else if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&imgs.length>1){e.preventDefault();e.stopImmediatePropagation();close();attShow(id,imgs[(k+(e.key==='ArrowRight'?1:-1)+imgs.length)%imgs.length][1])}};
+    document.addEventListener('keydown',kd,true);el.addEventListener('click',e=>{if(e.target.tagName!=='IMG')close()})}
+  function attViewer(){const v=S.attView;if(!v)return'';const a=(D(v.id).att||[])[v.i];if(!a){S.attView=null;return''}
+    const imgs=(D(v.id).att||[]).map((x,i)=>[x,i]).filter(([x])=>x.img),k=imgs.findIndex(([,i])=>i===v.i);
+    return `<div class="attv" data-act="attvx"><img src="${attSrc(a)}" alt="${esc(a.n||'')}"><div class="attvb"><span>${esc(a.n||'')}</span>${imgs.length>1?`<b>${k+1}/${imgs.length}</b>`:''}</div></div>`}
 
   /* ---------------- tasks ---------------- */
   const PRI=[{v:0,n:'없음'},{v:1,n:'낮음'},{v:2,n:'중간'},{v:3,n:'높음'}];
@@ -2829,6 +2891,7 @@ label.tsi{cursor:pointer}
     const late=!t.done&&!!t.due&&(t.due<TODAY||overdue(t)),right=[];
     (t.tags||[]).forEach(g=>right.push(`<span class="tg2">#${esc(g)}</span>`));
     if(t.note)right.push(`<span title="메모">${icon('pen')}</span>`);
+    if((t.att||[]).length)right.push(`<span class="tatt" title="첨부 ${t.att.length}개">📎${t.att.length}</span>`);
     const sb=(t.sub||[]).filter(x=>x&&(x.text||'').trim());
     const hid=subHidden(t);
     const sbBtn=sb.length?`<button class="sbc tsubt ${sb.every(x=>x.done)?'all':''} ${hid?'closed':''}" data-act="subtog" data-t="${t.id}" title="${hid?'체크리스트 펼치기':'체크리스트 접기'}" aria-expanded="${!hid}">${icon(hid?'chevr':'chev')}${sb.filter(x=>x.done).length}/${sb.length}</button>`:'<span class="tsubt-ph" aria-hidden="true"></span>';
@@ -2863,9 +2926,9 @@ label.tsi{cursor:pointer}
   /* 모바일 하단 탭 (아이콘 + 글자) */
   S.mmore=false;
   function mtabHtml(){
-    const tl=S.tl||'',cur=S.view==='tasks'?(tl==='quest'?'quest':isCalK(tl)?'cal':(tl==='dash'||tl==='work'||tl==='review'||tl==='books'||tl==='pay')?'more':'todo'):S.view==='day'?'diary':'more';
+    const tl=S.tl||'',cur=S.view==='tasks'?(tl==='quest'?'quest':isCalK(tl)?'cal':(tl==='dash'||tl==='work'||tl==='review'||tl==='books'||tl==='pay'||tl==='pdf')?'more':'todo'):S.view==='day'?'diary':'more';
     const T=[['todo','list','할 일'],['cal','cal','캘린더'],['quest','trophy','레벨'],['diary','pen','일기'],['more','more','더보기']];
-    const more=S.mmore?`<div class="mmore-bg" data-act="mt" data-v="close"></div><div class="mmore" role="menu">${[['review','review','주간회고'],['books','book','서재'],['pay','wallet','급여'],['dash','dash','대시보드'],['work','brief','포트폴리오'],['year','cald','YEAR'],['month','cal','MONTH'],['week','calw','WEEK'],['notes','book','NOTES'],['habit','donebox','HABIT'],['goal','flag','GOAL'],['setting','gear','설정']].map(([k,ic,n])=>`<button data-act="mgo" data-v="${k}" class="${(S.view===k)||(S.view==='tasks'&&S.tl===k)?'on':''}">${icon(ic)}<span>${n}</span></button>`).join('')}</div>`:'';
+    const more=S.mmore?`<div class="mmore-bg" data-act="mt" data-v="close"></div><div class="mmore" role="menu">${[['review','review','주간회고'],['books','book','서재'],['pay','wallet','급여'],['pdf','pdfi','PDF 줄이기'],['dash','dash','대시보드'],['work','brief','포트폴리오'],['year','cald','YEAR'],['month','cal','MONTH'],['week','calw','WEEK'],['notes','book','NOTES'],['habit','donebox','HABIT'],['goal','flag','GOAL'],['setting','gear','설정']].map(([k,ic,n])=>`<button data-act="mgo" data-v="${k}" class="${(S.view===k)||(S.view==='tasks'&&S.tl===k)?'on':''}">${icon(ic)}<span>${n}</span></button>`).join('')}</div>`:'';
     return `${more}<nav class="mtab" aria-label="모바일 메뉴">${T.map(([k,ic,n])=>`<button data-act="mt" data-v="${k}" class="${cur===k||(k==='more'&&S.mmore)?'on':''}" aria-current="${cur===k?'page':'false'}">${icon(ic)}<span>${n}</span></button>`).join('')}</nav>`;
   }
   function toggleDone(id){if(!S.docs[id])return;update(id,d=>{d.done=!d.done;d.doneAt=d.done?Date.now():0},true);scheduleAlarm(id,300);render()}
@@ -2985,6 +3048,7 @@ label.tsi{cursor:pointer}
         ${it('quest',icon('trophy'),'레벨')}
         ${it('books',icon('book'),'서재')}
         ${it('pay',icon('wallet'),'급여')}
+        ${it('pdf',icon('pdfi'),'PDF')}
         ${lfBtn}
       </div>${S.lfold?'':`<div class="sgrp lfgrp">
         ${it('today',dayIc(+TODAY.slice(8)),'오늘',by('today'))}
@@ -3002,6 +3066,7 @@ label.tsi{cursor:pointer}
         ${it('quest',icon('trophy'),'레벨')}
         ${it('books',icon('book'),'서재')}
         ${it('pay',icon('wallet'),'급여')}
+        ${it('pdf',icon('pdfi'),'PDF 줄이기')}
       </div>
       <div class="sgrp">${lfBtn}</div>
       ${S.lfold&&!S.addingList?'':`<div class="sgrp lfgrp">
@@ -4407,6 +4472,7 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
     else if(k==='quest')r=questView();
     else if(k==='books')r=booksView();
     else if(k==='pay')r=payView();
+    else if(k==='pdf')r={title:'PDF 용량 줄이기',nav:false,noAdd:true,noSeg:true,fold:false,body:`<div class="pdfw"><iframe src="pdf.html" title="PDF 용량 줄이기" loading="lazy"></iframe><p class="gnote">파일은 이 기기 안에서만 처리되고 어디에도 올라가지 않습니다 · <a href="pdf.html" target="_blank" rel="noopener">새 창으로 열기</a></p></div>`};
     else{const L=smart();let sl=L.find(x=>x.k===k);if(!sl){S.tl='today';sl=L.find(x=>x.k==='today')}
       r={title:esc(sl.n),sub:sl.done?'':String(sl.count||''),nav:false,body:listBody(sl,tasks()),noAdd:!!sl.done}}
     if(S.tsel&&!S.docs[S.tsel])S.tsel=null;
@@ -4448,6 +4514,7 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
       <div class="td-r"><span class="lab">태그</span><input class="tx bl" id="tTags" data-t="${id}" value="${esc((t.tags||[]).map(x=>'#'+x).join(' '))}" placeholder="#보고 #현장" autocomplete="off"></div>
       <div class="td-r tsub"><span class="lab">체크리스트${(t.sub||[]).length?` <b>${(t.sub||[]).filter(x=>x.done).length}/${t.sub.length}</b>`:''}</span>${checklist(id,'sub','항목 추가',true)}</div>
       <div class="td-r"><span class="lab">메모</span><textarea class="ta lined" data-b="${id}|note" placeholder="메모">${esc(t.note||'')}</textarea></div>
+      <div class="td-r"><span class="lab">첨부${(t.att||[]).length?` <b>${t.att.length}</b>`:''}</span>${attBox(id)}</div>
       <div class="li wrap" style="justify-content:space-between"><span class="gnote">${t.created?new Date(t.created).toLocaleDateString('ko-KR')+' 만듦':''}</span><span class="li">${del}</span></div>
     </div>`;
   }
@@ -4829,9 +4896,9 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
     mt:b=>{const v=b.dataset.v;flushAll();S.tsel=null;S.wsel=null;S.side=false;S.dp=null;S.mm=false;S.confirm=null;
       if(v==='close'){S.mmore=false;render();return}if(v==='more'){S.mmore=!S.mmore;render();return}S.mmore=false;
       if(v==='diary'){S.view='day';S.cur=TODAY}
-      else{S.view='tasks';S.cur=TODAY;const ll=S.lastList;S.tl=v==='quest'?'quest':v==='cal'?(S.lastCal||'cal:m'):(ll&&!isCalK(ll)&&!['gym','dash','work','review','quest','books','pay'].includes(ll)?ll:'today')}
+      else{S.view='tasks';S.cur=TODAY;const ll=S.lastList;S.tl=v==='quest'?'quest':v==='cal'?(S.lastCal||'cal:m'):(ll&&!isCalK(ll)&&!['gym','dash','work','review','quest','books','pay','pdf'].includes(ll)?ll:'today')}
       try{localStorage.setItem(LSV,S.view);localStorage.setItem('diarybook-tl',S.tl)}catch(e){}render();window.scrollTo(0,0)},
-    mgo:b=>{const v=b.dataset.v;S.mmore=false;if(v==='dash'||v==='work'||v==='quest'||v==='review'||v==='books'||v==='pay'){flushAll();S.view='tasks';S.tl=v;S.tsel=null;S.wsel=null;try{localStorage.setItem(LSV,'tasks');localStorage.setItem('diarybook-tl',v)}catch(e){}render();window.scrollTo(0,0);return}ACT.tab({dataset:{v}})},
+    mgo:b=>{const v=b.dataset.v;S.mmore=false;if(v==='dash'||v==='work'||v==='quest'||v==='review'||v==='books'||v==='pay'||v==='pdf'){flushAll();S.view='tasks';S.tl=v;S.tsel=null;S.wsel=null;try{localStorage.setItem(LSV,'tasks');localStorage.setItem('diarybook-tl',v)}catch(e){}render();window.scrollTo(0,0);return}ACT.tab({dataset:{v}})},
     tab:b=>{flushAll();S.view=b.dataset.v;S.confirm=null;S.tsel=null;S.wsel=null;S.dp=null;S.mm=false;S.tp=null;if(S.view==='tasks'){S.cur=TODAY;S.side=false;S.qa.pick=false;S.qa.due=qaCtx().due}try{localStorage.setItem(LSV,S.view)}catch(e){}render();window.scrollTo(0,0)},
     prev:()=>{flushAll();S.tp=null;shift(-1);render()},
     next:()=>{flushAll();S.tp=null;shift(1);render()},
@@ -4977,6 +5044,8 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
     wnewx:()=>{S.wnewFor=null;render()},
     keyhelp:()=>khOpen(),
     ymode:b=>{update('cfg',d=>{d.tYearPhoto=b.dataset.m==='1'},true);render()},
+    attopen:b=>attOpen(b.dataset.t,+b.dataset.i),
+    attdel:b=>{const id=b.dataset.t,i=+b.dataset.i,a=(D(id).att||[])[i];if(!a)return;update(id,d=>{d.att.splice(i,1)});flash(`${a.n||'첨부'} 삭제 · Ctrl+Z로 되돌리기`);render()},
     lfold:()=>{S.lfold=!S.lfold;try{localStorage.setItem('diarybook-lfold',S.lfold?'1':'0')}catch(e){}render();const b=document.querySelector('.tside [data-act=lfold]');if(b)b.focus({preventScroll:true})},
     'list-new':()=>{S.addingList=true;if(!wideSide.matches)S.side=true;render();const el=document.getElementById('listName');if(el)el.focus()},
     'list-cancel':()=>{S.addingList=false;render()},
@@ -5113,6 +5182,16 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
     const t=e.target;if(e.key==='Enter'&&t&&t.dataset&&t.dataset.pq&&!e.isComposing){e.preventDefault();const ins=[...document.querySelectorAll('[data-pq]')],i=ins.indexOf(t),nx=ins[i+(e.shiftKey?-1:1)];if(nx){nx.focus();nx.select()}else document.querySelector('#payQForm .pri').focus()}
   },true);
 
+
+  /* 첨부: 할 일 상세가 열려 있으면 Ctrl+V 이미지/파일 → 그 할 일에 첨부 */
+  document.addEventListener('paste',e=>{
+    const id=S.tsel&&S.docs[S.tsel]?S.tsel:(S.msel&&S.msel.size===1?[...S.msel][0]:null);if(!id||!isTask(id))return;
+    const files=[...(e.clipboardData&&e.clipboardData.files||[])];if(!files.length)return;
+    const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA)$/.test(t.tagName))&&(e.clipboardData.getData('text/plain')||'').trim())return;
+    e.preventDefault();attAdd(id,files)});
+  document.addEventListener('dragover',e=>{const b=e.target.closest&&e.target.closest('[data-attdrop]');if(b&&e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){e.preventDefault();b.classList.add('over')}});
+  document.addEventListener('dragleave',e=>{const b=e.target.closest&&e.target.closest('[data-attdrop]');if(b)b.classList.remove('over')});
+  document.addEventListener('drop',e=>{const b=e.target.closest&&e.target.closest('[data-attdrop]');if(!b||!e.dataTransfer||!e.dataTransfer.files.length)return;e.preventDefault();b.classList.remove('over');attAdd(b.dataset.attdrop,e.dataTransfer.files)});
   /* 단축키 도움말 팝업 */
   const KH=[
     ['전체',[
@@ -5129,7 +5208,8 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
       [['Enter'],'입력줄에서 할 일 추가','@업무명 쓰면 업무 연결']]],
     ['할 일 · 체크리스트',[
       [['Enter'],'체크리스트 다음 항목 추가'],
-      [['Backspace'],'빈 체크리스트 항목 지우기']]],
+      [['Backspace'],'빈 체크리스트 항목 지우기'],
+      [['Ctrl','V'],'캡처·파일 붙여넣어 첨부','할 일 상세를 연 상태에서']]],
     ['급여',[
       [['Ctrl','Space'],'급여 빠른 입력 열기'],
       [['Enter'],['Shift','Enter'],'다음 칸 / 이전 칸'],
@@ -5407,6 +5487,7 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
     if(t.type==='checkbox'&&t.dataset.b){bindSet(t,t.checked);render();return}
     if(t.type==='file'&&t.dataset.wimport){importWorks(t);return}
     if(t.type==='file'&&t.dataset.gimport){gImportStrong(t);return}
+    if(t.type==='file'&&t.dataset.attfile){attAdd(t.dataset.attfile,t.files);t.value='';return}
     if(t.type==='file'){onFile(t);return}
     if(t.dataset&&t.dataset.rr){if(/\|keys$/.test(t.dataset.b||''))delete S.wsug[t.dataset.b.split('|')[0]];flushAll();render()}
   });
