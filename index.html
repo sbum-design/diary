@@ -173,7 +173,7 @@ html[data-theme=dark][data-skin=synth] .brand{background:linear-gradient(90deg,#
 .fmc:hover{border-color:var(--ac);transform:translateY(-1px)}.fmc.on{border-color:var(--ac);background:var(--ac-soft);box-shadow:0 0 0 1px var(--ac)}
 .fmb{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
 @media (max-width:980px){.fmb{grid-template-columns:minmax(0,1fr)}}
-.fmform{display:grid;gap:12px}
+.fmform{display:grid;gap:12px}.fmone input{font-size:1.05rem;padding:13px 14px;border-radius:12px}
 .fmf{display:grid;gap:5px}.fmf>span{font-size:.76rem;font-weight:700;color:var(--ink-2)}
 .fmf input,.fmf textarea{width:100%;box-sizing:border-box;border:1px solid var(--rule);border-radius:10px;padding:9px 12px;background:var(--fill);color:var(--ink);font:inherit;resize:vertical}
 .fmf input:focus,.fmf textarea:focus{outline:2px solid var(--ac);outline-offset:-1px}
@@ -5104,7 +5104,7 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
     ymode:b=>{update('cfg',d=>{d.tYearPhoto=b.dataset.m==='1'},true);render()},
     attopen:b=>attOpen(b.dataset.t,+b.dataset.i),
     attdel:b=>{const id=b.dataset.t,i=+b.dataset.i,a=(D(id).att||[])[i];if(!a)return;update(id,d=>{d.att.splice(i,1)});flash(`${a.n||'첨부'} 삭제 · Ctrl+Z로 되돌리기`);render()},
-    fmtpl:b=>{S.fm={tpl:b.dataset.v,v:{},files:[]};render()},
+    fmtpl:b=>{const keep=S.fm&&S.fm.v.q||'';S.fm={tpl:b.dataset.v,v:{q:keep},files:S.fm?S.fm.files:[]};render();const n=document.getElementById('fmq');if(n)n.focus()},
     fmgo:()=>fmSend(true),
     fmcopy:()=>fmSend(false),
     fmfdel:b=>{S.fm.files.splice(+b.dataset.i,1);render()},
@@ -5285,16 +5285,17 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
     try{localStorage.setItem(LSV,S.view);localStorage.setItem('diarybook-tl',S.tl)}catch(x){}render();window.scrollTo(0,0)});
   /* ---------------- 서식 만들기 → claude.ai ---------------- */
   const FM_COMMON='[공통] 작성자: 현대해상화재보험 인사총무본부 총무파트(부동산전략TFT) 과장 최승범. 설명형 문장이 많은 AI스러운 글은 쓰지 말고 개조식·간결체로. 보고용 표·자료는 세로(A4) 기준, 지표를 과하게 늘리지 말 것.';
+  const FM_TAIL='\n\n작성 방법: 위 한 줄 요청만 보고 필요한 내용을 네가 추정·구조화해서 완성본으로 써 줘. 모르는 사실(날짜·금액·업체명 등)은 [ ]로 비워 두고, 맨 끝에 내가 확인·보완할 질문을 3개 이내로 적어 줘.';
   const FMT={
-    legal:{n:'법률자문 의뢰',ic:'⚖️',d:'사실관계 / 질의요지 2개 항목',f:[['title','건명','예) 연수원 객실 계약자 유료 제공 가능 여부'],['fact','사실관계 (상황·배경)','있는 그대로 적어 주세요. 날짜·금액·당사자 등',1],['q','궁금한 점','예) 보험업법상 특별이익 제공에 해당하는지',1]],
-      p:v=>`법률검토 의뢰서를 작성해 줘.\n회사 양식은 "사실관계 / 질의요지" 2개 항목이야. 사실관계는 날짜·당사자·금액 중심으로 객관적으로 정리하고, 질의요지는 법무팀/로펌이 바로 답할 수 있게 번호 매겨 구체적인 질문으로 만들어 줘. 관련 법령(보험업법, 민법, 건축법 등)이 있으면 질의에 명시해 줘.\n\n■ 건명: ${v.title||''}\n■ 상황·배경:\n${v.fact||''}\n■ 궁금한 점:\n${v.q||''}`},
-    safety:{n:'안전보건평가',ic:'🦺',d:'평가기준 워드 + 업체 계획서 → 평가표 .docx',f:[['title','공사·용역명','예) 일산사옥 신축공사'],['co','업체명','여러 업체면 쉼표로'],['memo','참고 사항','특이사항이 있으면',1]],
-      p:v=>`안전보건평가를 해줘.\n첨부한 평가기준 워드파일의 평가 항목·배점을 기준으로, 업체가 제출한 안전보건계획서 내용을 근거로 항목별 점수를 매겨 줘.\n규칙: 가산점은 주지 않음 / 총점은 85~92점 사이로 맞춤 / 항목별 점수 근거를 한 줄씩.\n결과는 평가기준 워드 양식에 그대로 채운 평가표(.docx) 파일로 만들어 줘.\n\n■ 공사·용역명: ${v.title||''}\n■ 업체명: ${v.co||''}\n${v.memo?'■ 참고: '+v.memo:''}`},
-    bid:{n:'입찰준비',ic:'📑',d:'원안품의 → 입찰 → 업체선정·계약 품의',f:[['title','건명','예) 전국 사옥 강당 AV 교체'],['why','추진 배경·목적','',1],['scope','범위·수량·사양','',1],['budget','예산(추정금액)','예) 1.2억(VAT 별도)'],['sched','일정','예) 12월 입찰 → 1월 계약 → 2월 착공'],['co','참여 예정 업체','쉼표로']],
-      p:v=>`입찰준비하자.\n현대해상 입찰 표준 프로세스대로 아래 문서를 순서대로 모두 작성해 줘:\n1) "추진의 건" 원안품의\n2) 입찰서류 및 입찰 실시 품의(입찰 프로세스·일정·평가방식 포함)\n3) 우선협상대상 업체선정 입찰결과 및 계약 품의\n\n■ 건명: ${v.title||''}\n■ 추진 배경·목적:\n${v.why||''}\n■ 범위·수량·사양:\n${v.scope||''}\n■ 예산: ${v.budget||''}\n■ 일정: ${v.sched||''}\n■ 참여 예정 업체: ${v.co||''}`},
-    chair:{n:'회장님 보고',ic:'🏛️',d:'아주 간략한 1장 보고 형식',f:[['title','제목',''],['purp','보고 취지 (2줄)','',1],['body','본론 (현행 → 변경안)','항목별로 적어 주세요',1],['sched','향후 일정','예) 12월 이사회 부의'],['by','보고자','예) 인사총무본부장 ○○○']],
-      p:v=>`회장님 보고자료를 작성해 줘. 아주 간략하게, 아래 포맷 그대로:\n제목 / 상자 안 보고 취지 2줄 / 1. 본론(○ 항목 + 구분·현행·변경(안)·비고 표 + ※ 참고) / 2. 향후 일정(○ (시기) 내용) / "상기 보고자 OO본부장 OOO"\n\n■ 제목: ${v.title||''}\n■ 보고 취지:\n${v.purp||''}\n■ 본론 내용:\n${v.body||''}\n■ 향후 일정: ${v.sched||''}\n■ 보고자: ${v.by||''}`},
-    free:{n:'자유 요청',ic:'✳️',d:'무엇이든 적고 파일 붙여서',f:[['ask','요청 내용','예) 첨부한 임대차계약서에서 원상복구 조항 정리해 줘',1]],p:v=>v.ask||''}};
+    legal:{n:'법률자문 의뢰',ic:'⚖️',d:'사실관계 / 질의요지',ph:'예) 연수원 객실을 보험계약자에게 시세보다 싸게 빌려줘도 되는지',
+      p:q=>`법률검토 의뢰서를 작성해 줘.\n■ 요청(한 줄): ${q}\n\n회사 양식은 "1. 사실관계 / 2. 질의요지" 2개 항목.\n- 사실관계: 날짜·당사자·금액 중심 객관 서술(개조식)\n- 질의요지: 법무팀·로펌이 바로 답할 수 있는 구체적 질문 2~4개, 관련 법령(보험업법·민법·건축법 등) 명시\n- 질의요지는 표현을 달리한 2가지 안으로 제시`},
+    safety:{n:'안전보건평가',ic:'🦺',d:'평가기준 워드 + 업체 계획서 → 평가표',ph:'예) 일산사옥 신축공사 ○○건설 안전보건계획서 평가',
+      p:q=>`안전보건평가를 해줘.\n■ 요청(한 줄): ${q}\n\n- 첨부한 평가기준 워드파일의 항목·배점 기준으로, 업체 안전보건계획서 내용을 근거로 항목별 점수\n- 가산점 없음 / 총점 85~92점 사이 / 항목별 점수 근거 한 줄씩\n- 결과는 평가기준 워드 양식에 그대로 채운 평가표(.docx) 파일로\n- 업체가 여러 곳이면 업체별로 각각`},
+    bid:{n:'입찰준비',ic:'📑',d:'원안품의 → 입찰 → 업체선정·계약',ph:'예) 전국 사옥 강당 AV 교체 1.2억 12월 입찰',
+      p:q=>`입찰준비하자.\n■ 요청(한 줄): ${q}\n\n현대해상 입찰 표준 프로세스대로 아래 문서를 순서대로 모두 작성해 줘:\n1) "추진의 건" 원안품의\n2) 입찰서류 및 입찰 실시 품의(입찰 프로세스·일정·평가방식)\n3) 우선협상대상 업체선정 입찰결과 및 계약 품의`},
+    chair:{n:'회장님 보고',ic:'🏛️',d:'아주 간략한 1장 보고',ph:'예) 성수동 헤이그라운드 매입 이사회 부의 보고',
+      p:q=>`회장님 보고자료를 작성해 줘. 아주 간략하게.\n■ 요청(한 줄): ${q}\n\n포맷: 제목 / 상자 안 보고 취지 2줄 / 1. 본론(○ 항목 + 구분·현행·변경(안)·비고 표 + ※ 참고) / 2. 향후 일정(○ (시기) 내용) / "상기 보고자 OO본부장 OOO"\n- 제목과 보고 취지는 2가지 안으로`},
+    free:{n:'자유 요청',ic:'✳️',d:'무엇이든 한 줄로',ph:'예) 첨부한 임대차계약서에서 원상복구 조항만 표로 정리',p:q=>q}};
   const FM_LIB={zip:'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',xlsx:'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',pdf:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js'};
   const fmLoaded={};
   function fmLib(k){return fmLoaded[k]||(fmLoaded[k]=new Promise((ok,no)=>{const x=document.createElement('script');x.src=FM_LIB[k];x.onload=ok;x.onerror=()=>{delete fmLoaded[k];no(new Error('lib'))};document.head.appendChild(x)}))}
@@ -5312,7 +5313,7 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
       try{const t=await fmExtract(f);if(t==null){it.st='내용 읽기 불가 → claude.ai에 직접 첨부';it.text=null}else{it.text=t;it.st=t.trim()?`글자 ${t.length.toLocaleString()}자 읽음`:'글자 없음(스캔본?) → 직접 첨부'}}
       catch(e){it.st='읽지 못함 → claude.ai에 직접 첨부';it.text=null}render()}}
   const FM_MAX=13000;
-  function fmPrompt(){const q=S.fm,T=FMT[q.tpl];if(!T)return'';let p=T.p(q.v)+'\n\n'+FM_COMMON;
+  function fmPrompt(){const q=S.fm,T=FMT[q.tpl];if(!T)return'';const one=(q.v.q||'').trim();if(!one&&!q.files.length)return'';let p=T.p(one||'(첨부 파일 참고)')+(q.tpl==='free'?'':FM_TAIL)+'\n\n'+FM_COMMON;
     const ok=q.files.filter(f=>f.text&&f.text.trim()),manual=q.files.filter(f=>!(f.text&&f.text.trim()));
     if(manual.length)p+=`\n\n[직접 첨부할 파일] ${manual.map(f=>f.name).join(', ')}`;
     if(ok.length){const room=Math.max(1500,FM_MAX-p.length-200),each=Math.floor(room/ok.length);
@@ -5326,14 +5327,15 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
     else flash(copied?'요청문을 복사했습니다 · Claude 창에 Ctrl+V':'복사하지 못했습니다')}
   function formsView(){S.fm=S.fm&&FMT[S.fm.tpl]?S.fm:{tpl:'legal',v:{},files:[]};const q=S.fm,T=FMT[q.tpl],p=fmPrompt();
     const cards=Object.entries(FMT).map(([k,t])=>`<button class="fmc ${k===q.tpl?'on':''}" data-act="fmtpl" data-v="${k}"><span>${t.ic}</span><b>${t.n}</b><small>${t.d}</small></button>`).join('');
-    const fields=T.f.map(([k,l,ph,ta])=>`<label class="fmf"><span>${l}</span>${ta?`<textarea data-fm="${k}" rows="4" placeholder="${esc(ph||'')}">${esc(q.v[k]||'')}</textarea>`:`<input data-fm="${k}" placeholder="${esc(ph||'')}" value="${esc(q.v[k]||'')}">`}</label>`).join('');
+    const fields=`<label class="fmf fmone"><span>${T.ic} ${T.n} · 한 줄로</span><input data-fm="q" id="fmq" placeholder="${esc(T.ph)}" value="${esc(q.v.q||'')}" enterkeyhint="send" autocomplete="off"></label>`;
     const files=`<div class="fmd" data-fmdrop="1">${q.files.length?`<div class="fml">${q.files.map((f,i)=>`<div class="fmi ${f.text&&f.text.trim()?'ok':f.st==='읽는 중…'?'':'warn'}"><b>${esc(f.name)}</b><small>${fmtSize(f.size)} · ${esc(f.st)}</small><button data-act="fmfdel" data-i="${i}" aria-label="빼기">×</button></div>`).join('')}</div>`:''}<label class="attadd"><input type="file" multiple hidden data-fmfile="1">＋ 파일 첨부 <small>워드·엑셀·PDF·한글(hwpx)·PPT는 내용을 읽어 요청문에 넣어 드려요 · 끌어놓기 가능</small></label></div>`;
     return{title:'서식 만들기 <small>Claude</small>',nav:false,noAdd:true,noSeg:true,fold:false,body:`<div class="fmw"><div class="fmcs">${cards}</div>
       <div class="fmb"><div class="fmform">${fields}<div class="fmf"><span>참고 파일</span>${files}</div>
         <div class="fmact"><button class="btn dark fmgo" data-act="fmgo">✳ Claude에서 만들기</button><button class="btn" data-act="fmcopy">요청문 복사</button><button class="btn ghost" data-act="fmreset">비우기</button></div>
-        <p class="gnote">claude.ai 새 대화가 열리고 요청문이 미리 들어가 있습니다. 보내기만 누르면 돼요. 한글(.hwp)·이미지·스캔 PDF는 내용을 읽을 수 없으니 열린 창에 직접 끌어다 놓아 주세요. 파일은 이 기기 밖으로 나가지 않습니다(Claude에 보낼 때만).</p></div>
+        <p class="gnote">한 줄만 적고 Enter → claude.ai 새 대화가 요청문이 들어간 채로 열립니다. 서식 규칙은 자동으로 붙어요. 한글(.hwp)·이미지·스캔 PDF는 내용을 읽을 수 없으니 열린 창에 직접 끌어다 놓아 주세요. 파일은 이 기기 밖으로 나가지 않습니다(Claude에 보낼 때만).</p></div>
         <details class="fmprev" open><summary>보낼 요청문 미리보기 <small>${p.length.toLocaleString()}자${p.length>FM_MAX?' · 길어서 복사 후 붙여넣기':''}</small></summary><pre data-fmprev>${esc(p)}</pre></details></div></div>`}}
   function fmLive(){const pre=document.querySelector('[data-fmprev]');if(!pre)return;const p=fmPrompt();pre.textContent=p;const sm=pre.parentElement.querySelector('summary small');if(sm)sm.textContent=`${p.length.toLocaleString()}자${p.length>FM_MAX?' · 길어서 복사 후 붙여넣기':''}`}
+  document.addEventListener('keydown',e=>{const t=e.target;if(t&&t.id==='fmq'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();fmSend(true)}});
   document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.fm&&S.fm){S.fm.v[t.dataset.fm]=t.value;fmLive()}});
   document.addEventListener('dragover',e=>{const b=e.target.closest&&e.target.closest('[data-fmdrop]');if(b&&e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){e.preventDefault();b.classList.add('over')}});
   document.addEventListener('dragleave',e=>{const b=e.target.closest&&e.target.closest('[data-fmdrop]');if(b)b.classList.remove('over')});
