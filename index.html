@@ -2928,7 +2928,7 @@ label.tsi{cursor:pointer}
   function mtabHtml(){
     const tl=S.tl||'',cur=S.view==='tasks'?(tl==='quest'?'quest':isCalK(tl)?'cal':(tl==='dash'||tl==='work'||tl==='review'||tl==='books'||tl==='pay'||tl==='pdf')?'more':'todo'):S.view==='day'?'diary':'more';
     const T=[['todo','list','할 일'],['cal','cal','캘린더'],['quest','trophy','레벨'],['diary','pen','일기'],['more','more','더보기']];
-    const more=S.mmore?`<div class="mmore-bg" data-act="mt" data-v="close"></div><div class="mmore" role="menu">${[['review','review','주간회고'],['books','book','서재'],['pay','wallet','급여'],['pdf','pdfi','PDF 줄이기'],['dash','dash','대시보드'],['work','brief','포트폴리오'],['year','cald','YEAR'],['month','cal','MONTH'],['week','calw','WEEK'],['notes','book','NOTES'],['habit','donebox','HABIT'],['goal','flag','GOAL'],['setting','gear','설정']].map(([k,ic,n])=>`<button data-act="mgo" data-v="${k}" class="${(S.view===k)||(S.view==='tasks'&&S.tl===k)?'on':''}">${icon(ic)}<span>${n}</span></button>`).join('')}</div>`:'';
+    const more=S.mmore?`<div class="mmore-bg" data-act="mt" data-v="close"></div><div class="mmore" role="menu">${[['review','review','회의자료'],['books','book','서재'],['pay','wallet','급여'],['pdf','pdfi','PDF 줄이기'],['dash','dash','대시보드'],['work','brief','포트폴리오'],['year','cald','YEAR'],['month','cal','MONTH'],['week','calw','WEEK'],['notes','book','NOTES'],['habit','donebox','HABIT'],['goal','flag','GOAL'],['setting','gear','설정']].map(([k,ic,n])=>`<button data-act="mgo" data-v="${k}" class="${(S.view===k)||(S.view==='tasks'&&S.tl===k)?'on':''}">${icon(ic)}<span>${n}</span></button>`).join('')}</div>`:'';
     return `${more}<nav class="mtab" aria-label="모바일 메뉴">${T.map(([k,ic,n])=>`<button data-act="mt" data-v="${k}" class="${cur===k||(k==='more'&&S.mmore)?'on':''}" aria-current="${cur===k?'page':'false'}">${icon(ic)}<span>${n}</span></button>`).join('')}</nav>`;
   }
   function toggleDone(id){if(!S.docs[id])return;update(id,d=>{d.done=!d.done;d.doneAt=d.done?Date.now():0},true);scheduleAlarm(id,300);render()}
@@ -3044,7 +3044,7 @@ label.tsi{cursor:pointer}
         ${calIt}
         ${it('dash',icon('dash'),'대시보드')}
         ${it('work',icon('brief'),'포트폴리오',wN)}
-        ${it('review',icon('review'),'회고')}
+        ${it('review',icon('review'),'회의자료')}
         ${it('pay',icon('wallet'),'급여')}
         ${it('pdf',icon('pdfi'),'PDF')}
         ${lfBtn}
@@ -3063,7 +3063,7 @@ label.tsi{cursor:pointer}
     return `${tog}<div class="sgrp">${calIt}</div><div class="sdiv"></div><div class="sgrp">
         ${it('dash',icon('dash'),'대시보드')}
         ${it('work',icon('brief'),'업무 포트폴리오',wN)}
-        ${it('review',icon('review'),'주간 회고')}
+        ${it('review',icon('review'),'회의자료')}
         ${it('pay',icon('wallet'),'급여')}
         ${it('pdf',icon('pdfi'),'PDF 줄이기')}
       </div>
@@ -3706,7 +3706,7 @@ label.tsi{cursor:pointer}
     const c3=card('s12','특이사항',`<textarea class="rvta" data-rv="${id}|note" placeholder="이슈·건의·참고 사항을 한 줄씩 적으면 「3. 특이사항」에 들어갑니다.">${esc(doc.note||'')}</textarea>`);
     const txt=rvText(s,R,doc);
     const c4=card('s12','주간보고 초안',`<div class="rvopt"><label><input type="checkbox" data-rvo="${id}|ev" ${o.ev?'checked':''}> 일정 포함</label><label><input type="checkbox" data-rvo="${id}|carry" ${o.carry?'checked':''}> 남은 할 일을 차주 계획에 포함</label></div><pre class="rvpre" id="rvpre">${esc(txt)}</pre>`,`<button class="rvcopy" data-act="rvcopy">복사</button>`);
-    return{title:`주간 회고 <small>${md(s)} – ${md(R.e)}</small>`,nav:true,noAdd:true,noSeg:true,fold:false,body:`<div class="dgrid rv"><div class="dcol s7">${kpis}${c1}${c2}</div><div class="dcol s5">${c3}${c4}</div></div>`};
+    return{title:`회의자료 <small>${md(s)} – ${md(R.e)}</small>`,nav:true,noAdd:true,noSeg:true,fold:false,body:`<div class="dgrid rv"><div class="dcol s7">${kpis}${c1}${c2}</div><div class="dcol s5">${c3}${c4}</div></div>`};
   }
   /* ---------------- 업무 포트폴리오 ---------------- */
   const wDate=d=>d?d.slice(2).replace(/-/g,'.'):'';
