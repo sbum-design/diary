@@ -147,6 +147,11 @@ kbd.kc.w{min-width:46px}
 .qwl{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;padding:8px;margin-top:4px;border:1px solid var(--rule);border-radius:12px;background:var(--page);max-height:220px;overflow:auto}
 .qwl button{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--rule);background:var(--fill);color:var(--ink-2);border-radius:99px;padding:4px 10px;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer}.qwl button:hover{border-color:var(--ac);color:var(--ac)}.qwl button.on{background:var(--ac);border-color:var(--ac);color:var(--on-ac)}
 .qwl .qwadd{border-style:dashed;background:none;color:var(--ink-3)}.qwn{display:inline-flex;gap:6px;align-items:center;flex:1 1 260px}.qwn input{flex:1;min-width:0;border:1px solid var(--ac);border-radius:99px;padding:5px 12px;background:var(--fill);color:var(--ink);font:inherit;font-size:.8rem}
+/* Ctrl+↑↓로 목록에 왔을 때: 목록을 선택된 것처럼, 원래 선택은 흐리게 */
+.tside .si.lfb:focus{background:var(--ac);color:var(--on-ac);outline:0}.tside .si.lfb:focus svg{color:inherit;opacity:1}
+html[data-skin]:not([data-skin=""]) .tside .si.lfb:focus{background:var(--sonb);color:var(--soni)}
+.tside:has(.si.lfb:focus) .si.on:not(.lfb){background:transparent!important;box-shadow:none!important;color:inherit;opacity:.75}
+.tside:has(.si.lfb:focus) .si.on:not(.lfb) svg{color:inherit}
 .skins{display:flex;flex-wrap:wrap;gap:8px}.skb{display:flex;flex-direction:column;align-items:center;gap:4px;border:2px solid transparent;border-radius:12px;padding:5px 6px;background:none;cursor:pointer;font-size:.74rem;color:var(--ink-2)}.skb[aria-pressed=true]{border-color:var(--ac);color:var(--ink)}.skb i{display:block;width:38px;height:28px;border-radius:8px;border:1px solid rgba(0,0,0,.08);background:linear-gradient(90deg,var(--a) 0 32%,var(--b) 32% 78%,var(--c) 78%)}
 select option,select optgroup{background:var(--page);color:var(--ink)}
 html[data-theme=dark] select option:checked{background:var(--ac-soft);color:#fff}
