@@ -3120,8 +3120,8 @@ label.tsi{cursor:pointer}
     const by=byDue(),W=wideSide.matches,lim=W?3:2,photo=!!cfg().photoMode;
     const cell=id=>{
       const dt=parse(id),out=dt.getMonth()!==m,ts=by[id]||[],ph=photo&&!out?(D(id).photos||[]):[],pic=ph.length?src(ph[0]):'';
-      const items=ts.map(t=>chipFor(t,W));
-      gDay(id).forEach(e=>items.push(`<span class="tci g" style="--cc:${gColor(e.cal)}" data-ev="${esc(e.cal)}|${esc(e.id)}">${esc(e.title)}</span>`));
+      const items=gDay(id).map(e=>`<span class="tci g" style="--cc:${gColor(e.cal)}" data-ev="${esc(e.cal)}|${esc(e.id)}">${esc(e.title)}</span>`);
+      ts.forEach(t=>items.push(chipFor(t,W)));
       const more=items.length>lim?`<span class="tci more">+${items.length-lim}</span>`:'';
       const open=ts.filter(t=>!t.done).length;
       return `<td class="${id===TODAY?'today':''} ${id===S.cur?'sel':''} ${out?'dim':''} ${pic?'pic':''}" data-drop="${id}"${pic?` style="background-image:url('${esc(pic)}')"`:''}><div class="tcell" data-act="tday" data-d="${id}" role="button" tabindex="0" aria-label="${dt.getMonth()+1}월 ${dt.getDate()}일 · 할 일 ${open}개${ph.length?' · 사진 '+ph.length+'장':''}"><span class="dn">${dt.getDate()}</span>${pic?(items.length?`<span class="pcnt">${items.length}</span>`:''):items.slice(0,lim).join('')+more}</div></td>`;
@@ -3137,7 +3137,7 @@ label.tsi{cursor:pointer}
     const col=i=>{
       const id=addD(s,i),dt=parse(id),ts=by[id]||[],ev=gDay(id);
       return `<div class="wkc ${id===TODAY?'today':''}" data-drop="${id}"><button class="wkh" data-act="tdayview" data-d="${id}"><span>${WDK[dt.getDay()]}</span><b>${dt.getDate()}</b></button>
-        <div class="wki">${ts.map(t=>chipFor(t,true)).join('')}${ev.map(e=>`<a class="tci g" style="--cc:${gColor(e.cal)}" data-ev="${esc(e.cal)}|${esc(e.id)}" href="${esc(e.link)}" target="_blank" rel="noopener">${e.allDay?'':`<i>${e.time}</i> `}${esc(e.title)}</a>`).join('')}${!ts.length&&!ev.length?'<span class="wke">—</span>':''}</div></div>`;
+        <div class="wki">${ev.map(e=>`<a class="tci g" style="--cc:${gColor(e.cal)}" data-ev="${esc(e.cal)}|${esc(e.id)}" href="${esc(e.link)}" target="_blank" rel="noopener">${e.allDay?'':`<i>${e.time}</i> `}${esc(e.title)}</a>`).join('')}${ts.map(t=>chipFor(t,true)).join('')}${!ts.length&&!ev.length?'<span class="wke">—</span>':''}</div></div>`;
     };
     return{title:`${md(s)} – ${md(addD(s,n-1))}`,nav:true,body:`${pushBar()}<div class="wkg ${n===3?'n3':n===14?'n14':''}">${Array.from({length:n},(_,i)=>i).map(col).join('')}</div>`};
   }
