@@ -187,6 +187,60 @@ html[data-theme=dark][data-skin=synth] .brand{background:linear-gradient(90deg,#
 .fmprev summary{cursor:pointer;font-size:.82rem;font-weight:700;color:var(--ink-2)}.fmprev summary small{font-weight:500;color:var(--ink-3);margin-left:6px}
 .fmprev pre{white-space:pre-wrap;word-break:break-word;font:inherit;font-size:.78rem;line-height:1.6;color:var(--ink-2);max-height:60vh;overflow:auto;margin:10px 0 0}
 @media (min-width:981px){.fmprev{position:sticky;top:12px}.fmprev[open]{}}
+.cpw{--cpr:#ff4d5e;--cpa:#ffb020;--cpg:#2fbf71;display:grid;gap:14px}
+.cpal{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid color-mix(in srgb,var(--cpr) 45%,transparent);background:color-mix(in srgb,var(--cpr) 8%,var(--page));border-radius:16px;padding:11px 14px}
+.cpalt{font-weight:800;font-size:.82rem;color:var(--cpr);display:flex;align-items:center;gap:8px;white-space:nowrap}.cpalt i{width:8px;height:8px;border-radius:50%;background:var(--cpr);box-shadow:0 0 10px var(--cpr)}
+.cpchips{display:flex;gap:7px;flex-wrap:wrap}.cpnone{font-size:.78rem;color:var(--ink-3)}
+.cpchip{font:inherit;font-size:.76rem;padding:5px 11px;border-radius:99px;border:1px solid var(--rule);background:var(--fill);color:var(--ink);cursor:pointer;white-space:nowrap}
+.cpchip b{font-weight:800;margin-right:5px}.cpchip small{color:var(--ink-3);margin-left:3px}
+.cpchip.cR b{color:var(--cpr)}.cpchip.cA b{color:var(--cpa)}.cpchip.cG b{color:var(--cpg)}
+.cpchip.cTD{border:1.5px solid var(--cpr);box-shadow:0 0 10px color-mix(in srgb,var(--cpr) 35%,transparent)}
+.cpbody{display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px;align-items:start}
+.cplist{display:grid;gap:10px}
+.cpcard{display:grid;gap:7px;text-align:left;font:inherit;color:var(--ink);background:var(--fill);border:1px solid var(--rule);border-radius:16px;padding:13px 14px;cursor:pointer}
+.cpcard.tdb{border-color:var(--cpr);box-shadow:0 0 0 1px var(--cpr),0 0 16px color-mix(in srgb,var(--cpr) 25%,transparent)}
+.cpcard.on{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac),0 0 22px color-mix(in srgb,var(--ac) 20%,transparent)}
+.cprow{display:flex;justify-content:space-between;align-items:center;gap:8px}.cprow b{font-size:.95rem;font-weight:800}
+.cpnx{font-size:.75rem;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cpdd{font-size:.68rem;font-weight:800;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.cpdd.cR{background:color-mix(in srgb,var(--cpr) 16%,transparent);color:var(--cpr)}.cpdd.cA{background:color-mix(in srgb,var(--cpa) 16%,transparent);color:var(--cpa)}.cpdd.cG{background:color-mix(in srgb,var(--cpg) 16%,transparent);color:var(--cpg)}
+.cpbar{height:5px;border-radius:3px;background:var(--hair);overflow:hidden}.cpbar i{display:block;height:100%;background:var(--ac);border-radius:3px}
+.tod{font-size:.62rem;font-weight:900;color:#fff;background:var(--cpr,#ff4d5e);border-radius:6px;padding:1px 6px;margin-right:6px;white-space:nowrap}
+.cpaddp,.cpdonet{font:inherit;font-size:.8rem;color:var(--ink-3);background:none;border:1px dashed var(--rule);border-radius:14px;padding:11px;cursor:pointer}.cpaddp:hover{color:var(--ac);border-color:var(--ac)}.cpdonet{border-style:solid;border-color:transparent}
+.cpdet{display:grid;gap:14px;min-width:0}
+.cphero{display:grid;gap:10px;border:1px solid color-mix(in srgb,var(--ac) 35%,var(--rule));background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 10%,var(--page)),var(--page) 65%);border-radius:18px;padding:16px 18px}
+.cpht{display:flex;gap:12px;align-items:flex-start}
+.cptitle{flex:1;min-width:0;font:inherit;font-size:1.35rem;font-weight:800;background:none;border:0;color:var(--ink);padding:2px 0;outline:0}
+.cpbig{text-align:right;display:grid;gap:3px;justify-items:end}.cpbig b{font-size:1.9rem;font-weight:900;line-height:1;color:var(--ac)}
+.cpbig span{display:flex;gap:4px}.cpbig input{font:inherit;font-size:.7rem;background:var(--fill);border:1px solid var(--rule);color:var(--ink-2);border-radius:7px;padding:2px 6px;width:120px}
+.cpmeta{display:flex;gap:14px;flex-wrap:wrap}.cpmeta label{display:flex;align-items:center;gap:6px;font-size:.75rem;color:var(--ink-3)}
+.cpmeta input{font:inherit;font-size:.82rem;font-weight:700;color:var(--ink);background:none;border:0;border-bottom:1px dashed var(--rule);padding:2px 0;min-width:120px;outline:0}.cpmeta input:focus{border-bottom-color:var(--ac)}
+.cpsteps{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.cpsteps>i{color:var(--ink-3);font-style:normal;font-size:.75rem}
+.cpst{font:inherit;font-size:.76rem;font-weight:700;padding:5px 11px;border-radius:10px;border:0;background:var(--hair);color:var(--ink-3);cursor:pointer}
+.cpst.d{background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac)}.cpst.c{background:var(--ac);color:var(--on-ac)}
+.cpstin{flex:1 1 180px;min-width:140px;font:inherit;font-size:.72rem;color:var(--ink-3);background:none;border:0;border-bottom:1px dashed transparent;outline:0}.cpstin:hover,.cpstin:focus{border-bottom-color:var(--rule);color:var(--ink-2)}
+.cphb{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cpsp{flex:1}.cplk{display:flex;align-items:center;gap:6px;font-size:.75rem;color:var(--ink-3)}.cplk select{font:inherit;font-size:.78rem;background:var(--fill);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:3px 6px;max-width:240px}
+.cpgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:1280px){.cpgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){.cpbody{grid-template-columns:minmax(0,1fr)}.cpgrid{grid-template-columns:minmax(0,1fr)}}
+.cpc{background:var(--fill);border:1px solid var(--rule);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.cpc h4{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:.84rem;font-weight:800}.cpc h4 small{margin-left:auto;font-size:.7rem;color:var(--ink-3);font-weight:600}
+.cpic{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--ac-soft);color:var(--ac)}.cpic svg{width:15px;height:15px}
+.cprs{display:grid}
+.cpr{position:relative;display:flex;align-items:center;gap:8px;padding:7px 18px 7px 0;border-top:1px solid var(--hair);font-size:.84rem}
+.cprs .cpr:first-child{border-top:0}
+.cpr.cptd{border:1.5px solid var(--cpr);border-radius:10px;padding:6px 22px 6px 9px;margin:3px -4px;box-shadow:0 0 12px color-mix(in srgb,var(--cpr) 28%,transparent)}.cpr.cptd+.cpr{border-top:0}
+.cpr.dn .cpt{color:var(--ink-3);text-decoration:line-through}
+.cpt{flex:1;min-width:0;cursor:text;overflow:hidden;text-overflow:ellipsis}
+.cpm{font-size:.72rem;color:var(--ink-3);white-space:nowrap}
+.cptg{font:inherit;font-size:.66rem;font-weight:800;padding:2px 8px;border-radius:99px;border:0;cursor:pointer;white-space:nowrap}
+.cptg.cR{background:color-mix(in srgb,var(--cpr) 16%,transparent);color:var(--cpr)}.cptg.cA{background:color-mix(in srgb,var(--cpa) 16%,transparent);color:var(--cpa)}.cptg.cG{background:color-mix(in srgb,var(--cpg) 16%,transparent);color:var(--cpg)}
+.cpx{position:absolute;right:0;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--ink-3);cursor:pointer;opacity:0;font-size:.95rem}.cpr:hover .cpx{opacity:1}.cpr.cptd .cpx{right:4px}
+@media (hover:none){.cpx{opacity:.6}}
+.cpav{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--hair);color:var(--ac);font-size:.62rem;font-weight:800;margin-right:6px;vertical-align:-1px}
+.cpr.ed{padding:4px 0}.cpin{width:100%;font:inherit;font-size:.84rem;background:var(--page);color:var(--ink);border:1px solid var(--ac);border-radius:8px;padding:5px 8px}
+.cpadd{margin-top:6px;font:inherit;font-size:.78rem;background:none;color:var(--ink);border:1px dashed var(--rule);border-radius:9px;padding:6px 9px;outline:0}.cpadd:focus{border-color:var(--ac);border-style:solid}.cpadd::placeholder{color:var(--ink-3)}
+.cpempty{border:1px dashed var(--rule);border-radius:18px;padding:40px;text-align:center;display:grid;gap:10px;justify-items:center;color:var(--ink-2)}.cpempty b{font-size:1.1rem;color:var(--ink)}
 .skins{display:flex;flex-wrap:wrap;gap:8px}.skb{display:flex;flex-direction:column;align-items:center;gap:4px;border:2px solid transparent;border-radius:12px;padding:5px 6px;background:none;cursor:pointer;font-size:.74rem;color:var(--ink-2)}.skb[aria-pressed=true]{border-color:var(--ac);color:var(--ink)}.skb i{display:block;width:38px;height:28px;border-radius:8px;border:1px solid rgba(0,0,0,.08);background:linear-gradient(90deg,var(--a) 0 32%,var(--b) 32% 78%,var(--c) 78%)}
 select option,select optgroup{background:var(--page);color:var(--ink)}
 html[data-theme=dark] select option:checked{background:var(--ac-soft);color:#fff}
@@ -2144,7 +2198,7 @@ label.tsi{cursor:pointer}
     gdown:'<path d="M12 5v14M6 13l6 6 6-6"/>',
     gx:'<path d="M6 6l12 12M18 6L6 18"/>',
     link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
-    formi:'<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 16.5h4"/><path d="m16.5 2.5.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" fill="currentColor" stroke="none"/>',pdfi:'<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M12 11v6M9.5 14.5 12 17l2.5-2.5"/>',wallet:'<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="4" y="8" width="16" height="11" rx="2.5"/><path d="M16 13.5h2"/>',
+    coreic:'<path d="M12 2.5 4.5 6v6c0 4.6 3.2 8.1 7.5 9.5 4.3-1.4 7.5-4.9 7.5-9.5V6z"/><path d="m8.8 12 2.2 2.2 4.3-4.4"/>',cpi_list:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".8"/><circle cx="4.5" cy="12" r=".8"/><circle cx="4.5" cy="18" r=".8"/>',cpi_cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',cpi_gavel:'<path d="m13.5 4.5 6 6M10.5 7.5l6 6M12 6l4.5-1.5 3 3L18 12zM4 20l7.5-7.5"/>',cpi_file:'<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h6M9 16.5h4"/>',cpi_scale:'<path d="M12 3v18M7 21h10M5 7h14M7 7l-3 7a3 3 0 0 0 6 0zM17 7l-3 7a3 3 0 0 0 6 0z"/>',cpi_users:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0M16 4.5a3.5 3.5 0 0 1 0 7M21 20a6 6 0 0 0-4-5.6"/>',formi:'<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 16.5h4"/><path d="m16.5 2.5.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" fill="currentColor" stroke="none"/>',pdfi:'<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M12 11v6M9.5 14.5 12 17l2.5-2.5"/>',wallet:'<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="4" y="8" width="16" height="11" rx="2.5"/><path d="M16 13.5h2"/>',
     eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
     eyeoff:'<path d="M3 3l18 18M10.6 6.1A9.6 9.6 0 0 1 12 6c6 0 9.5 6 9.5 6a17 17 0 0 1-3 3.6M6.4 7.6A16.6 16.6 0 0 0 2.5 12s3.5 6 9.5 6a9 9 0 0 0 3.5-.7M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
     review:'<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V2.8h6V4M8.5 12l2.3 2.3 4.7-4.8M8.5 17.5h7"/>',
@@ -2976,9 +3030,9 @@ label.tsi{cursor:pointer}
   /* 모바일 하단 탭 (아이콘 + 글자) */
   S.mmore=false;
   function mtabHtml(){
-    const tl=S.tl||'',cur=S.view==='tasks'?(tl==='quest'?'quest':isCalK(tl)?'cal':(tl==='dash'||tl==='work'||tl==='review'||tl==='books'||tl==='pay'||tl==='pdf'||tl==='forms')?'more':'todo'):S.view==='day'?'diary':'more';
+    const tl=S.tl||'',cur=S.view==='tasks'?(tl==='quest'?'quest':isCalK(tl)?'cal':(tl==='dash'||tl==='work'||tl==='review'||tl==='books'||tl==='pay'||tl==='pdf'||tl==='forms'||tl==='core')?'more':'todo'):S.view==='day'?'diary':'more';
     const T=[['todo','list','할 일'],['cal','cal','캘린더'],['quest','trophy','레벨'],['diary','pen','일기'],['more','more','더보기']];
-    const more=S.mmore?`<div class="mmore-bg" data-act="mt" data-v="close"></div><div class="mmore" role="menu">${[['review','review','회의자료'],['books','book','서재'],['pay','wallet','급여'],['pdf','pdfi','PDF 줄이기'],['forms','formi','서식 만들기'],['dash','dash','대시보드'],['work','brief','포트폴리오'],['year','cald','YEAR'],['month','cal','MONTH'],['week','calw','WEEK'],['notes','book','NOTES'],['habit','donebox','HABIT'],['goal','flag','GOAL'],['setting','gear','설정']].map(([k,ic,n])=>`<button data-act="mgo" data-v="${k}" class="${(S.view===k)||(S.view==='tasks'&&S.tl===k)?'on':''}">${icon(ic)}<span>${n}</span></button>`).join('')}</div>`:'';
+    const more=S.mmore?`<div class="mmore-bg" data-act="mt" data-v="close"></div><div class="mmore" role="menu">${[['review','review','회의자료'],['books','book','서재'],['pay','wallet','급여'],['pdf','pdfi','PDF 줄이기'],['core','coreic','핵심과제'],['forms','formi','서식 만들기'],['dash','dash','대시보드'],['work','brief','포트폴리오'],['year','cald','YEAR'],['month','cal','MONTH'],['week','calw','WEEK'],['notes','book','NOTES'],['habit','donebox','HABIT'],['goal','flag','GOAL'],['setting','gear','설정']].map(([k,ic,n])=>`<button data-act="mgo" data-v="${k}" class="${(S.view===k)||(S.view==='tasks'&&S.tl===k)?'on':''}">${icon(ic)}<span>${n}</span></button>`).join('')}</div>`:'';
     return `${more}<nav class="mtab" aria-label="모바일 메뉴">${T.map(([k,ic,n])=>`<button data-act="mt" data-v="${k}" class="${cur===k||(k==='more'&&S.mmore)?'on':''}" aria-current="${cur===k?'page':'false'}">${icon(ic)}<span>${n}</span></button>`).join('')}</nav>`;
   }
   function toggleDone(id){if(!S.docs[id])return;update(id,d=>{d.done=!d.done;d.doneAt=d.done?Date.now():0},true);scheduleAlarm(id,300);render()}
@@ -3092,6 +3146,7 @@ label.tsi{cursor:pointer}
     const lfBtn=`<button class="si lfb ${S.lfold&&inLf?'on':''}" data-act="lfold" aria-expanded="${!S.lfold}" title="${S.lfold?'할 일 목록 펼치기':'할 일 목록 접기'}">${icon(S.lfold?'chevr':'chev')}<span>목록</span></button>`;
     if(mini)return `${tog}<div class="sgrp">
         ${calIt}
+        ${it('core',icon('coreic'),'핵심',cpActive().length)}
         ${it('dash',icon('dash'),'대시보드')}
         ${it('work',icon('brief'),'포트폴리오',wN)}
         ${it('review',icon('review'),'회의자료')}
@@ -3111,7 +3166,7 @@ label.tsi{cursor:pointer}
       <div class="sgrp lfgrp">${lists().map(l=>it('l:'+l.id,icon('list').replace('<svg','<svg style="color:'+listColor(l.id)+'"'),l.name,0)).join('')}</div>
       <div class="sdiv"></div>
       <div class="sgrp lfgrp">${it('done',icon('donebox'),'완료')}</div>`}<div class="sdiv"></div><div class="sgrp"><button class="si ${S.view==='setting'?'on':''}" data-act="tab" data-v="setting" title="설정">${icon('gear')}<span>설정</span></button><button class="si khb" data-act="keyhelp" title="단축키 보기 (?)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><circle cx="12" cy="16.9" r=".6" fill="currentColor"/></svg><span>단축키</span></button></div>`;
-    return `${tog}<div class="sgrp">${calIt}</div><div class="sdiv"></div><div class="sgrp">
+    return `${tog}<div class="sgrp">${calIt}${it('core',icon('coreic'),'핵심과제',cpActive().length)}</div><div class="sdiv"></div><div class="sgrp">
         ${it('dash',icon('dash'),'대시보드')}
         ${it('work',icon('brief'),'업무 포트폴리오',wN)}
         ${it('review',icon('review'),'회의자료')}
@@ -4527,6 +4582,7 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
     else if(k==='books')r=booksView();
     else if(k==='pay')r=payView();
     else if(k==='forms')r=formsView();
+    else if(k==='core')r=coreView();
     else if(k==='pdf')r={title:'PDF 용량 줄이기',nav:false,noAdd:true,noSeg:true,fold:false,body:`<div class="pdfw"><div id="pdfslot"></div><p class="gnote">파일은 이 기기 안에서만 처리되고 어디에도 올라가지 않습니다 · <a href="pdf.html" target="_blank" rel="noopener">새 창으로 열기</a></p></div>`};
     else{const L=smart();let sl=L.find(x=>x.k===k);if(!sl){S.tl='today';sl=L.find(x=>x.k==='today')}
       r={title:esc(sl.n),sub:sl.done?'':String(sl.count||''),nav:false,body:listBody(sl,tasks()),noAdd:!!sl.done}}
@@ -4951,9 +5007,9 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
     mt:b=>{const v=b.dataset.v;flushAll();S.tsel=null;S.wsel=null;S.side=false;S.dp=null;S.mm=false;S.confirm=null;
       if(v==='close'){S.mmore=false;render();return}if(v==='more'){S.mmore=!S.mmore;render();return}S.mmore=false;
       if(v==='diary'){S.view='day';S.cur=TODAY}
-      else{S.view='tasks';S.cur=TODAY;const ll=S.lastList;S.tl=v==='quest'?'quest':v==='cal'?(S.lastCal||'cal:m'):(ll&&!isCalK(ll)&&!['gym','dash','work','review','quest','books','pay','pdf','forms'].includes(ll)?ll:'today')}
+      else{S.view='tasks';S.cur=TODAY;const ll=S.lastList;S.tl=v==='quest'?'quest':v==='cal'?(S.lastCal||'cal:m'):(ll&&!isCalK(ll)&&!['gym','dash','work','review','quest','books','pay','pdf','forms','core'].includes(ll)?ll:'today')}
       try{localStorage.setItem(LSV,S.view);localStorage.setItem('diarybook-tl',S.tl)}catch(e){}render();window.scrollTo(0,0)},
-    mgo:b=>{const v=b.dataset.v;S.mmore=false;if(v==='dash'||v==='work'||v==='quest'||v==='review'||v==='books'||v==='pay'||v==='pdf'||v==='forms'){flushAll();S.view='tasks';S.tl=v;S.tsel=null;S.wsel=null;try{localStorage.setItem(LSV,'tasks');localStorage.setItem('diarybook-tl',v)}catch(e){}render();window.scrollTo(0,0);return}ACT.tab({dataset:{v}})},
+    mgo:b=>{const v=b.dataset.v;S.mmore=false;if(v==='dash'||v==='work'||v==='quest'||v==='review'||v==='books'||v==='pay'||v==='pdf'||v==='forms'||v==='core'){flushAll();S.view='tasks';S.tl=v;S.tsel=null;S.wsel=null;try{localStorage.setItem(LSV,'tasks');localStorage.setItem('diarybook-tl',v)}catch(e){}render();window.scrollTo(0,0);return}ACT.tab({dataset:{v}})},
     tab:b=>{flushAll();if(b.dataset.v==='setting'&&S.view!=='setting')S.prevNav={view:S.view,tl:S.tl,cur:S.cur};S.view=b.dataset.v;S.confirm=null;S.tsel=null;S.wsel=null;S.dp=null;S.mm=false;S.tp=null;if(S.view==='tasks'){S.cur=TODAY;S.side=false;S.qa.pick=false;S.qa.due=qaCtx().due}try{localStorage.setItem(LSV,S.view)}catch(e){}render();window.scrollTo(0,0)},
     prev:()=>{flushAll();S.tp=null;shift(-1);render()},
     next:()=>{flushAll();S.tp=null;shift(1);render()},
@@ -5104,6 +5160,15 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
     ymode:b=>{update('cfg',d=>{d.tYearPhoto=b.dataset.m==='1'},true);render()},
     attopen:b=>attOpen(b.dataset.t,+b.dataset.i),
     attdel:b=>{const id=b.dataset.t,i=+b.dataset.i,a=(D(id).att||[])[i];if(!a)return;update(id,d=>{d.att.splice(i,1)});flash(`${a.n||'첨부'} 삭제 · Ctrl+Z로 되돌리기`);render()},
+    cpsel:b=>{S.cpSel=b.dataset.c;S.cpEd=null;if(S.tl!=='core'){S.tl='core';try{localStorage.setItem('diarybook-tl','core')}catch(e){}}render()},
+    cpnew:()=>{const id='cp-'+Date.now().toString(36);update(id,d=>Object.assign(d,{title:'',goal:'',owner:'최승범',appr:'',due:'',dueLab:'',steps:['원안품의','검토','보고','계약','완료'],cur:0,iss:[],sch:[],dec:[],rep:[],law:[],ppl:[],created:Date.now(),ord:Date.now()}),true);S.cpSel=id;render();setTimeout(()=>{const n=document.querySelector('.cptitle');if(n)n.focus()},30)},
+    cpstep:b=>{const i=+b.dataset.i;cpUpd(b.dataset.c,d=>{d.cur=(d.cur||0)===i+1?i:i+1});render()},
+    cpst:b=>{const{c,k}=b.dataset,i=+b.dataset.i,stl=(CPL.find(x=>x[0]===k)||[])[3];if(!stl)return;cpUpd(c,d=>{const r=d[k][i];r.st=stl[(stl.indexOf(r.st||stl[0])+1)%stl.length]});render()},
+    cped:b=>{S.cpEd={id:b.dataset.c,k:b.dataset.k,i:+b.dataset.i};render();const n=document.querySelector('.cpin');if(n){n.focus();n.select()}},
+    cpdelr:b=>{const{c,k}=b.dataset,i=+b.dataset.i;update(c,d=>{(d[k]||[]).splice(i,1)});flash('지웠습니다 · Ctrl+Z로 되돌리기');render()},
+    cpdone:b=>{const c=b.dataset.c,dn=!D(c).done;cpUpd(c,d=>{d.done=dn});flash(dn?'완료 처리했습니다 · 목록 아래 "완료된 과제"에 있어요':'다시 진행 중으로 바꿨습니다');if(dn)S.cpSel=null;render()},
+    cpdel:b=>{const c=b.dataset.c;remove(c);S.cpSel=null;flash('핵심과제를 삭제했습니다 · Ctrl+Z로 되돌리기');render()},
+    cpshowdone:()=>{S.cpShowDone=!S.cpShowDone;render()},
     fmtpl:b=>{const keep=S.fm&&S.fm.v.q||'';S.fm={tpl:b.dataset.v,v:{q:keep},files:S.fm?S.fm.files:[]};render();const n=document.getElementById('fmq');if(n)n.focus()},
     fmgo:()=>fmSend(true),
     fmcopy:()=>fmSend(false),
@@ -5283,6 +5348,81 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
     const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))){t.blur();return}
     const p=S.prevNav||{view:'tasks',tl:S.lastCal||'cal:m'};e.preventDefault();flushAll();S.view=p.view;if(p.tl)S.tl=p.tl;if(p.cur)S.cur=p.cur;S.prevNav=null;
     try{localStorage.setItem(LSV,S.view);localStorage.setItem('diarybook-tl',S.tl)}catch(x){}render();window.scrollTo(0,0)});
+  /* ---------------- 핵심과제 (CTRL Tower 상황판) ---------------- */
+  const CPL=[['iss','아젠다 · 열린 이슈','cpi_list',['미결','보완','정리'],'예) 12/4 임차인 승계 조건 확인'],
+    ['sch','일정 · 미팅','cpi_cal',null,'예) 12/6 14:00 로펌 미팅'],
+    ['dec','의사결정 로그','cpi_gavel',['대기','확정'],'예) 11/20 매입가 상한 확정 부사장님'],
+    ['rep','보고자료','cpi_file',null,'예) 이사회 부의안 v3'],
+    ['law','법적 근거','cpi_scale',['확인 필요','회신 대기','확인'],'예) 보험업법 제105조 업무용 부동산'],
+    ['ppl','유관부서 · 담당자','cpi_users',null,'예) 법무팀 홍길동 차장 내선 1234']];
+  const CP_DONE={iss:'정리',dec:'확정',law:'확인'};
+  const cps=()=>Object.keys(S.docs).filter(k=>k.startsWith('cp-')&&!S.docs[k].del).map(k=>Object.assign({id:k},S.docs[k])).sort((a,b)=>(a.ord??a.created??0)-(b.ord??b.created??0));
+  const cpActive=()=>cps().filter(c=>!c.done);
+  const ddN=d=>d?Math.round((parse(d)-parse(TODAY))/864e5):null;
+  const ddL=n=>n==null?'':n===0?'D-day':n>0?`D-${n}`:`D+${-n}`;
+  const mdW=d=>{const x=parse(d);return `${x.getMonth()+1}/${x.getDate()} (${WDK[x.getDay()]})`};
+  function cpParse(str,k){let s=(str||'').trim(),d='',time='',note='';
+    let m=s.match(/^(오늘|내일|모레)\s*/);if(m){d=addD(TODAY,{오늘:0,내일:1,모레:2}[m[1]]);s=s.slice(m[0].length)}
+    else if((m=s.match(/^(\d{4})[-.\/](\d{1,2})[-.\/](\d{1,2})\s*/))){d=`${m[1]}-${String(m[2]).padStart(2,'0')}-${String(m[3]).padStart(2,'0')}`;s=s.slice(m[0].length)}
+    else if((m=s.match(/^(\d{1,2})[\/.](\d{1,2})\.?\s*/))){let y=+TODAY.slice(0,4);const c=`${y}-${String(m[1]).padStart(2,'0')}-${String(m[2]).padStart(2,'0')}`;d=ddN(c)<-60?`${y+1}${c.slice(4)}`:c;s=s.slice(m[0].length)}
+    if((m=s.match(/(^|\s)(\d{1,2}):(\d{2})(\s|$)/))){time=`${String(m[2]).padStart(2,'0')}:${m[3]}`;s=(s.slice(0,m.index)+' '+s.slice(m.index+m[0].length)).trim()}
+    if(k==='ppl'&&(m=s.match(/((?:내선\s*)?\d[\d-]{2,}\d)$/))){note=m[1];s=s.slice(0,m.index).trim()}
+    if(k==='rep'&&(m=s.match(/\s(v\d+(?:\.\d+)?)$/i))){note=m[1];s=s.slice(0,m.index).trim()}
+    if(k==='dec'&&(m=s.match(/\s(부사장님|사장님|회장님|본부장님|팀장님?|부서장님?|TFT|이사회)$/))){note=m[1];s=s.slice(0,m.index).trim()}
+    if(k==='law'&&(m=s.match(/^(.+?제\s*\d+조(?:의\d+)?(?:\s*제\d+항)?)\s+(.+)$/))){note=m[2];s=m[1]}
+    return{t:s,d,time,note}}
+  const cpRowText=r=>[(r.d?`${+r.d.slice(5,7)}/${+r.d.slice(8)}`:''),r.time||'',r.t||'',r.note||''].filter(Boolean).join(' ');
+  const cpIsToday=(k,r)=>r.d===TODAY&&!(CP_DONE[k]&&r.st===CP_DONE[k]);
+  function cpTodayItems(c){const out=[];CPL.forEach(([k])=>(c[k]||[]).forEach(r=>{if(cpIsToday(k,r))out.push({k,r})}));
+    if(c.work)tasks().filter(t=>t.work===c.work&&!t.done&&t.due===TODAY).forEach(t=>out.push({k:'task',r:{t:t.title,time:t.time||'',d:TODAY}}));return out}
+  function cpNext(c){const cand=[];['sch','iss'].forEach(k=>(c[k]||[]).forEach(r=>{if(r.d&&r.d>=TODAY&&!(CP_DONE[k]&&r.st===CP_DONE[k]))cand.push(r)}));cand.sort((a,b)=>(a.d+(a.time||'')).localeCompare(b.d+(b.time||'')));return cand[0]}
+  function cpAlerts(){const out=[],lim=addD(TODAY,7);
+    cpActive().forEach(c=>{const nm=(c.short||(c.title||'과제').split(/\s+/)[0]).slice(0,8);
+      ['sch','iss'].forEach(k=>(c[k]||[]).forEach(r=>{if(r.d&&r.d>=TODAY&&r.d<=lim&&!(CP_DONE[k]&&r.st===CP_DONE[k]))out.push({d:r.d,time:r.time,lab:r.d===TODAY?'오늘':r.d===addD(TODAY,1)?'내일':`${+r.d.slice(5,7)}/${+r.d.slice(8)}`,t:`${nm} · ${r.t}`,cls:r.d===TODAY?'cR cTD':ddN(r.d)<=3?'cR':'cA',id:c.id})}));
+      if(c.work)tasks().filter(t=>t.work===c.work&&!t.done&&t.due===TODAY).forEach(t=>out.push({d:TODAY,time:t.time,lab:'오늘',t:`${nm} · ${t.title}`,cls:'cR cTD',id:c.id}));
+      if(c.due&&ddN(c.due)>=0&&ddN(c.due)<=14&&!['sch','iss'].some(k=>(c[k]||[]).some(r=>r.d===c.due)))out.push({d:c.due,lab:ddL(ddN(c.due)),t:`${nm} · ${c.dueLab||'마감'}`,cls:ddN(c.due)<=3?'cR':'cA',id:c.id});
+      (c.dec||[]).filter(r=>r.st!=='확정').forEach(r=>out.push({d:'9999',lab:'결정',t:`${nm} · ${r.t}`,cls:'cG',id:c.id}))});
+    return out.sort((a,b)=>(a.d+(a.time||'')).localeCompare(b.d+(b.time||'')))}
+  function cpRow(c,k,r,i,stl){const ed=S.cpEd&&S.cpEd.id===c.id&&S.cpEd.k===k&&S.cpEd.i===i,td=cpIsToday(k,r),dn=k==='iss'&&r.st===CP_DONE[k];
+    if(ed)return `<div class="cpr ed"><input class="cpin" data-cped="${c.id}|${k}|${i}" value="${esc(cpRowText(r))}" autocomplete="off"></div>`;
+    const right=stl?`<button class="cptg ${r.st===stl[0]?'cR':r.st===CP_DONE[k]?'cG':'cA'}" data-act="cpst" data-c="${c.id}" data-k="${k}" data-i="${i}" title="눌러서 상태 바꾸기">${esc(r.st||stl[0])}</button>`:'';
+    const meta=[r.d&&!td?mdW(r.d):'',r.time||'',r.note||''].filter(Boolean).join(' · ');
+    return `<div class="cpr ${td?'cptd':''} ${dn?'dn':''}"><span class="cpt" data-act="cped" data-c="${c.id}" data-k="${k}" data-i="${i}" title="눌러서 고치기">${td?'<b class="tod">오늘</b>':''}${k==='ppl'?`<span class="cpav">${esc((r.t||'?').trim().slice(0,1))}</span>`:''}${esc(r.t||'')}</span>${meta?`<span class="cpm">${esc(meta)}</span>`:''}${right}<button class="cpx" data-act="cpdelr" data-c="${c.id}" data-k="${k}" data-i="${i}" aria-label="지우기">×</button></div>`}
+  function cpCard(c,[k,n,ic,stl,ph]){let L=(c[k]||[]).map((r,i)=>[r,i]);
+    if(k==='sch')L.sort(([a],[b])=>((a.d||'9')+(a.time||'')).localeCompare((b.d||'9')+(b.time||'')));
+    if(stl)L.sort(([a],[b])=>(cpIsToday(k,b)-cpIsToday(k,a))||(stl.indexOf(a.st||stl[0])-stl.indexOf(b.st||stl[0])));
+    if(k==='sch'){const past=L.filter(([r])=>r.d&&r.d<TODAY),fut=L.filter(([r])=>!r.d||r.d>=TODAY);L=fut.concat(past)}
+    const cnt=stl?`${(c[k]||[]).filter(r=>r.st!==CP_DONE[k]).length} 열림`:`${(c[k]||[]).length}`;
+    return `<section class="cpc"><h4><span class="cpic">${icon(ic)}</span>${n}<small>${cnt}</small></h4><div class="cprs">${L.map(([r,i])=>cpRow(c,k,r,i,stl)).join('')}</div><input class="cpadd" data-cpadd="${c.id}|${k}" placeholder="+ ${esc(ph)}" autocomplete="off" enterkeyhint="done"></section>`}
+  function coreView(){const all=cpActive(),doneL=cps().filter(c=>c.done);
+    if(!S.cpSel||!S.docs[S.cpSel]||S.docs[S.cpSel].done&&!S.cpShowDone)S.cpSel=(all[0]||{}).id||null;
+    const al=cpAlerts();
+    const strip=`<div class="cpal"><span class="cpalt"><i></i>이번 주 놓치면 안 되는 것</span><div class="cpchips">${al.length?al.slice(0,12).map(a=>`<button class="cpchip ${a.cls}" data-act="cpsel" data-c="${a.id}"><b>${esc(a.lab)}</b>${esc(a.t)}${a.time?` <small>${a.time}</small>`:''}</button>`).join(''):'<span class="cpnone">이번 주 마감·일정이 없습니다. 과제의 일정·이슈에 날짜를 넣으면 여기 모입니다.</span>'}</div></div>`;
+    const card=c=>{const n=ddN(c.due),tdc=cpTodayItems(c).length,nx=cpNext(c),st=c.steps||[],cur=Math.min(c.cur||0,st.length),pct=st.length?Math.round(cur/st.length*100):0;
+      return `<button class="cpcard ${c.id===S.cpSel?'on':''} ${tdc?'tdb':''}" data-act="cpsel" data-c="${c.id}"><span class="cprow"><b>${esc(c.title||'(제목 없음)')}</b>${c.due?`<span class="cpdd ${n<=3?'cR':n<=10?'cA':'cG'}">${ddL(n)}</span>`:''}</span><span class="cpnx">${tdc?`<b class="tod">오늘${tdc>1?' '+tdc:''}</b>`:'다음 · '}${esc(tdc?(cpTodayItems(c)[0].r.t||''):(nx?`${nx.t} (${+nx.d.slice(5,7)}/${+nx.d.slice(8)})`:c.goal||'—'))}</span><span class="cpbar"><i style="width:${pct}%"></i></span></button>`};
+    const list=`<div class="cplist">${all.map(card).join('')}<button class="cpaddp" data-act="cpnew">＋ 핵심과제 추가${all.length>=5?' (5개 넘음)':' (최대 5개 권장)'}</button>${doneL.length?`<button class="cpdonet" data-act="cpshowdone">완료된 과제 ${doneL.length}개 ${S.cpShowDone?'숨기기':'보기'}</button>${S.cpShowDone?doneL.map(card).join(''):''}`:''}</div>`;
+    const c=S.cpSel?Object.assign({id:S.cpSel},S.docs[S.cpSel]):null;
+    let det='';
+    if(!c)det=`<div class="cpempty"><b>핵심과제를 추가해 보세요</b><p>다른 일보다 먼저 챙겨야 하는 과제 3~5개만 두고, 아젠다·일정·의사결정·보고자료·법적 근거·담당자를 한 화면에서 관리합니다.</p><button class="btn dark" data-act="cpnew">＋ 첫 핵심과제 만들기</button></div>`;
+    else{const n=ddN(c.due),st=c.steps||[],cur=Math.min(c.cur||0,st.length);
+      det=`<div class="cphero"><div class="cpht"><input class="cptitle" data-cpf="${c.id}|title" value="${esc(c.title||'')}" placeholder="과제 이름"><div class="cpbig"><b>${c.due?ddL(n):'D-?'}</b><span><input type="date" data-cpf="${c.id}|due" value="${c.due||''}" title="핵심 마감일"><input data-cpf="${c.id}|dueLab" value="${esc(c.dueLab||'')}" placeholder="마감 내용"></span></div></div>
+        <div class="cpmeta"><label>목표<input data-cpf="${c.id}|goal" value="${esc(c.goal||'')}" placeholder="예) 12월 이사회 승인 → 1월 계약"></label><label>오너<input data-cpf="${c.id}|owner" value="${esc(c.owner||'')}" placeholder="최승범"></label><label>결재<input data-cpf="${c.id}|appr" value="${esc(c.appr||'')}" placeholder="팀장 → 부사장님"></label></div>
+        <div class="cpsteps">${st.map((s,i)=>`<button class="cpst ${i<cur?'d':i===cur?'c':''}" data-act="cpstep" data-c="${c.id}" data-i="${i}" title="여기까지 진행으로 표시">${esc(s)}${i<cur?' ✓':''}</button>${i<st.length-1?'<i>›</i>':''}`).join('')}${cur>=st.length&&st.length?'<span class="cpst c">완료 ✓</span>':''}<input class="cpstin" data-cpf="${c.id}|stepsTxt" value="${esc(st.join(', '))}" placeholder="단계를 쉼표로: 원안품의, 검토, 보고, 계약" title="단계 편집(쉼표로 구분)"></div>
+        <div class="cphb"><label class="cplk">연결 업무<select data-cpf="${c.id}|work"><option value="">없음</option>${works().filter(w=>wStat(w)!=='done'||w.id===c.work).map(w=>`<option value="${w.id}" ${c.work===w.id?'selected':''}>${esc(w.title||'')}</option>`).join('')}</select></label><span class="cpsp"></span><button class="btn sm" data-act="cpdone" data-c="${c.id}">${c.done?'다시 진행':'완료 처리'}</button><button class="btn sm ghost" data-act="cpdel" data-c="${c.id}">삭제</button></div></div>
+        <div class="cpgrid">${CPL.map(d=>cpCard(c,d)).join('')}</div>
+        <p class="gnote">줄 맨 앞에 날짜(12/4, 오늘, 내일)와 시간(14:00)을 쓰면 자동으로 일정이 됩니다 · 오늘 날짜 항목은 빨간 테두리 · 태그를 누르면 상태가 바뀝니다 · 글자를 누르면 고칠 수 있어요.</p>`}
+    return{title:'핵심과제 <small>놓치면 안 되는 것만</small>',nav:false,noAdd:true,noSeg:true,fold:false,body:`<div class="cpw">${strip}<div class="cpbody">${list}<div class="cpdet">${det}</div></div></div>`}}
+  function cpUpd(id,fn){update(id,d=>{fn(d);d.updatedAt=Date.now()},true)}
+  document.addEventListener('keydown',e=>{const t=e.target;if(!t||e.isComposing)return;
+    if(t.dataset&&t.dataset.cpadd&&e.key==='Enter'){e.preventDefault();const[id,k]=t.dataset.cpadd.split('|'),v=t.value.trim();if(!v)return;const r=cpParse(v,k),st=(CPL.find(x=>x[0]===k)||[])[3];if(st)r.st=(k==='dec'&&r.d&&r.d<=TODAY)?'확정':st[0];cpUpd(id,d=>{d[k]=d[k]||[];d[k].push(r)});render();const n=document.querySelector(`[data-cpadd="${id}|${k}"]`);if(n)n.focus();return}
+    if(t.dataset&&t.dataset.cped){if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();S.cpEd=null;render();return}
+      if(e.key==='Enter'){e.preventDefault();const[id,k,i]=t.dataset.cped.split('|'),v=t.value.trim();cpUpd(id,d=>{const L=d[k]||[];if(!v){L.splice(+i,1);return}const r=cpParse(v,k);L[+i]=Object.assign({},L[+i],r)});S.cpEd=null;render()}}},true);
+  document.addEventListener('focusout',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.cped&&S.cpEd){setTimeout(()=>{if(S.cpEd){S.cpEd=null;render()}},120)}});
+  document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.cpf)return;const[id,f]=t.dataset.cpf.split('|');
+    if(f==='stepsTxt'){cpUpd(id,d=>{d.steps=t.value.split(/[,，>›→]/).map(x=>x.trim()).filter(Boolean)});return}
+    cpUpd(id,d=>{d[f]=t.value});if(f==='due'||f==='work')render()});
+  document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.cpf&&(/\|stepsTxt$/.test(t.dataset.cpf)))render()});
+
   /* ---------------- 서식 만들기 → claude.ai ---------------- */
   const FM_COMMON='[공통] 작성자: 현대해상화재보험 인사총무본부 총무파트(부동산전략TFT) 과장 최승범. 설명형 문장이 많은 AI스러운 글은 쓰지 말고 개조식·간결체로. 보고용 표·자료는 세로(A4) 기준, 지표를 과하게 늘리지 말 것.';
   const FM_TAIL='\n\n작성 방법: 위 한 줄 요청만 보고 필요한 내용을 네가 추정·구조화해서 완성본으로 써 줘. 모르는 사실(날짜·금액·업체명 등)은 [ ]로 비워 두고, 맨 끝에 내가 확인·보완할 질문을 3개 이내로 적어 줘.';
