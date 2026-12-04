@@ -241,6 +241,13 @@ html[data-theme=dark][data-skin=synth] .brand{background:linear-gradient(90deg,#
 .cpav{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--hair);color:var(--ac);font-size:.62rem;font-weight:800;margin-right:6px;vertical-align:-1px}
 .cpr.ed{padding:4px 0}.cpin{width:100%;font:inherit;font-size:.84rem;background:var(--page);color:var(--ink);border:1px solid var(--ac);border-radius:8px;padding:5px 8px}
 #ghx{position:fixed;z-index:60;pointer-events:none;white-space:pre;overflow:hidden;display:none;color:var(--ink);background:transparent;border-color:transparent!important;box-sizing:border-box}#ghx i{font-style:normal;opacity:.35}input.ghon{color:transparent!important;caret-color:var(--ink)}input.ghon::selection{color:transparent}
+.mzw{display:grid;gap:14px}.mztop{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.mztop input{flex:1;min-width:180px;font:inherit;font-size:.9rem;background:var(--page);color:var(--ink);border:1px solid var(--rule);border-radius:10px;padding:8px 12px;outline:0}.mztop input:focus{border-color:var(--ac)}
+.mzgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;align-items:start}
+.mzc{background:var(--fill);border:1px solid var(--hair);border-radius:14px;padding:12px 14px;display:grid;gap:8px;min-width:0}.mzc.mzp{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
+.mzh{display:flex;align-items:center;gap:6px}.mzh b{flex:1;min-width:0;font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mzh button,.mzln button{background:none;border:0;color:var(--ink-3);cursor:pointer;padding:3px 5px;border-radius:6px;font:inherit;font-size:.75rem}.mzh button:hover,.mzln button:hover{color:var(--ac);background:var(--ac-soft)}.mzh .on{color:var(--ac)}
+.mzb{display:grid;gap:3px;font-size:.85rem}.mzln{display:flex;align-items:center;gap:6px;min-height:24px;min-width:0}.mzln .mzk{color:var(--ink-3);font-size:.78rem;flex:none}.mzln .mzv{flex:1;min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.mzln .mzv.mzs{letter-spacing:.12em}.mzln .mzx{flex:1;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.mzc .mzt,.mzc .mzta{width:100%;font:inherit;background:var(--page);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:6px 9px;outline:0}.mzc .mzta{min-height:8em;resize:vertical;font-size:.85rem;line-height:1.55}.mzc .mzt:focus,.mzc .mzta:focus{border-color:var(--ac)}
+.mzf{display:flex;justify-content:space-between;align-items:center;font-size:.72rem;color:var(--ink-3)}.mzf .btn{font-size:.78rem}.mzhint{font-size:.75rem;color:var(--ink-3)}
 .cpadd{margin-top:6px;font:inherit;font-size:.78rem;background:none;color:var(--ink);border:1px dashed var(--rule);border-radius:9px;padding:6px 9px;outline:0}.cpadd:focus{border-color:var(--ac);border-style:solid}.cpadd::placeholder{color:var(--ink-3)}
 .cpempty{border:1px dashed var(--rule);border-radius:18px;padding:40px;text-align:center;display:grid;gap:10px;justify-items:center;color:var(--ink-2)}.cpempty b{font-size:1.1rem;color:var(--ink)}
 .cppick{border:1px solid var(--ac);border-radius:16px;background:var(--page);padding:12px;display:grid;gap:8px;box-shadow:0 0 22px color-mix(in srgb,var(--ac) 18%,transparent)}
@@ -2206,7 +2213,7 @@ label.tsi{cursor:pointer}
     gdown:'<path d="M12 5v14M6 13l6 6 6-6"/>',
     gx:'<path d="M6 6l12 12M18 6L6 18"/>',
     link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
-    coreic:'<path d="M12 2.5 4.5 6v6c0 4.6 3.2 8.1 7.5 9.5 4.3-1.4 7.5-4.9 7.5-9.5V6z"/><path d="m8.8 12 2.2 2.2 4.3-4.4"/>',cpi_list:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".8"/><circle cx="4.5" cy="12" r=".8"/><circle cx="4.5" cy="18" r=".8"/>',cpi_cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',cpi_gavel:'<path d="m13.5 4.5 6 6M10.5 7.5l6 6M12 6l4.5-1.5 3 3L18 12zM4 20l7.5-7.5"/>',cpi_file:'<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h6M9 16.5h4"/>',cpi_scale:'<path d="M12 3v18M7 21h10M5 7h14M7 7l-3 7a3 3 0 0 0 6 0zM17 7l-3 7a3 3 0 0 0 6 0z"/>',cpi_users:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0M16 4.5a3.5 3.5 0 0 1 0 7M21 20a6 6 0 0 0-4-5.6"/>',formi:'<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 16.5h4"/><path d="m16.5 2.5.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" fill="currentColor" stroke="none"/>',pdfi:'<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M12 11v6M9.5 14.5 12 17l2.5-2.5"/>',wallet:'<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="4" y="8" width="16" height="11" rx="2.5"/><path d="M16 13.5h2"/>',
+    memoi:'<path d="M5 3.5h10.5L19 7v13.5H5z"/><path d="M15 3.5V7h4M8.5 11h7M8.5 14.5h7M8.5 18h4"/>',coreic:'<path d="M12 2.5 4.5 6v6c0 4.6 3.2 8.1 7.5 9.5 4.3-1.4 7.5-4.9 7.5-9.5V6z"/><path d="m8.8 12 2.2 2.2 4.3-4.4"/>',cpi_list:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".8"/><circle cx="4.5" cy="12" r=".8"/><circle cx="4.5" cy="18" r=".8"/>',cpi_cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',cpi_gavel:'<path d="m13.5 4.5 6 6M10.5 7.5l6 6M12 6l4.5-1.5 3 3L18 12zM4 20l7.5-7.5"/>',cpi_file:'<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h6M9 16.5h4"/>',cpi_scale:'<path d="M12 3v18M7 21h10M5 7h14M7 7l-3 7a3 3 0 0 0 6 0zM17 7l-3 7a3 3 0 0 0 6 0z"/>',cpi_users:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0M16 4.5a3.5 3.5 0 0 1 0 7M21 20a6 6 0 0 0-4-5.6"/>',formi:'<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 16.5h4"/><path d="m16.5 2.5.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" fill="currentColor" stroke="none"/>',pdfi:'<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M12 11v6M9.5 14.5 12 17l2.5-2.5"/>',wallet:'<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="4" y="8" width="16" height="11" rx="2.5"/><path d="M16 13.5h2"/>',
     eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
     eyeoff:'<path d="M3 3l18 18M10.6 6.1A9.6 9.6 0 0 1 12 6c6 0 9.5 6 9.5 6a17 17 0 0 1-3 3.6M6.4 7.6A16.6 16.6 0 0 0 2.5 12s3.5 6 9.5 6a9 9 0 0 0 3.5-.7M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
     review:'<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V2.8h6V4M8.5 12l2.3 2.3 4.7-4.8M8.5 17.5h7"/>',
@@ -3040,9 +3047,9 @@ label.tsi{cursor:pointer}
   /* 모바일 하단 탭 (아이콘 + 글자) */
   S.mmore=false;
   function mtabHtml(){
-    const tl=S.tl||'',cur=S.view==='tasks'?(tl==='quest'?'quest':isCalK(tl)?'cal':(tl==='dash'||tl==='work'||tl==='review'||tl==='books'||tl==='pay'||tl==='pdf'||tl==='forms'||tl==='core')?'more':'todo'):S.view==='day'?'diary':'more';
+    const tl=S.tl||'',cur=S.view==='tasks'?(tl==='quest'?'quest':isCalK(tl)?'cal':(tl==='dash'||tl==='work'||tl==='review'||tl==='books'||tl==='pay'||tl==='pdf'||tl==='forms'||tl==='core'||tl==='memo')?'more':'todo'):S.view==='day'?'diary':'more';
     const T=[['todo','list','할 일'],['cal','cal','캘린더'],['quest','trophy','레벨'],['diary','pen','일기'],['more','more','더보기']];
-    const more=S.mmore?`<div class="mmore-bg" data-act="mt" data-v="close"></div><div class="mmore" role="menu">${[['review','review','회의자료'],['books','book','서재'],['pay','wallet','급여'],['pdf','pdfi','PDF 줄이기'],['core','coreic','핵심과제'],['forms','formi','서식 만들기'],['dash','dash','대시보드'],['work','brief','포트폴리오'],['year','cald','YEAR'],['month','cal','MONTH'],['week','calw','WEEK'],['notes','book','NOTES'],['habit','donebox','HABIT'],['goal','flag','GOAL'],['setting','gear','설정']].map(([k,ic,n])=>`<button data-act="mgo" data-v="${k}" class="${(S.view===k)||(S.view==='tasks'&&S.tl===k)?'on':''}">${icon(ic)}<span>${n}</span></button>`).join('')}</div>`:'';
+    const more=S.mmore?`<div class="mmore-bg" data-act="mt" data-v="close"></div><div class="mmore" role="menu">${[['review','review','회의자료'],['books','book','서재'],['pay','wallet','급여'],['pdf','pdfi','PDF 줄이기'],['core','coreic','핵심과제'],['memo','memoi','메모'],['forms','formi','서식 만들기'],['dash','dash','대시보드'],['work','brief','포트폴리오'],['year','cald','YEAR'],['month','cal','MONTH'],['week','calw','WEEK'],['notes','book','NOTES'],['habit','donebox','HABIT'],['goal','flag','GOAL'],['setting','gear','설정']].map(([k,ic,n])=>`<button data-act="mgo" data-v="${k}" class="${(S.view===k)||(S.view==='tasks'&&S.tl===k)?'on':''}">${icon(ic)}<span>${n}</span></button>`).join('')}</div>`:'';
     return `${more}<nav class="mtab" aria-label="모바일 메뉴">${T.map(([k,ic,n])=>`<button data-act="mt" data-v="${k}" class="${cur===k||(k==='more'&&S.mmore)?'on':''}" aria-current="${cur===k?'page':'false'}">${icon(ic)}<span>${n}</span></button>`).join('')}</nav>`;
   }
   function toggleDone(id){if(!S.docs[id])return;update(id,d=>{d.done=!d.done;d.doneAt=d.done?Date.now():0},true);scheduleAlarm(id,300);render()}
@@ -3157,6 +3164,7 @@ label.tsi{cursor:pointer}
     if(mini)return `${tog}<div class="sgrp">
         ${calIt}
         ${it('core',icon('coreic'),'핵심',cpActive().length)}
+        ${it('memo',icon('memoi'),'메모',memos().length)}
         ${it('dash',icon('dash'),'대시보드')}
         ${it('work',icon('brief'),'포트폴리오',wN)}
         ${it('review',icon('review'),'회의자료')}
@@ -3176,7 +3184,7 @@ label.tsi{cursor:pointer}
       <div class="sgrp lfgrp">${lists().map(l=>it('l:'+l.id,icon('list').replace('<svg','<svg style="color:'+listColor(l.id)+'"'),l.name,0)).join('')}</div>
       <div class="sdiv"></div>
       <div class="sgrp lfgrp">${it('done',icon('donebox'),'완료')}</div>`}<div class="sdiv"></div><div class="sgrp"><button class="si ${S.view==='setting'?'on':''}" data-act="tab" data-v="setting" title="설정">${icon('gear')}<span>설정</span></button><button class="si khb" data-act="keyhelp" title="단축키 보기 (?)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><circle cx="12" cy="16.9" r=".6" fill="currentColor"/></svg><span>단축키</span></button></div>`;
-    return `${tog}<div class="sgrp">${calIt}${it('core',icon('coreic'),'핵심과제',cpActive().length)}</div><div class="sdiv"></div><div class="sgrp">
+    return `${tog}<div class="sgrp">${calIt}${it('core',icon('coreic'),'핵심과제',cpActive().length)}${it('memo',icon('memoi'),'메모',memos().length)}</div><div class="sdiv"></div><div class="sgrp">
         ${it('dash',icon('dash'),'대시보드')}
         ${it('work',icon('brief'),'업무 포트폴리오',wN)}
         ${it('review',icon('review'),'회의자료')}
@@ -4593,6 +4601,7 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
     else if(k==='pay')r=payView();
     else if(k==='forms')r=formsView();
     else if(k==='core')r=coreView();
+    else if(k==='memo')r=memoView();
     else if(k==='pdf')r={title:'PDF 용량 줄이기',nav:false,noAdd:true,noSeg:true,fold:false,body:`<div class="pdfw"><div id="pdfslot"></div><p class="gnote">파일은 이 기기 안에서만 처리되고 어디에도 올라가지 않습니다 · <a href="pdf.html" target="_blank" rel="noopener">새 창으로 열기</a></p></div>`};
     else{const L=smart();let sl=L.find(x=>x.k===k);if(!sl){S.tl='today';sl=L.find(x=>x.k==='today')}
       r={title:esc(sl.n),sub:sl.done?'':String(sl.count||''),nav:false,body:listBody(sl,tasks()),noAdd:!!sl.done}}
@@ -5017,9 +5026,9 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
     mt:b=>{const v=b.dataset.v;flushAll();S.tsel=null;S.wsel=null;S.side=false;S.dp=null;S.mm=false;S.confirm=null;
       if(v==='close'){S.mmore=false;render();return}if(v==='more'){S.mmore=!S.mmore;render();return}S.mmore=false;
       if(v==='diary'){S.view='day';S.cur=TODAY}
-      else{S.view='tasks';S.cur=TODAY;const ll=S.lastList;S.tl=v==='quest'?'quest':v==='cal'?(S.lastCal||'cal:m'):(ll&&!isCalK(ll)&&!['gym','dash','work','review','quest','books','pay','pdf','forms','core'].includes(ll)?ll:'today')}
+      else{S.view='tasks';S.cur=TODAY;const ll=S.lastList;S.tl=v==='quest'?'quest':v==='cal'?(S.lastCal||'cal:m'):(ll&&!isCalK(ll)&&!['gym','dash','work','review','quest','books','pay','pdf','forms','core','memo'].includes(ll)?ll:'today')}
       try{localStorage.setItem(LSV,S.view);localStorage.setItem('diarybook-tl',S.tl)}catch(e){}render();window.scrollTo(0,0)},
-    mgo:b=>{const v=b.dataset.v;S.mmore=false;if(v==='dash'||v==='work'||v==='quest'||v==='review'||v==='books'||v==='pay'||v==='pdf'||v==='forms'||v==='core'){flushAll();S.view='tasks';S.tl=v;S.tsel=null;S.wsel=null;try{localStorage.setItem(LSV,'tasks');localStorage.setItem('diarybook-tl',v)}catch(e){}render();window.scrollTo(0,0);return}ACT.tab({dataset:{v}})},
+    mgo:b=>{const v=b.dataset.v;S.mmore=false;if(v==='dash'||v==='work'||v==='quest'||v==='review'||v==='books'||v==='pay'||v==='pdf'||v==='forms'||v==='core'||v==='memo'){flushAll();S.view='tasks';S.tl=v;S.tsel=null;S.wsel=null;try{localStorage.setItem(LSV,'tasks');localStorage.setItem('diarybook-tl',v)}catch(e){}render();window.scrollTo(0,0);return}ACT.tab({dataset:{v}})},
     tab:b=>{flushAll();if(b.dataset.v==='setting'&&S.view!=='setting')S.prevNav={view:S.view,tl:S.tl,cur:S.cur};S.view=b.dataset.v;S.confirm=null;S.tsel=null;S.wsel=null;S.dp=null;S.mm=false;S.tp=null;if(S.view==='tasks'){S.cur=TODAY;S.side=false;S.qa.pick=false;S.qa.due=qaCtx().due}try{localStorage.setItem(LSV,S.view)}catch(e){}render();window.scrollTo(0,0)},
     prev:()=>{flushAll();S.tp=null;shift(-1);render()},
     next:()=>{flushAll();S.tp=null;shift(1);render()},
@@ -5170,6 +5179,14 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
     ymode:b=>{update('cfg',d=>{d.tYearPhoto=b.dataset.m==='1'},true);render()},
     attopen:b=>attOpen(b.dataset.t,+b.dataset.i),
     attdel:b=>{const id=b.dataset.t,i=+b.dataset.i,a=(D(id).att||[])[i];if(!a)return;update(id,d=>{d.att.splice(i,1)});flash(`${a.n||'첨부'} 삭제 · Ctrl+Z로 되돌리기`);render()},
+    mmnew:()=>{flushAll&&flushAll();const k='memo-'+Date.now().toString(36);update(k,d=>{d.title='';d.body='';d.created=TODAY},true);S.mmEd=k;S.mmQ='';render();const t=document.querySelector('.mzt');if(t)t.focus()},
+    mmedit:b=>{S.mmEd=b.dataset.k;S.mmDel=null;render();const t=document.querySelector('.mzta');if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}},
+    mmdone:()=>{flushAll&&flushAll();const k=S.mmEd;S.mmEd=null;if(k&&S.docs[k]&&!(S.docs[k].title||'').trim()&&!(S.docs[k].body||'').trim())remove(k);render()},
+    mmpin:b=>{const k=b.dataset.k;update(k,d=>{d.pin=!d.pin},true);render()},
+    mmdel:b=>{const k=b.dataset.k;if(S.mmDel!==k){S.mmDel=k;render();return}S.mmDel=null;remove(k);flash('메모를 지웠습니다 · Ctrl+Z로 되돌리기');render()},
+    mmshow:b=>{S.mmShow=S.mmShow===b.dataset.k?null:b.dataset.k;render()},
+    mmcopy:async b=>{const[k,i]=b.dataset.k.split('|'),ln=((S.docs[k]||{}).body||'').split('\n')[+i]||'',m=ln.match(/^\s*[^:：]{1,14}?\s*[:：]\s*(.+)$/),v=(m?m[1]:ln).trim();
+      try{await navigator.clipboard.writeText(v);flash('복사했습니다')}catch(e){flash('복사가 막혀 있습니다')}},
     cpsel:b=>{S.cpSel=b.dataset.c;S.cpEd=null;if(S.tl!=='core'){S.tl='core';try{localStorage.setItem('diarybook-tl','core')}catch(e){}}render()},
     cppick:()=>{S.cpPick=!S.cpPick;S.cpQ='';render();if(S.cpPick)setTimeout(()=>{const n=document.getElementById('cpq');if(n)n.focus()},30)},
     cpfromw:b=>{const w=D(b.dataset.w),id='cp-'+Date.now().toString(36);update(id,d=>Object.assign(d,{title:w.title||'',work:b.dataset.w,goal:'',owner:'최승범',appr:'',due:'',dueLab:'',steps:['원안품의','검토','보고','계약','완료'],cur:0,iss:[],sch:[],dec:[],rep:[],law:[],ppl:[],created:Date.now(),ord:Date.now()}),true);S.cpSel=id;S.cpPick=false;flash(`'${(w.title||'').slice(0,20)}'을(를) 핵심과제로 추가했습니다`);render()},
@@ -5368,6 +5385,24 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
     ['law','법적 근거','cpi_scale',['확인 필요','회신 대기','확인'],'예) 보험업법 제105조 업무용 부동산'],
     ['ppl','유관부서 · 담당자','cpi_users',null,'예) 법무팀 홍길동 차장 내선 1234']];
   const CP_DONE={iss:'정리',dec:'확정',law:'확인'};
+  /* ---------------- 메모 (아이디·비번 같은 중요 메모) ---------------- */
+  const memos=()=>Object.keys(S.docs).filter(k=>k.startsWith('memo-')&&S.docs[k]).map(k=>Object.assign({id:k},S.docs[k])).sort((a,b)=>(!!b.pin-!!a.pin)||(b.updatedAt||0)-(a.updatedAt||0));
+  const MM_SEC=/^(pw|pwd|pass(word)?|비번|비밀번호|암호|pin|핀|보안코드|cvc)$/i;
+  function memoLine(id,ln,i){const m=ln.match(/^\s*([^:：]{1,14}?)\s*[:：]\s*(.+)$/);
+    if(!m)return ln.trim()?`<div class="mzln"><span class="mzx">${esc(ln)}</span></div>`:'';
+    const k=m[1].trim(),v=m[2].trim(),sec=MM_SEC.test(k.replace(/\s/g,'')),show=S.mmShow===id+'|'+i;
+    return `<div class="mzln"><span class="mzk">${esc(k)}</span><span class="mzv ${sec&&!show?'mzs':''}">${sec&&!show?'•'.repeat(Math.min(8,Math.max(4,v.length))):esc(v)}</span>${sec?`<button data-act="mmshow" data-k="${id}|${i}" title="${show?'가리기':'보기'}">${show?'가리기':'보기'}</button>`:''}<button data-act="mmcopy" data-k="${id}|${i}" title="복사">복사</button></div>`}
+  function memoView(){const q=(S.mmQ||'').trim().toLowerCase(),all=memos(),L=q?all.filter(m=>((m.title||'')+'\n'+(m.body||'')).toLowerCase().includes(q)):all;
+    const card=m=>{const ed=S.mmEd===m.id;
+      if(ed)return `<div class="mzc ${m.pin?'mzp':''}"><input class="mzt" data-b="${m.id}|title" value="${esc(m.title||'')}" placeholder="제목 (예: 인터넷등기소 선결제)" autocomplete="off"><textarea class="mzta" data-b="${m.id}|body" placeholder="ID : abc&#10;PW : 1234&#10;메모 자유롭게">${esc(m.body||'')}</textarea><div class="mzf"><span class="mzhint">'PW : …' 줄은 화면에서 가려집니다</span><button class="btn dark sm" data-act="mmdone">완료</button></div></div>`;
+      const lines=(m.body||'').split('\n');
+      return `<div class="mzc ${m.pin?'mzp':''}"><div class="mzh"><b>${esc(m.title||lines[0]||'제목 없음')}</b><button class="${m.pin?'on':''}" data-act="mmpin" data-k="${m.id}" title="${m.pin?'고정 해제':'맨 위 고정'}">${m.pin?'고정됨':'고정'}</button><button data-act="mmedit" data-k="${m.id}">편집</button><button data-act="mmdel" data-k="${m.id}">${S.mmDel===m.id?'정말 삭제?':'삭제'}</button></div><div class="mzb">${lines.map((ln,i)=>memoLine(m.id,ln,i)).join('')||'<span class="mzhint">내용 없음</span>'}</div><div class="mzf"><span>${new Date(m.updatedAt||Date.now()).toLocaleDateString('ko-KR')}</span></div></div>`};
+    const body=`<div class="mzw"><div class="mztop"><button class="btn dark" data-act="mmnew">+ 새 메모</button><input id="mmq" value="${esc(S.mmQ||'')}" placeholder="메모 검색" autocomplete="off"></div>
+      ${L.length?`<div class="mzgrid">${L.map(card).join('')}</div>`:`<p class="empty">${q?'검색 결과가 없습니다.':'아이디·비밀번호, 계좌, 연락처처럼 잊으면 안 되는 걸 적어 두세요.<br>"PW : 1234"처럼 쓰면 비밀번호는 화면에서 가려지고 복사 버튼이 붙습니다.'}</p>`}
+      <p class="gnote">메모는 이 기기와 내 구글 드라이브(앱 전용 공간)에만 저장되고 GitHub에는 올라가지 않습니다. 화면만 가리는 것이라 암호화는 아니니 공용 PC에서는 주의하세요.</p></div>`;
+    return{title:'메모',sub:String(all.length||''),nav:false,noAdd:true,noSeg:true,fold:false,body}}
+  document.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='mmq'){S.mmQ=t.value;const pos=t.selectionStart;render();const n=document.getElementById('mmq');if(n){n.focus();n.setSelectionRange(pos,pos)}}});
+  document.addEventListener('keydown',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('mzt')&&e.key==='Enter'){e.preventDefault();const a=t.parentNode.querySelector('.mzta');if(a)a.focus()}if(t&&(t.classList&&(t.classList.contains('mzt')||t.classList.contains('mzta')))&&(e.key==='Escape'||(e.key==='Enter'&&(e.ctrlKey||e.metaKey)))){e.preventDefault();e.stopPropagation();ACT.mmdone()}},true);
   const cps=()=>Object.keys(S.docs).filter(k=>k.startsWith('cp-')&&!S.docs[k].del).map(k=>Object.assign({id:k},S.docs[k])).sort((a,b)=>(a.ord??a.created??0)-(b.ord??b.created??0));
   const cpActive=()=>cps().filter(c=>!c.done);
   const ddN=d=>d?Math.round((parse(d)-parse(TODAY))/864e5):null;
