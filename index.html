@@ -5733,7 +5733,7 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
       if(sf==='sub'&&rf==='sub'&&isTask(rid))return{kind:'subTo',r,id:sid,from,dst:rid,at:+ri,after};return null}
     if(sf!=='sub')return null;
     const w=el.closest&&el.closest('.trow-w[data-into]');
-    if(w){const dst=w.dataset.into,rc=w.getBoundingClientRect(),y=e.clientY-rc.top,z=y<rc.height*.3?'before':y>rc.height*.7?'after':'in';
+    if(w){const dst=w.dataset.into,rc=w.getBoundingClientRect(),y=e.clientY-rc.top,eg=Math.min(9,rc.height*.22),z=y<eg?'before':y>rc.height-eg?'after':'in';
       if(z==='in'){if(dst===sid)return null;return{kind:'append',r:w,id:sid,from,dst}}
       return{kind:'asTask',r:w,id:sid,from,dst,after:z==='after'}}
     const l=el.closest&&el.closest('.tsubl[data-into]');if(l&&l.dataset.into!==sid)return{kind:'append',r:l,id:sid,from,dst:l.dataset.into};
@@ -5761,7 +5761,7 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
     render()},true);
   app.addEventListener('dragend',()=>{if(subDrag!==null||app.querySelector('.dragging')){subDrag=null;clearSubAll();app.querySelectorAll('.dragging').forEach(x=>x.classList.remove('dragging'))}},true);
   app.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('[data-drag]');if(!c){e.preventDefault();return}dragId=c.dataset.drag;try{e.dataTransfer.clearData()}catch(x){}e.dataTransfer.setData(DT,dragId);e.dataTransfer.effectAllowed='move'});
-  app.addEventListener('dragend',()=>{dragId=null;clearDz()});
+  app.addEventListener('dragend',()=>{dragId=null;zNode=null;zLast=null;clearDz()});
   // 같은 날짜 안에서 순서 바꾸기 (다른 날짜 줄에 놓으면 그 날짜로 옮김)
   function reorderTask(src,dst,after){
     const s0=S.docs[src],d0=S.docs[dst];if(!s0||!d0||src===dst)return;
@@ -5784,7 +5784,11 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
     const g=s0.gcal;clearTimeout(alarmT[src]);remove(src);if(S.tsel===src)S.tsel=null;if(g&&authed())gDel(g).then(()=>syncWatches(true)).catch(()=>{});
     flash(`'${(s0.title||'').slice(0,20)}'을(를) '${(d0.title||'').slice(0,20)}' 체크리스트로 넣었습니다 · Ctrl+Z로 취소`);render();
   }
-  const zoneOf=(n,e)=>{if(!n.classList.contains('trow-w'))return'in';const r=n.getBoundingClientRect(),y=e.clientY-r.top;return y<r.height*.3?'before':y>r.height*.7?'after':'in'};
+  let zLast=null,zNode=null;
+  /* 집어넣기(in) 영역을 넓게: 위·아래 가장자리 몇 px만 순서 바꾸기, 이미 '넣기' 상태면 가장자리를 더 좁혀서 흔들려도 유지 */
+  const zoneOf=(n,e)=>{if(!n.classList.contains('trow-w'))return'in';const r=n.getBoundingClientRect(),y=e.clientY-r.top;
+    const stick=zNode===n&&zLast==='in',edge=Math.min(stick?5:9,r.height*(stick?.12:.22));
+    const z=y<edge?'before':y>r.height-edge?'after':'in';zNode=n;zLast=z;return z};
   const clearDz=()=>app.querySelectorAll('.over,.into,.ordb,.orda').forEach(x=>x.classList.remove('over','into','ordb','orda'));
   app.addEventListener('dragover',e=>{if(!dragId)return;const n=e.target.closest&&e.target.closest('[data-into]');
     if(n&&n.dataset.into!==dragId&&isTask(dragId)){e.preventDefault();e.dataTransfer.dropEffect='move';clearDz();const z=zoneOf(n,e);
