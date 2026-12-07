@@ -240,7 +240,7 @@ html[data-theme=dark][data-skin=synth] .brand{background:linear-gradient(90deg,#
 @media (hover:none){.cpx{opacity:.6}}
 .cpav{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--hair);color:var(--ac);font-size:.62rem;font-weight:800;margin-right:6px;vertical-align:-1px}
 .cpr.ed{padding:4px 0}.cpin{width:100%;font:inherit;font-size:.84rem;background:var(--page);color:var(--ink);border:1px solid var(--ac);border-radius:8px;padding:5px 8px}
-#ghx{position:fixed;z-index:60;pointer-events:none;white-space:pre;overflow:hidden;display:none;color:var(--ink);background:transparent;border-color:transparent!important;box-sizing:border-box}#ghx i{font-style:normal;opacity:.35}input.ghon{color:transparent!important;caret-color:var(--ink)}input.ghon::selection{color:transparent}
+#ghx{position:fixed;z-index:2147483000;pointer-events:none;white-space:pre;overflow:hidden;display:none;color:var(--ink);background:transparent;border-color:transparent!important;box-sizing:border-box}#ghx i{font-style:normal;opacity:.35}input.ghon{color:transparent!important;caret-color:var(--ink)}input.ghon::selection{color:transparent}
 .mzw{display:grid;gap:14px}.mztop{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.mztop input{flex:1;min-width:180px;font:inherit;font-size:.9rem;background:var(--page);color:var(--ink);border:1px solid var(--rule);border-radius:10px;padding:8px 12px;outline:0}.mztop input:focus{border-color:var(--ac)}
 .mzgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;align-items:start}
 .mzc{background:var(--fill);border:1px solid var(--hair);border-radius:14px;padding:12px 14px;display:grid;gap:8px;min-width:0}.mzc.mzp{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
@@ -5497,6 +5497,7 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
     g.innerHTML=`<span style="display:block;white-space:pre;transform:translateX(${-t.scrollLeft}px)">${h}</span>`;t.classList.add('ghon')}
   const ghT=t=>t&&t.tagName==='INPUT'&&(t.id==='qa'||t.id==='dqa'||(t.dataset&&(t.dataset.cpadd||t.dataset.cped)));
   ['input','focusin','keyup','click','select'].forEach(ev=>document.addEventListener(ev,e=>{if(ghT(e.target))requestAnimationFrame(()=>ghSync(e.target))},true));
+  document.addEventListener('focusin',e=>{if(ghT(e.target))[120,300].forEach(ms=>setTimeout(()=>ghSync(e.target),ms))},true);['animationend','transitionend'].forEach(ev=>document.addEventListener(ev,()=>{const a=document.activeElement;if(ghT(a))ghSync(a)},true));
   document.addEventListener('focusout',e=>{if(ghT(e.target))setTimeout(()=>ghSync(document.activeElement&&ghT(document.activeElement)?document.activeElement:null),0)},true);
   window.addEventListener('scroll',()=>{const a=document.activeElement;if(ghT(a))ghSync(a)},true);window.addEventListener('resize',()=>{const a=document.activeElement;if(ghT(a))ghSync(a)});
   document.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='cpq'){S.cpQ=t.value;const pos=t.selectionStart;render();const n=document.getElementById('cpq');if(n){n.focus();n.setSelectionRange(pos,pos)}}});
