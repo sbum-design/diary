@@ -5678,7 +5678,8 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
     const[cal]=el.dataset.ev.split('|'),g=(S.gcals||[]).find(x=>x.id===cal);if(!g||g.holiday||g.write===false)return;
     el.setAttribute('draggable','true');el.dataset.drag='ev:'+el.dataset.ev},true);
   /* 할 일 줄의 '빈 곳'인지 (제목 글자·칩 위가 아니면 빈 곳) — 빈 곳에서 끌면 여러 개 선택, 글자 위에서 끌면 그 할 일 옮기기 */
-  function rowEmptySpot(t,x,y){const row=t.closest&&t.closest('.trow');if(!row)return false;
+  /* 줄 어디를 잡아도 옮기기 (빈 곳 선택상자 시작은 끔: 줄 바깥 여백이나 체크박스에서 끌면 여러 개 선택) */
+  function rowEmptySpot(t,x,y){return false;const row=t.closest&&t.closest('.trow');if(!row)return false;
     const w=row.closest('[data-sw]');if(w&&S.msel.has(w.dataset.sw)&&S.msel.size>1)return false;
     if(t.closest('.tchk,input,textarea'))return false;if(t.closest('.tact')&&t.closest('button'))return false;
     const tr=t.closest('.tr');if(tr&&t!==tr)return false;
