@@ -140,6 +140,36 @@ kbd.kc.w{min-width:46px}
 #attv img{max-width:100%;max-height:calc(100vh - 90px);object-fit:contain;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.5);cursor:default}
 #attv .attvb{display:flex;gap:14px;align-items:center;color:#fff;font-size:.85rem}#attv .attvb b{opacity:.7;font-weight:600}#attv .attvb button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:8px;padding:5px 10px;font:inherit;cursor:pointer}
 .pdfw{display:grid;gap:8px}#pdfslot{width:100%;height:calc(100vh - 190px);min-height:560px;border-radius:16px}
+#astslot{width:100%;height:calc(100vh - 150px);min-height:560px;border-radius:16px}#asthost{position:absolute;z-index:5;border-radius:16px;overflow:hidden;border:1px solid var(--rule);background:#fff}#asthost iframe{width:100%;height:100%;border:0;display:block}
+.astbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.8rem;color:var(--ink-3)}.astbar b{color:var(--ink-2);font-weight:600}.astbar .sp{flex:1}
+/* 사옥분석 */
+.saw{display:grid;gap:14px}.satop{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.satop .sp{flex:1}
+.satabs{display:inline-flex;gap:4px;background:var(--fill);border:1px solid var(--hair);border-radius:12px;padding:4px}.satabs button{border:0;background:none;color:var(--ink-2);font:inherit;font-size:.85rem;font-weight:600;padding:7px 16px;border-radius:9px;cursor:pointer}.satabs button.on{background:var(--ac);color:var(--on-ac)}
+.sayr{display:inline-flex;gap:4px}.sayr button{border:1px solid var(--rule);background:none;color:var(--ink-2);font:inherit;font-size:.8rem;padding:5px 11px;border-radius:99px;cursor:pointer}.sayr button.on{border-color:var(--ac);color:var(--ac);background:var(--ac-soft);font-weight:700}
+.sakpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.sak{background:var(--fill);border:1px solid var(--hair);border-radius:14px;padding:12px 14px;display:grid;gap:4px}.sak small{font-size:.72rem;color:var(--ink-3)}.sak b{font-size:1.45rem;font-variant-numeric:tabular-nums;line-height:1.1}.sak span{font-size:.72rem;color:var(--ink-3)}
+.sak.r b{color:var(--sar)}.sak.y b{color:var(--say)}.sak.g b{color:var(--sag)}.sak.t b{color:var(--sat)}
+.saw{--sar:#ff4d5e;--say:#ffb020;--sag:#2fbf71;--sat:#8c8cff}
+.satbl{width:100%;border-collapse:separate;border-spacing:0;font-size:.84rem;font-variant-numeric:tabular-nums}.satbl th{font-size:.72rem;font-weight:600;color:var(--ink-3);text-align:right;padding:8px 10px;border-bottom:1px solid var(--rule);white-space:nowrap}.satbl th:first-child,.satbl td:first-child{text-align:left}.satbl td{padding:9px 10px;border-bottom:1px solid var(--hair);text-align:right;white-space:nowrap}.satbl tr.sarow{cursor:pointer}.satbl tr.sarow:hover td{background:var(--ac-soft)}
+.satblw{background:var(--fill);border:1px solid var(--hair);border-radius:14px;overflow:auto}
+.sasig{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:.78rem}.sasig i{width:10px;height:10px;border-radius:50%;display:inline-block;background:var(--ink-3)}.sasig.r i{background:var(--sar);box-shadow:0 0 8px var(--sar)}.sasig.y i{background:var(--say)}.sasig.g i{background:var(--sag)}.sasig.t i{background:var(--sat)}.sasig.r{color:var(--sar)}.sasig.y{color:var(--say)}.sasig.g{color:var(--sag)}.sasig.t{color:var(--sat)}
+.saspark{display:inline-flex;gap:3px;align-items:flex-end;height:22px}.saspark i{width:7px;border-radius:2px;background:var(--ink-3);opacity:.5}.saspark i.on{opacity:1}
+.sagap.neg{color:var(--sar)}.sagap.pos{color:var(--sag)}
+.sanote{font-size:.75rem;color:var(--ink-3);line-height:1.6}
+.saloc{display:grid;grid-template-columns:200px minmax(0,1fr) 300px;gap:12px;height:calc(100vh - 190px);min-height:540px}
+.salist{overflow:auto;display:grid;gap:4px;align-content:start}.salist button{display:flex;align-items:center;gap:8px;border:1px solid transparent;background:var(--fill);color:var(--ink);font:inherit;font-size:.84rem;text-align:left;padding:8px 10px;border-radius:10px;cursor:pointer}.salist button.on{border-color:var(--ac);background:var(--ac-soft)}.salist button i{width:9px;height:9px;border-radius:50%;flex:none;background:var(--ink-3)}
+.salist .r i{background:var(--sar)}.salist .y i{background:var(--say)}.salist .g i{background:var(--sag)}.salist .t i{background:var(--sat)}
+#saslot{border-radius:16px;min-height:100%}#sahost{position:absolute;z-index:5;border-radius:16px;overflow:hidden;border:1px solid var(--rule);background:var(--fill)}#sahost .samap{width:100%;height:100%}#sahost .samsg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;font-size:.85rem;color:var(--ink-3);line-height:1.7}
+.sapane{overflow:auto;display:grid;gap:10px;align-content:start}.sacard{background:var(--fill);border:1px solid var(--hair);border-radius:14px;padding:12px 14px;display:grid;gap:8px}.sacard h4{margin:0;font-size:.8rem;color:var(--ink-3);font-weight:600;display:flex;align-items:center;gap:6px}.sacard h4 .sp{flex:1}
+.sakv{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:.84rem}.sakv span{color:var(--ink-3)}.sakv b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.sain{width:100%;font:inherit;font-size:.84rem;background:var(--page);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:6px 9px;outline:0;box-sizing:border-box}.sain:focus{border-color:var(--ac)}.sain.num{text-align:right;font-variant-numeric:tabular-nums}
+.sacomp{display:flex;align-items:center;gap:6px;font-size:.82rem}.sacomp span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sacomp small{color:var(--ink-3)}.sacomp button,.sax{border:0;background:none;color:var(--ink-3);cursor:pointer;font:inherit;font-size:.75rem;padding:2px 5px;border-radius:6px}.sacomp button:hover,.sax:hover{color:var(--sar)}
+.samode{font-size:.75rem;color:var(--ac);font-weight:600}
+.samk{transform:translate(-50%,-100%);white-space:nowrap;font:700 12px/1 Pretendard,sans-serif;padding:6px 9px;border-radius:99px;color:#fff;background:#555;box-shadow:0 2px 8px rgba(0,0,0,.35);border:2px solid #fff;position:relative}.samk:after{content:'';position:absolute;left:50%;bottom:-7px;margin-left:-5px;border:5px solid transparent;border-top-color:#fff}
+.samk.r{background:#ff4d5e}.samk.y{background:#e69a00}.samk.g{background:#1f9d5a}.samk.t{background:#6b6bff}.samk.on{transform:translate(-50%,-100%) scale(1.15);z-index:9}
+.samc{transform:translate(-50%,-50%);font:600 11px/1 Pretendard,sans-serif;padding:4px 7px;border-radius:6px;background:rgba(30,30,40,.82);color:#fff;white-space:nowrap;border:1px solid rgba(255,255,255,.4)}
+.saedit .satbl td{padding:4px 6px}.saedit .sain{min-width:84px}.saedit .sain.nm{min-width:110px}
+@media (max-width:1100px){.saloc{grid-template-columns:1fr;height:auto}.salist{grid-auto-flow:column;overflow:auto}#saslot{height:420px}}
+.astdrop{border:2px dashed var(--rule);border-radius:18px;padding:56px 20px;text-align:center;display:grid;gap:12px;justify-items:center;color:var(--ink-2)}.astdrop.over{border-color:var(--ac);background:var(--ac-soft)}.astdrop h3{margin:0;font-size:1.1rem;color:var(--ink)}.astdrop p{margin:0;font-size:.85rem;color:var(--ink-3);line-height:1.6}
 #pdfhost{position:absolute;z-index:5;border-radius:16px;overflow:hidden;border:1px solid var(--rule)}#pdfhost iframe{width:100%;height:100%;border:0;display:block}
 .qwb{border:0;font:inherit;font-size:.78rem;font-weight:700;padding:3px 9px;border-radius:99px;cursor:pointer}.qwb .qwe{font-style:normal;font-weight:600;opacity:.7;margin-left:4px;font-size:.7rem}.qwb:hover .qwe{opacity:1}
 .qwb.ghost{background:none;border:1px dashed var(--rule);color:var(--ink-3)}.qwb.ghost:hover{color:var(--ac);border-color:var(--ac)}
@@ -2214,7 +2244,7 @@ label.tsi{cursor:pointer}
     gdown:'<path d="M12 5v14M6 13l6 6 6-6"/>',
     gx:'<path d="M6 6l12 12M18 6L6 18"/>',
     link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
-    memoi:'<path d="M5 3.5h10.5L19 7v13.5H5z"/><path d="M15 3.5V7h4M8.5 11h7M8.5 14.5h7M8.5 18h4"/>',coreic:'<path d="M12 2.5 4.5 6v6c0 4.6 3.2 8.1 7.5 9.5 4.3-1.4 7.5-4.9 7.5-9.5V6z"/><path d="m8.8 12 2.2 2.2 4.3-4.4"/>',cpi_list:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".8"/><circle cx="4.5" cy="12" r=".8"/><circle cx="4.5" cy="18" r=".8"/>',cpi_cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',cpi_gavel:'<path d="m13.5 4.5 6 6M10.5 7.5l6 6M12 6l4.5-1.5 3 3L18 12zM4 20l7.5-7.5"/>',cpi_file:'<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h6M9 16.5h4"/>',cpi_scale:'<path d="M12 3v18M7 21h10M5 7h14M7 7l-3 7a3 3 0 0 0 6 0zM17 7l-3 7a3 3 0 0 0 6 0z"/>',cpi_users:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0M16 4.5a3.5 3.5 0 0 1 0 7M21 20a6 6 0 0 0-4-5.6"/>',formi:'<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 16.5h4"/><path d="m16.5 2.5.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" fill="currentColor" stroke="none"/>',pdfi:'<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M12 11v6M9.5 14.5 12 17l2.5-2.5"/>',wallet:'<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="4" y="8" width="16" height="11" rx="2.5"/><path d="M16 13.5h2"/>',
+    sai:'<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',asseti:'<path d="M4 20.5h16M6 20.5V11l6-4.5 6 4.5v9.5"/><path d="M10 20.5v-5h4v5M9.5 12h.01M14.5 12h.01"/>',memoi:'<path d="M5 3.5h10.5L19 7v13.5H5z"/><path d="M15 3.5V7h4M8.5 11h7M8.5 14.5h7M8.5 18h4"/>',coreic:'<path d="M12 2.5 4.5 6v6c0 4.6 3.2 8.1 7.5 9.5 4.3-1.4 7.5-4.9 7.5-9.5V6z"/><path d="m8.8 12 2.2 2.2 4.3-4.4"/>',cpi_list:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".8"/><circle cx="4.5" cy="12" r=".8"/><circle cx="4.5" cy="18" r=".8"/>',cpi_cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',cpi_gavel:'<path d="m13.5 4.5 6 6M10.5 7.5l6 6M12 6l4.5-1.5 3 3L18 12zM4 20l7.5-7.5"/>',cpi_file:'<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h6M9 16.5h4"/>',cpi_scale:'<path d="M12 3v18M7 21h10M5 7h14M7 7l-3 7a3 3 0 0 0 6 0zM17 7l-3 7a3 3 0 0 0 6 0z"/>',cpi_users:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0M16 4.5a3.5 3.5 0 0 1 0 7M21 20a6 6 0 0 0-4-5.6"/>',formi:'<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 16.5h4"/><path d="m16.5 2.5.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" fill="currentColor" stroke="none"/>',pdfi:'<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M12 11v6M9.5 14.5 12 17l2.5-2.5"/>',wallet:'<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="4" y="8" width="16" height="11" rx="2.5"/><path d="M16 13.5h2"/>',
     eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
     eyeoff:'<path d="M3 3l18 18M10.6 6.1A9.6 9.6 0 0 1 12 6c6 0 9.5 6 9.5 6a17 17 0 0 1-3 3.6M6.4 7.6A16.6 16.6 0 0 0 2.5 12s3.5 6 9.5 6a9 9 0 0 0 3.5-.7M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
     review:'<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V2.8h6V4M8.5 12l2.3 2.3 4.7-4.8M8.5 17.5h7"/>',
@@ -3048,9 +3078,9 @@ label.tsi{cursor:pointer}
   /* 모바일 하단 탭 (아이콘 + 글자) */
   S.mmore=false;
   function mtabHtml(){
-    const tl=S.tl||'',cur=S.view==='tasks'?(tl==='quest'?'quest':isCalK(tl)?'cal':(tl==='dash'||tl==='work'||tl==='review'||tl==='books'||tl==='pay'||tl==='pdf'||tl==='forms'||tl==='core'||tl==='memo')?'more':'todo'):S.view==='day'?'diary':'more';
+    const tl=S.tl||'',cur=S.view==='tasks'?(tl==='quest'?'quest':isCalK(tl)?'cal':(tl==='dash'||tl==='work'||tl==='review'||tl==='books'||tl==='pay'||tl==='pdf'||tl==='forms'||tl==='core'||tl==='memo'||tl==='asset'||tl==='sa')?'more':'todo'):S.view==='day'?'diary':'more';
     const T=[['todo','list','할 일'],['cal','cal','캘린더'],['quest','trophy','레벨'],['diary','pen','일기'],['more','more','더보기']];
-    const more=S.mmore?`<div class="mmore-bg" data-act="mt" data-v="close"></div><div class="mmore" role="menu">${[['review','review','회의자료'],['books','book','서재'],['pay','wallet','급여'],['pdf','pdfi','PDF 줄이기'],['core','coreic','핵심과제'],['memo','memoi','메모'],['forms','formi','서식 만들기'],['dash','dash','대시보드'],['work','brief','포트폴리오'],['year','cald','YEAR'],['month','cal','MONTH'],['week','calw','WEEK'],['notes','book','NOTES'],['habit','donebox','HABIT'],['goal','flag','GOAL'],['setting','gear','설정']].map(([k,ic,n])=>`<button data-act="mgo" data-v="${k}" class="${(S.view===k)||(S.view==='tasks'&&S.tl===k)?'on':''}">${icon(ic)}<span>${n}</span></button>`).join('')}</div>`:'';
+    const more=S.mmore?`<div class="mmore-bg" data-act="mt" data-v="close"></div><div class="mmore" role="menu">${[['review','review','회의자료'],['books','book','서재'],['pay','wallet','급여'],['pdf','pdfi','PDF 줄이기'],['core','coreic','핵심과제'],['memo','memoi','메모'],['sa','sai','사옥분석'],['asset','asseti','자산'],['forms','formi','서식 만들기'],['dash','dash','대시보드'],['work','brief','포트폴리오'],['year','cald','YEAR'],['month','cal','MONTH'],['week','calw','WEEK'],['notes','book','NOTES'],['habit','donebox','HABIT'],['goal','flag','GOAL'],['setting','gear','설정']].map(([k,ic,n])=>`<button data-act="mgo" data-v="${k}" class="${(S.view===k)||(S.view==='tasks'&&S.tl===k)?'on':''}">${icon(ic)}<span>${n}</span></button>`).join('')}</div>`:'';
     return `${more}<nav class="mtab" aria-label="모바일 메뉴">${T.map(([k,ic,n])=>`<button data-act="mt" data-v="${k}" class="${cur===k||(k==='more'&&S.mmore)?'on':''}" aria-current="${cur===k?'page':'false'}">${icon(ic)}<span>${n}</span></button>`).join('')}</nav>`;
   }
   function toggleDone(id){if(!S.docs[id])return;update(id,d=>{d.done=!d.done;d.doneAt=d.done?Date.now():0},true);scheduleAlarm(id,300);render()}
@@ -3166,6 +3196,8 @@ label.tsi{cursor:pointer}
         ${calIt}
         ${it('core',icon('coreic'),'핵심',cpActive().length)}
         ${it('memo',icon('memoi'),'메모',memos().length)}
+        ${it('sa',icon('sai'),'사옥','')}
+        ${it('asset',icon('asseti'),'자산','')}
         ${it('dash',icon('dash'),'대시보드')}
         ${it('work',icon('brief'),'포트폴리오',wN)}
         ${it('review',icon('review'),'회의자료')}
@@ -3185,7 +3217,7 @@ label.tsi{cursor:pointer}
       <div class="sgrp lfgrp">${lists().map(l=>it('l:'+l.id,icon('list').replace('<svg','<svg style="color:'+listColor(l.id)+'"'),l.name,0)).join('')}</div>
       <div class="sdiv"></div>
       <div class="sgrp lfgrp">${it('done',icon('donebox'),'완료')}</div>`}<div class="sdiv"></div><div class="sgrp"><button class="si ${S.view==='setting'?'on':''}" data-act="tab" data-v="setting" title="설정">${icon('gear')}<span>설정</span></button><button class="si khb" data-act="keyhelp" title="단축키 보기 (?)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><circle cx="12" cy="16.9" r=".6" fill="currentColor"/></svg><span>단축키</span></button></div>`;
-    return `${tog}<div class="sgrp">${calIt}${it('core',icon('coreic'),'핵심과제',cpActive().length)}${it('memo',icon('memoi'),'메모',memos().length)}</div><div class="sdiv"></div><div class="sgrp">
+    return `${tog}<div class="sgrp">${calIt}${it('core',icon('coreic'),'핵심과제',cpActive().length)}${it('memo',icon('memoi'),'메모',memos().length)}${it('sa',icon('sai'),'사옥분석','')}${it('asset',icon('asseti'),'자산대시보드','')}</div><div class="sdiv"></div><div class="sgrp">
         ${it('dash',icon('dash'),'대시보드')}
         ${it('work',icon('brief'),'업무 포트폴리오',wN)}
         ${it('review',icon('review'),'회의자료')}
@@ -4603,6 +4635,8 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
     else if(k==='forms')r=formsView();
     else if(k==='core')r=coreView();
     else if(k==='memo')r=memoView();
+    else if(k==='asset')r=assetView();
+    else if(k==='sa')r=saView();
     else if(k==='pdf')r={title:'PDF 용량 줄이기',nav:false,noAdd:true,noSeg:true,fold:false,body:`<div class="pdfw"><div id="pdfslot"></div><p class="gnote">파일은 이 기기 안에서만 처리되고 어디에도 올라가지 않습니다 · <a href="pdf.html" target="_blank" rel="noopener">새 창으로 열기</a></p></div>`};
     else{const L=smart();let sl=L.find(x=>x.k===k);if(!sl){S.tl='today';sl=L.find(x=>x.k==='today')}
       r={title:esc(sl.n),sub:sl.done?'':String(sl.count||''),nav:false,body:listBody(sl,tasks()),noAdd:!!sl.done}}
@@ -4989,7 +5023,7 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
   function requestRender(){if(typing()||PDRAG)pending=true;else render()}
   function navHtml(r,cls){return r.nav===false?'':`<div class="nav ${cls}"><button data-act="prev" aria-label="이전">◂ PREV</button><span class="sep">|</span><button data-act="today" aria-label="오늘">TODAY</button><span class="sep">|</span><button data-act="next" aria-label="다음">NEXT ▸</button></div>`}
   function render(){
-    pending=false;EVW=null;setTimeout(xpCheck,0);setTimeout(pdfHost,0);
+    pending=false;EVW=null;setTimeout(xpCheck,0);setTimeout(pdfHost,0);setTimeout(astHost,0);setTimeout(saHost,0);
     syncWatches();
     const r=VIEW_FN[S.view]();
     const sheet=S.tsel&&S.docs[S.tsel]&&!(S.view==='tasks'&&wideDetail.matches)?`<div class="sheet-bg" data-act="tclose"></div><div class="sheet" role="dialog" aria-label="할 일 상세">${taskDetail(S.tsel)}</div>`
@@ -5027,9 +5061,9 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
     mt:b=>{const v=b.dataset.v;flushAll();S.tsel=null;S.wsel=null;S.side=false;S.dp=null;S.mm=false;S.confirm=null;
       if(v==='close'){S.mmore=false;render();return}if(v==='more'){S.mmore=!S.mmore;render();return}S.mmore=false;
       if(v==='diary'){S.view='day';S.cur=TODAY}
-      else{S.view='tasks';S.cur=TODAY;const ll=S.lastList;S.tl=v==='quest'?'quest':v==='cal'?(S.lastCal||'cal:m'):(ll&&!isCalK(ll)&&!['gym','dash','work','review','quest','books','pay','pdf','forms','core','memo'].includes(ll)?ll:'today')}
+      else{S.view='tasks';S.cur=TODAY;const ll=S.lastList;S.tl=v==='quest'?'quest':v==='cal'?(S.lastCal||'cal:m'):(ll&&!isCalK(ll)&&!['gym','dash','work','review','quest','books','pay','pdf','forms','core','memo','asset','sa'].includes(ll)?ll:'today')}
       try{localStorage.setItem(LSV,S.view);localStorage.setItem('diarybook-tl',S.tl)}catch(e){}render();window.scrollTo(0,0)},
-    mgo:b=>{const v=b.dataset.v;S.mmore=false;if(v==='dash'||v==='work'||v==='quest'||v==='review'||v==='books'||v==='pay'||v==='pdf'||v==='forms'||v==='core'||v==='memo'){flushAll();S.view='tasks';S.tl=v;S.tsel=null;S.wsel=null;try{localStorage.setItem(LSV,'tasks');localStorage.setItem('diarybook-tl',v)}catch(e){}render();window.scrollTo(0,0);return}ACT.tab({dataset:{v}})},
+    mgo:b=>{const v=b.dataset.v;S.mmore=false;if(v==='dash'||v==='work'||v==='quest'||v==='review'||v==='books'||v==='pay'||v==='pdf'||v==='forms'||v==='core'||v==='memo'||v==='asset'||v==='sa'){flushAll();S.view='tasks';S.tl=v;S.tsel=null;S.wsel=null;try{localStorage.setItem(LSV,'tasks');localStorage.setItem('diarybook-tl',v)}catch(e){}render();window.scrollTo(0,0);return}ACT.tab({dataset:{v}})},
     tab:b=>{flushAll();if(b.dataset.v==='setting'&&S.view!=='setting')S.prevNav={view:S.view,tl:S.tl,cur:S.cur};S.view=b.dataset.v;S.confirm=null;S.tsel=null;S.wsel=null;S.dp=null;S.mm=false;S.tp=null;if(S.view==='tasks'){S.cur=TODAY;S.side=false;S.qa.pick=false;S.qa.due=qaCtx().due}try{localStorage.setItem(LSV,S.view)}catch(e){}render();window.scrollTo(0,0)},
     prev:()=>{flushAll();S.tp=null;shift(-1);render()},
     next:()=>{flushAll();S.tp=null;shift(1);render()},
@@ -5180,6 +5214,16 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
     ymode:b=>{update('cfg',d=>{d.tYearPhoto=b.dataset.m==='1'},true);render()},
     attopen:b=>attOpen(b.dataset.t,+b.dataset.i),
     attdel:b=>{const id=b.dataset.t,i=+b.dataset.i,a=(D(id).att||[])[i];if(!a)return;update(id,d=>{d.att.splice(i,1)});flash(`${a.n||'첨부'} 삭제 · Ctrl+Z로 되돌리기`);render()},
+    satab:b=>{S.saTab=b.dataset.v;S.saMode='';render()},
+    sayr:b=>{S.saY=b.dataset.v;render()},
+    sasel:b=>{S.saSel=b.dataset.k;S.saMode='';render()},
+    sago:b=>{S.saSel=b.dataset.k;S.saTab='loc';S.saMode='';render()},
+    samode:b=>{S.saMode=b.dataset.v;render();if(S.saMode==='comp'){const i=document.getElementById('sacompnm');if(i)i.focus()}},
+    sacompdel:b=>{const i=+b.dataset.i;update(b.dataset.k,d=>{(d.comps||[]).splice(i,1)},true);render()},
+    saadd:()=>{const L=saList(),k='sa-'+Date.now().toString(36);update(k,d=>{d.name='새 사옥';d.type='일반';d.region='';d.lat=36.4;d.lng=127.8;d.approx=1;d.ord=L.length},true);render()},
+    sadel:b=>{const k=b.dataset.k;if(S.saDel!==k){S.saDel=k;render();return}S.saDel=null;remove(k);flash('사옥을 지웠습니다 · Ctrl+Z로 되돌리기');render()},
+    astopen:()=>{if(AST.url)window.open(AST.url,'_blank')},
+    astdel:async()=>{if(!S.astDel){S.astDel=true;render();setTimeout(()=>{if(S.astDel){S.astDel=false;requestRender()}},4000);return}S.astDel=false;const m=D('cfg').assetFile;await idbDel('asset');if(AST.url)URL.revokeObjectURL(AST.url);AST.url=null;const h=document.getElementById('asthost');if(h)h.remove();update('cfg',d=>{delete d.assetFile},true);if(m&&m.f&&authed()){try{await api(`${DRV}/${m.f}`,{method:'DELETE'})}catch(e){}}flash('연결을 해제했습니다');render()},
     mmtag:b=>{S.mmTag=b.dataset.v;render()},
     mmnew:()=>{flushAll&&flushAll();const k='memo-'+Date.now().toString(36);update(k,d=>{d.title='';d.body='';d.created=TODAY},true);S.mmEd=k;S.mmQ='';render();const t=document.querySelector('.mzt');if(t)t.focus()},
     mmedit:b=>{S.mmEd=b.dataset.k;S.mmDel=null;render();const t=document.querySelector('.mzta');if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}},
@@ -5387,6 +5431,145 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
     ['law','법적 근거','cpi_scale',['확인 필요','회신 대기','확인'],'예) 보험업법 제105조 업무용 부동산'],
     ['ppl','유관부서 · 담당자','cpi_users',null,'예) 법무팀 홍길동 차장 내선 1234']];
   const CP_DONE={iss:'정리',dec:'확정',law:'확인'};
+  /* ---------------- 사옥분석 (수익률 판정 + 입지) ----------------
+     사옥 수치는 입력 화면에서 넣고 내 구글 드라이브(앱 전용 공간)에만 저장 — 이 코드(GitHub)에는 금액을 넣지 않음 */
+  const NAVER_MAP_ID='6vl4027oti';
+  const SA_YEARS=['2024','2025','2026'];
+  const SA_SEED=[ /* 이름·대략 위치(동 단위)만. 지도에서 끌어서 정확한 위치로 고정 */
+    ['광화문','일반','서울 종로구',37.5717,126.9768,'11110'],['명동','일반','서울 중구',37.5637,126.9849,'11140'],['강서','일반','서울 영등포구',37.5250,126.8962,'11560'],
+    ['수원','일반','경기 수원시 권선구',37.2576,127.0300,'41113'],['인천','일반','인천 남동구',37.4489,126.7052,'28200'],['부평','전산센터','인천 부평구',37.4897,126.7232,'28237'],
+    ['안산','일반','경기 안산시 단원구',37.3190,126.8250,'41273'],['천안','전산센터','충남 아산시',36.7950,127.0950,'44200'],['대전','일반','대전 서구',36.3510,127.3850,'30170'],
+    ['대구','일반','대구 달서구',35.8550,128.5720,'27290'],['광주','일반','광주 서구',35.1520,126.8530,'29140'],['울산','일반','울산 남구',35.5380,129.3330,'31140'],
+    ['부산','일반','부산 동구',35.1170,129.0390,'26170'],['제주','일반','제주 제주시',33.4890,126.4980,'50110']];
+  const SA_RC=Object.fromEntries(SA_SEED.map(r=>[r[0]+'사옥',r[5]]));
+  const KOSIS_KEY='YjNiNTVhYzlkZWQyOGRmMmE1MjQ4YTY5YTA1OTJiYTE=';
+  /* KOSIS 주민등록인구(시군구, 월별) — 통계표 DT_1B040A3, 항목 T20(총인구수) */
+  const SAK={busy:{},err:'',tried:{}};
+  async function saKosisPop(b){if(!b||SAK.busy[b.id])return;const rc=b.rcode||SA_RC[b.name];if(!rc||SAK.tried[b.id+rc])return;SAK.tried[b.id+rc]=1;
+    const st=(b.stat||{}).auto||{};if(st.pop&&st.at&&Date.now()-st.at<20*864e5&&st.rc===rc)return;
+    SAK.busy[b.id]=1;
+    const u=`https://kosis.kr/openapi/Param/statisticsParameterData.do?method=getList&apiKey=${encodeURIComponent(KOSIS_KEY)}&itmId=T20+&objL1=${rc}+&objL2=&objL3=&objL4=&objL5=&objL6=&objL7=&objL8=&format=json&jsonVD=Y&prdSe=M&newEstPrdCnt=1&orgId=101&tblId=DT_1B040A3`;
+    try{const r=await fetch(u);const j=await r.json();
+      if(!Array.isArray(j)||!j.length){SAK.err='KOSIS 응답: '+(j&&(j.errMsg||j.err)||'자료 없음');}
+      else{const x=j[0];update(b.id,d=>{d.stat=d.stat||{};d.stat.auto={pop:+String(x.DT).replace(/,/g,''),prd:x.PRD_DE,nm:x.C1_NM,rc,at:Date.now()}},false);SAK.err=''}}
+    catch(e){SAK.err='cors'}
+    delete SAK.busy[b.id];requestRender()}
+  const SA_DEP={y2023:'2.9',y2024:'3.5',y2025:'3.1',y2026:'3.1'}; /* 부가세 간주임대료 정기예금이자율 — 입력 화면에서 확인·수정 */
+  const saList=()=>Object.keys(S.docs).filter(k=>k.startsWith('sa-')&&S.docs[k]).map(k=>Object.assign({id:k},S.docs[k])).sort((a,b)=>(a.ord||0)-(b.ord||0));
+  function saSeed(){if(saList().length||D('cfg').saSeeded)return;SA_SEED.forEach((r,i)=>update('sa-'+(i+1).toString().padStart(2,'0'),d=>{d.name=r[0]+'사옥';d.type=r[1];d.region=r[2];d.lat=r[3];d.lng=r[4];d.rcode=r[5];d.approx=1;d.ord=i},false));update('cfg',d=>{d.saSeeded=1;d.saDep=Object.assign({},SA_DEP,d.saDep||{})},false)}
+  const saN=v=>{const n=parseFloat(String(v==null?'':v).replace(/,/g,''));return isFinite(n)?n:null};
+  const saBase=y=>{const c=D('cfg'),a=saN((c.saAum||{})['y'+(+y-1)]),d=saN(Object.assign({},SA_DEP,c.saDep||{})['y'+y]);if(a==null&&d==null)return null;return{v:Math.max(a==null?-1e9:a,d==null?-1e9:d),a,d}};
+  function saCalc(b,y){const v=(b.y||{})['y'+y]||{},den=saN(v.den),inc=saN(v.inc),exp=saN(v.exp);if(!den||inc==null)return null;const net=inc-(exp||0);return{den,inc,exp:exp||0,net,rate:net/den*100}}
+  function saSig(b,y){const c=saCalc(b,y),bs=saBase(y);if(b.type==='전산센터')return{k:'t',l:'보유 트리거',c,bs};if(!c||!bs)return{k:'',l:'입력 필요',c,bs};const g=c.rate-bs.v;return{k:g>=0?'g':g>=-0.5?'y':'r',l:g>=0?'보유':g>=-0.5?'관찰':'매각 후보',c,bs,g}}
+  const saF=(n,d=2)=>n==null?'-':n.toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d});
+  function saView(){saSeed();const tab=S.saTab||'judge',y=S.saY||'2025',L=saList();
+    const tabs=`<div class="satabs">${[['judge','수익률 판정'],['loc','입지'],['edit','입력']].map(([k,l])=>`<button class="${tab===k?'on':''}" data-act="satab" data-v="${k}">${l}</button>`).join('')}</div>`;
+    const yrs=`<div class="sayr">${SA_YEARS.map(v=>`<button class="${y===v?'on':''}" data-act="sayr" data-v="${v}">${v}</button>`).join('')}</div>`;
+    let body='';
+    if(tab==='judge'){const rows=L.map(b=>({b,s:saSig(b,y)})),bs=saBase(y);
+      const cnt=k=>rows.filter(r=>r.s.k===k).length;
+      const order={r:0,y:1,'':2,g:3,t:4};rows.sort((p,q)=>(order[p.s.k]-order[q.s.k])||((p.s.g==null?0:p.s.g)-(q.s.g==null?0:q.s.g)));
+      const spark=b=>{const rs=SA_YEARS.map(v=>{const c=saCalc(b,v);return c?c.rate:null}),mx=Math.max(0.1,...rs.filter(x=>x!=null).map(Math.abs));return `<span class="saspark" title="${SA_YEARS.map((v,i)=>v+': '+(rs[i]==null?'-':saF(rs[i])+'%')).join(' / ')}">${rs.map((r,i)=>`<i class="${SA_YEARS[i]===y?'on':''}" style="height:${r==null?2:Math.max(3,Math.abs(r)/mx*22)}px;${r!=null&&r<0?'background:var(--sar)':''}"></i>`).join('')}</span>`};
+      body=`<div class="sakpi"><div class="sak"><small>${y} 기준선</small><b>${bs?saF(bs.v)+'%':'-'}</b><span>${bs?`전년 운용수익률 ${bs.a==null?'미입력':saF(bs.a)+'%'} · 정기예금 ${bs.d==null?'-':saF(bs.d)+'%'} 중 큰 값`:'입력 화면에서 기준값을 넣어 주세요'}</span></div>
+        <div class="sak r"><small>매각 후보</small><b>${cnt('r')}</b><span>기준선 -0.5%p 미만</span></div><div class="sak y"><small>관찰</small><b>${cnt('y')}</b><span>기준선 -0.5%p 이내</span></div><div class="sak g"><small>보유</small><b>${cnt('g')}</b><span>기준선 이상</span></div><div class="sak t"><small>보유 트리거</small><b>${cnt('t')}</b><span>전산센터 등 별도 판단</span></div></div>
+        <div class="satblw"><table class="satbl"><thead><tr><th>사옥</th><th>판정</th><th>탁상감정가(억)</th><th>임대수입(억)</th><th>지출(억)</th><th>순수익(억)</th><th>수익률</th><th>기준선 대비</th><th>${SA_YEARS.join('·')}</th></tr></thead><tbody>
+        ${rows.map(({b,s:g})=>`<tr class="sarow" data-act="sago" data-k="${b.id}"><td><b>${esc(b.name||'')}</b> <small style="color:var(--ink-3)">${esc(b.region||'')}</small></td><td><span class="sasig ${g.k}"><i></i>${g.l}</span></td><td>${g.c?saF(g.c.den,0):'-'}</td><td>${g.c?saF(g.c.inc,1):'-'}</td><td>${g.c?saF(g.c.exp,1):'-'}</td><td>${g.c?saF(g.c.net,1):'-'}</td><td><b>${g.c?saF(g.c.rate)+'%':'-'}</b></td><td class="sagap ${g.g==null?'':g.g<0?'neg':'pos'}">${g.g==null?'-':(g.g>0?'+':'')+saF(g.g)+'%p'}</td><td>${spark(b)}</td></tr>`).join('')}</tbody></table></div>
+        <p class="sanote">수익률 = (임대수입 − 지출) ÷ 탁상감정가. 기준선 = max(전년도 자산운용수익률, 해당 연도 정기예금이자율). 비교는 1년 차이(예: 2024년 운용수익률 ↔ 2025년 사옥). 1차 수익률 → 2차 입지 → 3차 영업 측면 순으로 최종 판단. 줄을 누르면 입지 화면으로 이동합니다.</p>`}
+    else if(tab==='loc'){const sel=L.find(b=>b.id===S.saSel)||L[0];if(sel){S.saSel=sel.id;setTimeout(()=>saKosisPop(sel),0)}const g=sel?saSig(sel,y):null;
+      const comps=sel?(sel.comps||[]):[];const st=(sel&&sel.stat)||{};
+      body=`<div class="saloc"><div class="salist">${L.map(b=>{const k=saSig(b,y).k;return `<button class="${k} ${sel&&b.id===sel.id?'on':''}" data-act="sasel" data-k="${b.id}"><i></i>${esc(b.name||'')}</button>`}).join('')}</div>
+        <div id="saslot"></div>
+        <div class="sapane">${sel?`<div class="sacard"><h4>${esc(sel.name)}<span class="sp"></span><span class="sasig ${g.k}"><i></i>${g.l}</span></h4>
+          <div class="sakv"><span>지역</span><b>${esc(sel.region||'-')}</b><span>${y} 수익률</span><b>${g.c?saF(g.c.rate)+'%':'-'}</b><span>기준선 대비</span><b class="sagap ${g.g==null?'':g.g<0?'neg':'pos'}">${g.g==null?'-':(g.g>0?'+':'')+saF(g.g)+'%p'}</b></div>
+          <input class="sain" data-b="${sel.id}|addr" value="${esc(sel.addr||'')}" placeholder="주소 (메모용)">
+          <div style="display:flex;gap:6px;align-items:center">${S.saMode==='move'?`<span class="samode">지도에서 핀을 끌어 옮긴 뒤 완료</span><span style="flex:1"></span><button class="btn sm dark" data-act="samode" data-v="">완료</button>`:`<button class="btn sm" data-act="samode" data-v="move">위치 수정</button>${sel.approx?'<span class="sanote">대략 위치(동 단위)입니다</span>':''}`}</div></div>
+          <div class="sacard"><h4>지역 통계<span class="sp"></span><span class="sanote">${esc(sel.region||'')}</span></h4>
+            ${(()=>{const a=st.auto;if(a&&a.pop)return `<div class="sakv"><span>주민등록인구</span><b>${a.pop.toLocaleString('ko-KR')}명</b></div><span class="sanote">출처: KOSIS 국가통계포털(행정안전부 주민등록인구현황) · ${String(a.prd||'').replace(/^(\d{4})(\d{2})$/,'$1.$2')} 기준 · ${esc(a.nm||'')}</span>`;
+              if(SAK.busy[sel.id])return '<span class="sanote">통계청에서 인구 불러오는 중…</span>';
+              if(SAK.err==='cors')return '<span class="sanote">통계청 서버가 이 화면에서의 직접 조회를 막고 있어 인구를 자동으로 못 불러왔습니다. 아래 칸에 직접 입력해 주세요.</span>';
+              if(SAK.err)return `<span class="sanote">${esc(SAK.err)}</span>`;return ''})()}
+            <div class="sakv" style="align-items:center"><span>시군구 코드</span><input class="sain num" data-b="${sel.id}|rcode" value="${esc(sel.rcode||SA_RC[sel.name]||'')}" placeholder="예: 11110"><span>인구(직접)</span><input class="sain num" data-b="${sel.id}|stat.pop" value="${esc(st.pop||'')}"><span>GRDP(조원)</span><input class="sain num" data-b="${sel.id}|stat.grdp" value="${esc(st.grdp||'')}"><span>사업체 종사자</span><input class="sain num" data-b="${sel.id}|stat.emp" value="${esc(st.emp||'')}"><span>오피스 공실률(%)</span><input class="sain num" data-b="${sel.id}|stat.vac" value="${esc(st.vac||'')}"></div>
+            <input class="sain" data-b="${sel.id}|stat.traffic" value="${esc(st.traffic||'')}" placeholder="교통 (예: 지하철 2호선 OO역 도보 3분)"></div>
+          <div class="sacard"><h4>주변 동종타사<span class="sp"></span>${S.saMode==='comp'?'<button class="btn sm dark" data-act="samode" data-v="">완료</button>':''}</h4>
+            ${comps.map((c,i)=>`<div class="sacomp"><span>${esc(c.name)}</span><small>${c.dist!=null?c.dist.toFixed(1)+'km':''}</small><button data-act="sacompdel" data-k="${sel.id}" data-i="${i}">삭제</button></div>`).join('')||'<span class="sanote">아직 없음</span>'}
+            ${S.saMode==='comp'?`<input class="sain" id="sacompnm" value="${esc(S.saCompNm||'')}" placeholder="회사·지점명 입력 후 지도에서 위치 클릭" autocomplete="off">`:`<button class="btn sm" data-act="samode" data-v="comp">+ 지도에서 추가</button>`}</div>`:'<p class="sanote">사옥이 없습니다.</p>'}</div></div>`}
+    else{const c=D('cfg'),yrsB=['2023','2024','2025','2026'];
+      body=`<div class="saedit saw"><div class="sacard"><h4>기준값 (%)</h4><div class="satblw"><table class="satbl"><thead><tr><th>구분</th>${yrsB.map(v=>`<th>${v}</th>`).join('')}</tr></thead><tbody>
+        <tr><td>당사 자산운용수익률</td>${yrsB.map(v=>`<td><input class="sain num" data-b="cfg|saAum.y${v}" value="${esc((c.saAum||{})['y'+v]||'')}" placeholder="-"></td>`).join('')}</tr>
+        <tr><td>정기예금이자율(간주임대료)</td>${yrsB.map(v=>`<td><input class="sain num" data-b="cfg|saDep.y${v}" value="${esc(Object.assign({},SA_DEP,c.saDep||{})['y'+v]||'')}"></td>`).join('')}</tr></tbody></table></div>
+        <p class="sanote">${y}년 기준선 = ${+y-1}년 운용수익률과 ${y}년 정기예금이자율 중 큰 값. 정기예금이자율 기본값은 국세청 고시를 넣어 두었으니 확인 후 수정하세요.</p></div>
+        <div class="sacard"><h4>${y}년 사옥별 수치 (억원)<span class="sp"></span>${yrs}</h4><div class="satblw"><table class="satbl"><thead><tr><th>사옥</th><th>구분</th><th>지역</th><th>탁상감정가</th><th>임대수입</th><th>지출</th><th>비고</th><th></th></tr></thead><tbody>
+        ${L.map(b=>{const v=(b.y||{})['y'+y]||{};return `<tr><td><input class="sain nm" data-b="${b.id}|name" value="${esc(b.name||'')}"></td><td><select class="sain" data-b="${b.id}|type">${['일반','전산센터','기타 보유'].map(o=>`<option ${b.type===o?'selected':''}>${o}</option>`).join('')}</select></td><td><input class="sain" data-b="${b.id}|region" value="${esc(b.region||'')}"></td>
+          <td><input class="sain num" data-b="${b.id}|y.y${y}.den" value="${esc(v.den||'')}"></td><td><input class="sain num" data-b="${b.id}|y.y${y}.inc" value="${esc(v.inc||'')}"></td><td><input class="sain num" data-b="${b.id}|y.y${y}.exp" value="${esc(v.exp||'')}"></td><td><input class="sain" data-b="${b.id}|y.y${y}.note" value="${esc(v.note||'')}"></td><td><button class="sax" data-act="sadel" data-k="${b.id}">${S.saDel===b.id?'정말?':'삭제'}</button></td></tr>`}).join('')}</tbody></table></div>
+        <div><button class="btn sm" data-act="saadd">+ 사옥 추가</button></div>
+        <p class="sanote">지출은 세금 등 통제 불가 항목 포함 총지출. 입력값은 내 구글 드라이브(앱 전용 공간)에만 저장되고 GitHub에는 올라가지 않습니다.</p></div></div>`}
+    return{title:'사옥분석',sub:'',nav:false,noAdd:true,noSeg:true,fold:false,body:`<div class="saw"><div class="satop">${tabs}<span class="sp"></span>${tab==='edit'?'':yrs}</div>${body}</div>`}}
+  /* 지도: 화면을 다시 그려도 지도가 새로 로드되지 않게 별도 호스트에 한 번만 생성 */
+  const SAM={map:null,mk:{},cm:[],loading:false,err:''};
+  window.navermap_authFailure=()=>{SAM.err='auth';saHost()};
+  function saLoadMap(){if(window.naver&&window.naver.maps)return true;if(SAM.loading)return false;SAM.loading=true;
+    const sc=document.createElement('script');sc.src=`https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=${NAVER_MAP_ID}`;sc.onload=()=>{SAM.loading=false;saHost()};sc.onerror=()=>{SAM.loading=false;SAM.err='net';saHost()};document.head.appendChild(sc);return false}
+  const saDist=(a,b)=>{const R=6371,t=x=>x*Math.PI/180,dl=t(b.lat-a.lat),dn=t(b.lng-a.lng),h=Math.sin(dl/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+  function saHost(){let h=document.getElementById('sahost');const slot=document.getElementById('saslot');
+    if(!slot){if(h)h.style.display='none';return}
+    if(!h){h=document.createElement('div');h.id='sahost';h.innerHTML='<div class="samap"></div><div class="samsg"></div>';document.body.appendChild(h)}
+    const r=slot.getBoundingClientRect();Object.assign(h.style,{display:'block',left:(r.left+scrollX)+'px',top:(r.top+scrollY)+'px',width:r.width+'px',height:r.height+'px'});
+    const msg=h.querySelector('.samsg');
+    if(SAM.err){msg.style.display='grid';msg.innerHTML=SAM.err==='auth'?'네이버 지도 인증에 실패했습니다.<br>네이버클라우드 콘솔 → Maps → Application에서<br>Web 서비스 URL에 https://sbum-design.github.io 가 등록됐는지,<br>Dynamic Map이 선택됐는지 확인해 주세요.':'네이버 지도를 불러오지 못했습니다.<br>회사망에서 oapi.map.naver.com 이 막혀 있는지 확인해 주세요.';return}
+    if(!saLoadMap()){msg.style.display='grid';msg.textContent='지도 불러오는 중…';return}
+    msg.style.display='none';const N=naver.maps,L=saList(),y=S.saY||'2025',sel=L.find(b=>b.id===S.saSel);
+    if(!SAM.map){SAM.map=new N.Map(h.querySelector('.samap'),{center:new N.LatLng(36.4,127.8),zoom:7,zoomControl:true,zoomControlOptions:{position:N.Position.TOP_RIGHT},mapTypeControl:true});
+      N.Event.addListener(SAM.map,'click',e=>{if(S.saMode!=='comp'||!S.saSel)return;const nm=(document.getElementById('sacompnm')||{}).value||'';if(!nm.trim()){flash('회사·지점명을 먼저 입력하세요');return}
+        const lat=e.coord.lat(),lng=e.coord.lng(),b=S.docs[S.saSel];update(S.saSel,d=>{d.comps=(d.comps||[]).concat([{name:nm.trim(),lat,lng,dist:saDist({lat:b.lat,lng:b.lng},{lat,lng})}])},true);S.saCompNm='';render();const i=document.getElementById('sacompnm');if(i)i.focus()})}
+    else{N.Event.trigger(SAM.map,'resize')}
+    const seen=new Set();
+    L.forEach(b=>{if(b.lat==null)return;seen.add(b.id);const k=saSig(b,y).k,on=sel&&sel.id===b.id,html=`<div class="samk ${k} ${on?'on':''}">${esc((b.name||'').replace(/사옥$/,''))}</div>`;
+      let m=SAM.mk[b.id];if(!m){m=new N.Marker({position:new N.LatLng(b.lat,b.lng),map:SAM.map,icon:{content:html}});SAM.mk[b.id]=m;
+        N.Event.addListener(m,'click',()=>{S.saSel=b.id;render()});N.Event.addListener(m,'dragend',e=>{const p=m.getPosition();update(b.id,d=>{d.lat=p.lat();d.lng=p.lng();delete d.approx;(d.comps||[]).forEach(c=>{c.dist=saDist({lat:d.lat,lng:d.lng},c)})},true);flash('위치를 저장했습니다')})}
+      else{m.setIcon({content:html});m.setPosition(new N.LatLng(b.lat,b.lng))}
+      m.setDraggable(on&&S.saMode==='move');m.setZIndex(on?100:10)});
+    Object.keys(SAM.mk).forEach(id=>{if(!seen.has(id)){SAM.mk[id].setMap(null);delete SAM.mk[id]}});
+    SAM.cm.forEach(m=>m.setMap(null));SAM.cm=[];
+    if(sel)(sel.comps||[]).forEach(c=>SAM.cm.push(new N.Marker({position:new N.LatLng(c.lat,c.lng),map:SAM.map,icon:{content:`<div class="samc">${esc(c.name)}</div>`}})));
+    if(sel&&SAM.lastSel!==sel.id){SAM.lastSel=sel.id;SAM.map.morph(new N.LatLng(sel.lat,sel.lng),15)}}
+  window.addEventListener('resize',()=>{if(document.getElementById('saslot'))saHost()});
+  document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.b&&/^(sa-|cfg\|sa)/.test(t.dataset.b)){flushAll&&flushAll();render()}});
+  document.addEventListener('input',e=>{if(e.target&&e.target.id==='sacompnm')S.saCompNm=e.target.value});
+
+  /* ---------------- 자산대시보드 (HI-TAMS+ 등 내 HTML 파일을 그대로 띄움) ----------------
+     파일은 이 기기(IndexedDB)와 내 구글 드라이브 앱 전용 공간에만 저장 — GitHub(index.html)에는 절대 들어가지 않음 */
+  const AST={url:null,name:'',size:0,at:0,loading:false};
+  const idb=()=>new Promise((ok,no)=>{try{const q=indexedDB.open('ctrl-files',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}catch(e){no(e)}});
+  const idbGet=async k=>{const d=await idb();return new Promise(ok=>{const r=d.transaction('f').objectStore('f').get(k);r.onsuccess=()=>ok(r.result||null);r.onerror=()=>ok(null)})};
+  const idbPut=async(k,v)=>{const d=await idb();return new Promise(ok=>{const t=d.transaction('f','readwrite');t.objectStore('f').put(v,k);t.oncomplete=()=>ok(true);t.onerror=()=>ok(false)})};
+  const idbDel=async k=>{const d=await idb();return new Promise(ok=>{const t=d.transaction('f','readwrite');t.objectStore('f').delete(k);t.oncomplete=()=>ok(true);t.onerror=()=>ok(false)})};
+  function astShow(rec){if(AST.url)URL.revokeObjectURL(AST.url);AST.url=URL.createObjectURL(new Blob([rec.blob],{type:'text/html'}));AST.name=rec.name;AST.size=rec.blob.size;AST.at=rec.at;
+    const h=document.getElementById('asthost');if(h){h.querySelector('iframe').src=AST.url}}
+  async function astLoad(){if(AST.url||AST.loading||AST.tried)return;AST.loading=true;AST.tried=true;
+    try{let rec=await idbGet('asset');const meta=D('cfg').assetFile;
+      if((!rec||(meta&&meta.at>rec.at))&&meta&&meta.f&&authed()){setSaving('자산대시보드 불러오는 중…');
+        try{const b=await(await api(`${DRV}/${meta.f}?alt=media`)).blob();rec={name:meta.name,at:meta.at,blob:b};await idbPut('asset',rec)}catch(e){}setSaving('')}
+      if(rec)astShow(rec)}catch(e){}
+    AST.loading=false;requestRender()}
+  async function astSet(f){if(!f)return;if(!/\.html?$/i.test(f.name)&&f.type!=='text/html'){flash('HTML 파일(.html)만 넣을 수 있습니다');return}
+    const rec={name:f.name,at:Date.now(),blob:new Blob([await f.arrayBuffer()],{type:'text/html'})};
+    await idbPut('asset',rec);astShow(rec);requestRender();flash(`'${f.name}'을(를) 연결했습니다`);
+    if(authed()){try{setSaving('드라이브에 보관 중…');const old=D('cfg').assetFile;const id=await uploadAny(rec.blob,'ctrl-asset-dashboard.html','text/html');
+      update('cfg',d=>{d.assetFile={f:id,name:rec.name,at:rec.at}},true);if(old&&old.f&&old.f!==id){try{await api(`${DRV}/${old.f}`,{method:'DELETE'})}catch(e){}}setSaving('')}catch(e){setSaving('');flash('이 기기에는 저장됐지만 드라이브 보관은 실패했습니다')}}}
+  function assetView(){astLoad();const has=!!AST.url,meta=D('cfg').assetFile;
+    const pick=`<label class="btn ${has?'':'dark'}" style="cursor:pointer">${has?'파일 바꾸기':'HTML 파일 선택'}<input type="file" id="astfile" accept=".html,.htm,text/html" hidden></label>`;
+    const body=has?`<div class="pdfw"><div class="astbar"><b>${esc(AST.name)}</b><span>${(AST.size/1048576).toFixed(1)}MB · ${new Date(AST.at).toLocaleDateString('ko-KR')} 연결</span><span class="sp"></span><button class="btn" data-act="astopen">새 창으로 열기</button>${pick}<button class="btn" data-act="astdel">${S.astDel?'정말 연결 해제?':'연결 해제'}</button></div><div id="astslot"></div><p class="gnote">이 파일은 이 기기와 내 구글 드라이브(앱 전용 공간)에만 보관되고 GitHub에는 올라가지 않습니다. 새 버전이 나오면 '파일 바꾸기'로 교체하세요.</p></div>`
+      :`<div class="astdrop" id="astdrop"><h3>${AST.loading?'불러오는 중…':'자산대시보드 연결'}</h3><p>HI-TAMS+ 같은 대시보드 HTML 파일을 한 번만 넣어 두면<br>CTRL Tower 안에서 바로 열립니다. 여기로 끌어다 놓아도 됩니다.</p>${pick}<p>파일은 이 기기와 내 구글 드라이브(앱 전용 공간)에만 보관되고 GitHub에는 올라가지 않습니다.</p></div>`;
+    return{title:'자산대시보드',sub:'',nav:false,noAdd:true,noSeg:true,fold:false,body}}
+  function astHost(){let h=document.getElementById('asthost');const slot=document.getElementById('astslot');
+    if(!slot||!AST.url){if(h)h.style.display='none';return}
+    if(!h){h=document.createElement('div');h.id='asthost';h.innerHTML='<iframe title="자산대시보드"></iframe>';document.body.appendChild(h);h.querySelector('iframe').src=AST.url}
+    const r=slot.getBoundingClientRect();Object.assign(h.style,{display:'block',left:(r.left+scrollX)+'px',top:(r.top+scrollY)+'px',width:r.width+'px',height:r.height+'px'})}
+  window.addEventListener('resize',()=>{if(document.getElementById('astslot'))astHost()});
+  document.addEventListener('change',e=>{if(e.target&&e.target.id==='astfile'){astSet(e.target.files[0]);e.target.value=''}});
+  ['dragover','dragleave','drop'].forEach(ev=>document.addEventListener(ev,e=>{const z=e.target.closest&&e.target.closest('#astdrop');if(!z||!e.dataTransfer||![...(e.dataTransfer.types||[])].includes('Files'))return;e.preventDefault();e.stopPropagation();
+    if(ev==='dragover')z.classList.add('over');else z.classList.remove('over');if(ev==='drop')astSet(e.dataTransfer.files[0])},true));
+
   /* ---------------- 메모 (아이디·비번 같은 중요 메모) ---------------- */
   const memos=()=>Object.keys(S.docs).filter(k=>k.startsWith('memo-')&&S.docs[k]).map(k=>Object.assign({id:k},S.docs[k])).sort((a,b)=>(!!b.pin-!!a.pin)||(b.updatedAt||0)-(a.updatedAt||0));
   const MM_SEC=/^(pw|pwd|pass(word)?|비번|비밀번호|암호|pin|핀|보안코드|cvc)$/i;
@@ -5871,7 +6054,7 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
     if(t.type==='file'&&t.dataset.gimport){gImportStrong(t);return}
     if(t.type==='file'&&t.dataset.fmfile!=null){fmAddFiles(t.files);t.value='';return}
     if(t.type==='file'&&t.dataset.attfile){attAdd(t.dataset.attfile,t.files);t.value='';return}
-    if(t.type==='file'){onFile(t);return}
+    if(t.type==='file'){if(t.id==='astfile'||!t.dataset.d)return;onFile(t);return}
     if(t.dataset&&t.dataset.rr){if(/\|keys$/.test(t.dataset.b||''))delete S.wsug[t.dataset.b.split('|')[0]];flushAll();render()}
   });
   app.addEventListener('focusout',()=>setTimeout(()=>{if(pending&&!typing()&&!PDRAG)render()},0));
