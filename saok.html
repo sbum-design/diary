@@ -62,6 +62,7 @@ svg text{font-family:inherit}
 .verdict{font-size:1.15rem;font-weight:800;padding:10px 14px;border-radius:12px;border:1px solid var(--line2)}.verdict.g{color:var(--g);border-color:var(--g);background:rgba(47,224,122,.08)}.verdict.y{color:var(--y);border-color:var(--y);background:rgba(255,176,32,.08)}.verdict.r{color:var(--r);border-color:var(--r);background:rgba(255,77,94,.08)}
 .kv b span.neg{color:var(--r)}.kv b span.pos{color:var(--g)}.kv b span.mut{color:var(--ink3)}
 .kv b.mrow{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.mc{width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5);transform:translate(-50%,-50%)}
 .card h4{margin:8px 0 0;font-size:.8rem;color:var(--ink3);font-weight:700;letter-spacing:.02em}
 </style>
 </head>
@@ -177,8 +178,9 @@ async function loadStats(nm){const rc=(SEED[nm]||[])[2];if(!rc||ST.busy[nm])retu
 const OV={busy:{},err:{}};
 const dist=(a,b)=>{const R=6371e3,t=x=>x*Math.PI/180,dl=t(b.lat-a.lat),dn=t(b.lng-a.lng),h=Math.sin(dl/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
 async function loadNear(nm){const p=pos(nm),key='nb:'+nm,c=DB.cache[key];if(c&&c.lat===p.lat&&c.lng===p.lng&&Date.now()-c.at<60*864e5)return;if(OV.busy[nm])return;OV.busy[nm]=1;
-  const q=`[out:json][timeout:25];(node(around:1200,${p.lat},${p.lng})[railway=station];node(around:1200,${p.lat},${p.lng})[station=subway];node(around:450,${p.lat},${p.lng})[highway=bus_stop];nwr(around:2000,${p.lat},${p.lng})["name"~"화재|손해보험|생명|보험"];);out center 300;`;
-  try{const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}});const j=await r.json();
+  const q=`[out:json][timeout:25];(node(around:1200,${p.lat},${p.lng})[railway=station];node(around:1200,${p.lat},${p.lng})[station=subway];node(around:450,${p.lat},${p.lng})[highway=bus_stop];);out center 300;`;
+  try{let j=null;if(proxy()){j=await(await fetch(KQ('ep=overpass&q='+encodeURIComponent(q)))).json()}else{const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}});j=await r.json()}
+    if(!j||!Array.isArray(j.elements))throw new Error('응답 없음');
     const el=(j.elements||[]).map(e=>({name:(e.tags&&(e.tags['name:ko']||e.tags.name))||'',lat:e.lat||(e.center||{}).lat,lng:e.lon||(e.center||{}).lon,t:e.tags||{}})).filter(e=>e.lat);
     el.forEach(e=>e.d=dist(p,e));
     const sub=el.filter(e=>e.t.railway==='station'||e.t.station==='subway').filter(e=>e.name).sort((a,b)=>a.d-b.d);const seen=new Set(),subU=sub.filter(e=>{const k=e.name.replace(/역$/,'');if(seen.has(k))return false;seen.add(k);return true}).slice(0,4);
@@ -195,8 +197,9 @@ const MKT_C={'수원사옥':['수원역','인계동','수원'],'인천사옥':['
 const MK={busy:{},err:{}};
 const nrm=x=>String(x||'').replace(/\s|·/g,'');
 async function loadMkt(k){const c=DB.cache['mkt:'+k];if(c&&Date.now()-c.at<20*864e5)return c;if(MK.busy[k]||MK.err[k]||!proxy())return null;MK.busy[k]=1;
-  try{const j=await(await fetch(KQ(`orgId=408&tblId=${MKT_T[k]}&itmId=ALL&objL1=ALL&objL2=ALL&objL3=&prdSe=Q&newEstPrdCnt=9`))).json();
-    if(!Array.isArray(j))throw new Error((j&&(j.errMsg||j.err))||'응답 없음');
+  try{let j=null,last='';for(const v of ['objL1=ALL&objL2=&objL3=','objL1=ALL&objL2=ALL&objL3=','objL1=ALL&objL2=ALL&objL3=ALL']){for(const pr of ['Q','H','Y']){
+      const r=await(await fetch(KQ(`orgId=408&tblId=${MKT_T[k]}&itmId=ALL&${v}&prdSe=${pr}&newEstPrdCnt=${pr==='Q'?9:pr==='H'?5:3}`))).json();if(Array.isArray(r)&&r.length){j=r;break}last=(r&&(r.errMsg||r.err))||'응답 없음'}if(j)break}
+    if(!j)throw new Error(last);
     const want=k==='rent'?(n=>/임대료/.test(n)&&!/변동|지수|증감/.test(n)):(n=>/공실률/.test(n));
     const extraOk=r=>[r.C2_NM,r.C3_NM].every(x=>!x||/전체|^계$|합계|평균/.test(x));
     const map={};j.filter(r=>want(r.ITM_NM||'')&&extraOk(r)).forEach(r=>{const n=nrm(r.C1_NM);if(!n)return;(map[n]=map[n]||{nm:r.C1_NM,u:r.UNIT_NM,s:{}}).s[String(r.PRD_DE)]=+String(r.DT).replace(/,/g,'')});
@@ -228,11 +231,26 @@ function mktCard(nm){const M=mktEval(nm),busy=Object.keys(MK.busy).length,errs=O
   <p class="note">상권: <b>${esc(M.area)}</b> · ${prdL(L)} 기준 · 증감은 1년 전 대비 · 그래프는 최근 2년 분기 추이 · 출처 한국부동산원 상업용부동산 임대동향(KOSIS)${M.why.length?'<br>근거: '+M.why.join(', '):''}</p>
   <select class="in" data-mkt="${esc(nm)}" style="max-width:260px"><option value="">상권 자동 선택</option>${N.map(n=>`<option ${(DB.cfg.mkt||{})[nm]===n?'selected':''}>${esc(n)}</option>`).join('')}</select>`}
 
+
+/* ---------- 동종타사(손해보험사) 위치: 카카오 로컬 검색(중계 경유) — 사옥 반경 20km ---------- */
+const INS=[['삼성화재','#1e6fff'],['DB손해보험','#00a651'],['KB손해보험','#ffbc00'],['메리츠화재','#e60012'],['한화손해보험','#ff6b00'],['롯데손해보험','#d6006f'],['흥국화재','#7a3cff']];
+const CP={busy:{},err:{}};
+async function loadComp(nm){const p=pos(nm),key='cp:'+nm,c=DB.cache[key];if(c&&c.lat===p.lat&&c.lng===p.lng&&Date.now()-c.at<60*864e5)return;if(CP.busy[nm]||CP.err[nm])return;if(!proxy()){CP.err[nm]='noproxy';return}CP.busy[nm]=1;
+  const out=[];try{for(const [co] of INS){const j=await(await fetch(KQ(`ep=kakao&query=${encodeURIComponent(co)}&x=${p.lng}&y=${p.lat}&radius=20000`))).json();
+      if(j.error){throw new Error(j.error)}const short=co.replace(/손해보험|화재/,'');
+      (j.docs||[]).filter(d=>/손해보험/.test(d.c||'')&&d.n.replace(/\s/g,'').includes(short)&&!/현대해상/.test(d.n)).forEach(d=>{if(!out.some(o=>o.n===d.n&&Math.abs(o.lat-d.lat)<1e-4))out.push(Object.assign(d,{co}))})}
+    DB.cache[key]={at:Date.now(),lat:p.lat,lng:p.lng,list:out.sort((a,b)=>a.d-b.d)};await save();delete CP.err[nm]}
+  catch(e){CP.err[nm]=String(e.message||e)}delete CP.busy[nm];render()}
+const BRG=['북','북동','동','남동','남','남서','서','북서'];
+function compSummary(nm){const c=DB.cache['cp:'+nm];if(!c)return null;const L=c.list,p=pos(nm),near=r=>L.filter(x=>x.d<=r).length;
+  const W=L.filter(x=>x.d<=10000);let cen=null;if(W.length>=3){const la=W.reduce((s,x)=>s+x.lat,0)/W.length,lo=W.reduce((s,x)=>s+x.lng,0)/W.length,d=dist(p,{lat:la,lng:lo}),b=(Math.atan2((lo-p.lng)*Math.cos(p.lat*Math.PI/180),la-p.lat)*180/Math.PI+360)%360;cen={d,dir:BRG[Math.round(b/45)%8]}}
+  const by=INS.map(([co,col])=>{const xs=L.filter(x=>x.co===co);return{co,col,n:xs.length,near:xs[0]||null}}).filter(x=>x.n);return{L,n1:near(1000),n3:near(3000),n10:near(10000),cen,by}}
 /* ---------- 입지 평가 ---------- */
 function locEval(nm){const st=DB.cache['st:'+nm],nb=DB.cache['nb:'+nm],ct=ctB(nm),comps=(ct&&ct.comps)||[];const F=[];
   if(nb){const s=nb.sub[0];F.push({k:'지하철',g:!s?'하':s.d<=350?'상':s.d<=800?'중':'하',t:s?`${s.n} ${Math.round(s.d)}m`:'1.2km 안에 역 없음'});
     const b4=nb.bus.filter(b=>b.d<=400).length;F.push({k:'버스',g:b4>=8?'상':b4>=3?'중':'하',t:`400m 안 정류장 ${b4}곳`});
-    const ic=nb.ins.length+comps.length;F.push({k:'동종타사',g:ic>=5?'상':ic>=1?'중':'하',t:`2km 안 ${ic}곳`})}
+}
+  const cs=compSummary(nm);if(cs){F.push({k:'동종타사',g:cs.n3>=8?'상':cs.n3>=2?'중':'하',t:`3km 안 ${cs.n3}곳${cs.cen&&cs.cen.d>1500?` · 타사 중심은 ${cs.cen.dir}쪽 ${(cs.cen.d/1000).toFixed(1)}km`:''}`})}
   if(st&&st.sgg){const r=st.sgg.p5?(st.sgg.pop/st.sgg.p5-1)*100:null;F.push({k:'인구',g:r==null?'중':r>=0?'상':r>=-5?'중':'하',t:`${st.sgg.nm} ${r==null?'':(r>0?'+':'')+r.toFixed(1)+'% (5년)'}`})}
   if(st&&st.gSido&&st.sido){const per=st.gSido.v*1e12/st.sido.pop/1e6,gr=st.gSido.pv?(st.gSido.v/st.gSido.pv-1)*100:null;F.push({k:'소득',g:per>=50?'상':per>=38?'중':'하',t:`1인당 GRDP ${per.toFixed(1)}백만원${gr!=null?` · 성장 ${gr>0?'+':''}${gr.toFixed(1)}%`:''}`})}
   const M=mktEval(nm);if(M.v)F.push({k:'상권',g:M.v.k==='g'?'상':M.v.k==='r'?'하':'중',t:`${M.area} ${M.v.t}`});
@@ -282,7 +300,7 @@ function dt(){const R=rows();if(!S.sel||!R.find(r=>r.name===S.sel))S.sel=(R[0]||
   <div class="grid2"><div class="card"><h3>위치</h3><div id="mapOne" class="map"><div class="msg">지도 불러오는 중…</div></div></div><div class="card"><h3>입지 요약 <small>자세한 건 입지 탭</small></h3>${locCard(r.name,true)}</div></div></div></div>`}
 function blist(R,lab){return `<div class="blist">${R.map(x=>`<button class="${x.k} ${x.name===S.sel?'on':''}" data-sel="${esc(x.name)}"><i></i>${esc(x.name)}<span>${lab(x)}</span></button>`).join('')}</div>`}
 function locCard(nm,brief){const st=DB.cache['st:'+nm],nb=DB.cache['nb:'+nm],L=locEval(nm),ct=ctB(nm),comps=(ct&&ct.comps)||[];
-  if(!st&&!ST.busy[nm]&&!ST.err[nm])setTimeout(()=>loadStats(nm),0);if(!nb&&!OV.busy[nm]&&!OV.err[nm])setTimeout(()=>loadNear(nm),0);
+  if(!st&&!ST.busy[nm]&&!ST.err[nm])setTimeout(()=>loadStats(nm),0);if(!nb&&!OV.busy[nm]&&!OV.err[nm])setTimeout(()=>loadNear(nm),0);if(!DB.cache['cp:'+nm]&&!CP.busy[nm]&&!CP.err[nm])setTimeout(()=>loadComp(nm),0);
   const gc=g=>g==='상'?'pos':g==='하'?'neg':'';const ch=(n,o)=>o?`<span class="${n<o?'neg':'pos'}">${n>=o?'+':''}${((n/o-1)*100).toFixed(1)}%</span>`:'';
   let h=L.v?`<div class="verdict ${L.v.k}">${L.v.t}</div><div class="kv">${L.F.map(f=>`<span>${f.k}</span><b><span class="${gc(f.g)}">${f.g}</span> · ${esc(f.t)}</b>`).join('')}</div>`:'<p class="note">입지 정보를 불러오는 중입니다…</p>';
   if(brief)return h;
@@ -290,12 +308,17 @@ function locCard(nm,brief){const st=DB.cache['st:'+nm],nb=DB.cache['nb:'+nm],L=l
   <h4>소득 (GRDP, 명목)</h4>${st&&(st.gSido||st.gSgg)?`<div class="kv">${st.gSido?`<span>${esc((SIDO[(SEED[nm]||['','',''])[2].slice(0,2)]||[''])[0])} (${st.gSido.prd})</span><b>${Math.round(st.gSido.v).toLocaleString('ko-KR')}조원 ${ch(st.gSido.v,st.gSido.pv)}</b>${st.sido?`<span>1인당 GRDP</span><b>${(st.gSido.v*1e12/st.sido.pop/1e6).toFixed(1)}백만원</b>`:''}`:''}${st.gSgg?`<span>${esc(st.sgg.nm)} (${st.gSgg.prd})</span><b>${st.gSgg.v.toFixed(1)}조원 ${ch(st.gSgg.v,st.gSgg.pv)}</b>`:''}</div><p class="note">증감은 전년 대비 · 시군구 GRDP는 시도별 작성 통계</p>`:'<p class="note">-</p>'}
   <h4>상권</h4>${mktCard(nm)}
   <h4>교통</h4>${nb?`<div class="kv">${nb.sub.map(s=>`<span>🚇 ${esc(s.n)}</span><b>${Math.round(s.d)}m${s.line?` <span class="mut">${esc(s.line)}</span>`:''}</b>`).join('')||'<span>지하철</span><b>1.2km 안 없음</b>'}</div><div class="kv" style="margin-top:6px">${nb.bus.slice(0,5).map(s=>`<span>🚌 ${esc(s.n||'(이름 없음)')}</span><b>${Math.round(s.d)}m</b>`).join('')||'<span>버스</span><b>450m 안 없음</b>'}</div><p class="note">버스정류장 400m 안 ${nb.bus.filter(b=>b.d<=400).length}곳 · 거리는 직선거리 · 출처 OpenStreetMap</p>`:OV.busy[nm]?'<p class="note">불러오는 중…</p>':`<p class="note">${OV.err[nm]?'주변 교통 정보를 불러오지 못했습니다(회사망에서 overpass-api.de 차단 여부 확인).':'-'}</p>`}
-  <h4>동종타사</h4>${(nb&&nb.ins.length)||comps.length?`<div class="kv">${comps.map(c=>`<span>🏢 ${esc(c.name)}</span><b>${c.dist!=null?c.dist.toFixed(1)+'km':''} <span class="mut">직접입력</span></b>`).join('')}${nb?nb.ins.map(s=>`<span>🏢 ${esc(s.n)}</span><b>${(s.d/1000).toFixed(1)}km</b>`).join(''):''}</div><p class="note">2km 안 · OpenStreetMap에 등록된 곳 + CTRL Tower에서 직접 넣은 곳</p>`:'<p class="note">2km 안에 찾은 곳이 없습니다. CTRL Tower → 사옥 → 입지에서 직접 추가할 수 있어요.</p>'}`;
+  <h4>동종타사 (손해보험사)</h4>${(()=>{const cs=compSummary(nm);if(!cs){return CP.busy[nm]?'<p class="note">타사 위치 검색 중…</p>':CP.err[nm]==='nokey'?'<p class="note">카카오 키가 아직 없습니다. 중계 스크립트의 KAKAO_REST_KEY에 카카오 REST API 키를 넣고 새 버전으로 배포해 주세요.</p>':CP.err[nm]==='noproxy'?'<p class="note">통계청 중계 주소가 필요합니다.</p>':CP.err[nm]?`<p class="note">타사 위치를 불러오지 못했습니다 (${esc(CP.err[nm])}).</p>`:''}
+    return `<div class="kv"><span>사옥 1km / 3km / 10km 안</span><b>${cs.n1} / ${cs.n3} / ${cs.n10}곳</b>${cs.cen?`<span>타사 밀집 중심</span><b>사옥에서 ${cs.cen.dir}쪽 ${(cs.cen.d/1000).toFixed(1)}km</b>`:''}</div>
+    <div class="kv" style="margin-top:6px">${cs.by.map(b=>`<span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${b.col};margin-right:6px"></i>${esc(b.co)} ${b.n}곳</span><b>가장 가까운 곳 ${esc(b.near.n.replace(b.co,'').trim()||b.near.n)} ${(b.near.d/1000).toFixed(1)}km</b>`).join('')}</div>
+    <details style="margin-top:6px"><summary class="note" style="cursor:pointer">전체 위치 목록 (${cs.L.length}곳)</summary><div class="tw" style="max-height:320px;margin-top:6px"><table><thead><tr><th>회사</th><th>지점</th><th>주소</th><th>거리</th></tr></thead><tbody>${cs.L.map(x=>`<tr><td><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${Object.fromEntries(INS)[x.co]};margin-right:5px"></i>${esc(x.co)}</td><td style="text-align:left">${esc(x.n)}</td><td style="text-align:left" class="mut">${esc(x.a||'')}</td><td>${(x.d/1000).toFixed(1)}km</td></tr>`).join('')}</tbody></table></div></details>
+    <p class="note">사옥 반경 20km 안 지점·사옥 위치 (카카오 지도 검색). 지도에 회사별 색으로 모두 표시됩니다.</p>`})()}
+  ${comps.length?`<div class="kv">${comps.map(c=>`<span>🏢 ${esc(c.name)}</span><b>${c.dist!=null?c.dist.toFixed(1)+'km':''} <span class="mut">직접입력</span></b>`).join('')}</div>`:''}`;
   return h}
 function loc(){const R=rows();if(!S.sel||!R.find(r=>r.name===S.sel))S.sel=(R[0]||{}).name;const nm=S.sel;if(!nm)return '';const p=pos(nm);
   return `<div class="det">${blist(R.map(r=>Object.assign({},r,{k:(locEval(r.name).v||{}).k||''})),x=>{const v=locEval(x.name).v;return v?v.t.replace(/ \(.*\)/,'').replace('입지 ',''):''})}
   <div style="display:grid;gap:18px;min-width:0"><div style="display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap"><div><h2>${esc(nm)} 입지</h2><div class="sub">${esc((SEED[nm]||[])[3]||'')}${p.approx?' · 대략 위치(동 단위) — 정확히 하려면 위치 수정':''}</div></div><span class="sp"></span>${S.mv?'<span class="note" style="color:var(--ac)">지도에서 사옥 위치를 클릭하세요</span><button class="btn" data-mv="0">취소</button>':'<button class="btn" data-mv="1">위치 수정</button>'}<button class="btn" data-refresh="${esc(nm)}">다시 불러오기</button></div>
-  <div class="grid2"><div class="card"><div id="mapLoc" class="map" style="height:560px"><div class="msg">지도 불러오는 중…</div></div><div class="legend"><span><i style="background:var(--ac)"></i>사옥</span><span>🚇 지하철</span><span>🚌 버스정류장</span><span>🏢 동종타사</span></div></div>
+  <div class="grid2"><div class="card"><div id="mapLoc" class="map" style="height:560px"><div class="msg">지도 불러오는 중…</div></div><div class="legend"><span><i style="background:var(--ac)"></i>사옥</span><span>🚇 지하철</span><span>🚌 버스정류장</span>${INS.map(([c,col])=>`<span><i style="background:${col};border-radius:50%"></i>${c}</span>`).join('')}<label style="margin-left:auto;cursor:pointer"><input type="checkbox" data-cpall ${S.cpAll?'checked':''}> 20km 전체 보기</label></div></div>
   <div class="card">${locCard(nm,false)}</div></div></div></div>`}
 function inp(){const ys=['2023','2024','2025','2026'],N=[...new Set([...Object.values(DB.years).flatMap(y=>Object.keys(y.star||{}))])].sort((a,b)=>ordI(a)-ordI(b));
   return `${head('데이터 입력','수치는 이 기기(브라우저)에만 저장됩니다. GitHub에는 화면 코드만 있고 금액은 없습니다.')}
@@ -325,8 +348,11 @@ function maps(){const ids=['mapAll','mapOne','mapLoc'].filter(i=>$(i));if(!ids.l
     const r=calc(S.y,nm)||{};new N.Marker({position:c,map:m,zIndex:100,icon:{content:pin(nm.replace(/사옥$/,''),MKC[r.k||'']||MKC.g)}});
     const nb=DB.cache['nb:'+nm],ct=ctB(nm);if(nb){nb.sub.forEach(s=>new N.Marker({position:new N.LatLng(s.lat,s.lng),map:m,icon:{content:tag(s.n,'🚇','rgba(0,120,255,.9)')}}));
       if(full)nb.bus.filter(b=>b.d<=400).forEach(s=>new N.Marker({position:new N.LatLng(s.lat,s.lng),map:m,icon:{content:`<div class="mb" title="${esc(s.n)}">🚌</div>`}}));
-      nb.ins.forEach(s=>new N.Marker({position:new N.LatLng(s.lat,s.lng),map:m,icon:{content:tag(s.n,'🏢','rgba(30,30,40,.88)')}}))}
+}
     ((ct&&ct.comps)||[]).forEach(s=>new N.Marker({position:new N.LatLng(s.lat,s.lng),map:m,icon:{content:tag(s.name,'🏢','rgba(30,30,40,.88)')}}));
+    const cpc=DB.cache['cp:'+nm];if(cpc){const col=Object.fromEntries(INS);const bd=new N.LatLngBounds();bd.extend(c);
+      cpc.list.filter(x=>full||x.d<=3000).forEach(x=>{const ll=new N.LatLng(x.lat,x.lng);if(x.d<=(S.cpAll?20000:6000))bd.extend(ll);new N.Marker({position:ll,map:m,title:x.n,icon:{content:`<div class="mc" style="background:${col[x.co]||'#555'}" title="${esc(x.n)} · ${esc(x.a||'')}"></div>`}})});
+      if(full&&cpc.list.length)setTimeout(()=>m.fitBounds(bd,{top:40,right:40,bottom:40,left:40}),0)}
     if(full){new N.Circle({map:m,center:c,radius:400,strokeColor:'#3dff8a',strokeOpacity:.6,strokeWeight:1,fillColor:'#3dff8a',fillOpacity:.04});
       N.Event.addListener(m,'click',async e=>{if(!S.mv)return;DB.cfg.pos[nm]={lat:e.coord.lat(),lng:e.coord.lng()};delete DB.cache['nb:'+nm];S.mv=false;await save();toast('위치를 저장했습니다');render()})}};
   if($('mapOne'))one('mapOne',S.sel,false);if($('mapLoc'))one('mapLoc',S.sel,true)}
@@ -336,7 +362,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-tab]
   if(t.dataset.tab)S.tab=t.dataset.tab;else if(t.dataset.y)S.y=t.dataset.y;else if(t.dataset.b)S.basis=t.dataset.b;
   else if(t.dataset.go){S.sel=t.dataset.go;S.tab='dt';scrollTo({top:0})}else if(t.dataset.sel){S.sel=t.dataset.sel;S.mv=false}
   else if(t.dataset.mv)S.mv=t.dataset.mv==='1';
-  else if(t.dataset.refresh){const n=t.dataset.refresh;delete DB.cache['st:'+n];delete DB.cache['nb:'+n];delete ST.err[n];delete OV.err[n];Object.keys(MK.err).forEach(k=>delete MK.err[k]);['off','ret','rent'].forEach(k=>delete DB.cache['mkt:'+k]);await save()}
+  else if(t.dataset.refresh){const n=t.dataset.refresh;delete DB.cache['st:'+n];delete DB.cache['nb:'+n];delete ST.err[n];delete OV.err[n];delete CP.err[n];delete DB.cache['cp:'+n];Object.keys(MK.err).forEach(k=>delete MK.err[k]);['off','ret','rent'].forEach(k=>delete DB.cache['mkt:'+k]);await save()}
   else if(t.dataset.del){if(!t.dataset.armed){t.dataset.armed=1;t.textContent='한 번 더';return}delete DB.years[t.dataset.del];await save();toast(t.dataset.del+'년 데이터를 지웠습니다')}
   else if(t.id==='exp'){const u=URL.createObjectURL(new Blob([JSON.stringify(DB)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='saok-data.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000);return}
   render()});
@@ -346,6 +372,7 @@ document.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='file'){await files([...t.files]);t.value='';return}
   if(t.id==='imp'){try{const j=JSON.parse(await t.files[0].text());if(!j.years)throw 0;DB=Object.assign(blank(),j);DB.cfg=Object.assign(blank().cfg,j.cfg||{});await save();toast('불러왔습니다');render()}catch(_){toast('JSON 형식이 아닙니다')}return}
   if(t.dataset.cfg){const[k,y]=t.dataset.cfg.split('.');if(y){DB.cfg[k]=DB.cfg[k]||{};DB.cfg[k][y]=t.value.trim()}else DB.cfg[k]=t.value.trim();await save();render();return}
+  if(t.dataset.cpall!=null){S.cpAll=t.checked;render();return}
   if(t.dataset.mkt!=null){DB.cfg.mkt=DB.cfg.mkt||{};DB.cfg.mkt[t.dataset.mkt]=t.value;await save();render();return}
   if(t.dataset.appr!=null){DB.cfg.appr[t.dataset.appr]=t.value.trim();await save();render();return}
   if(t.dataset.tak){const[n,f]=t.dataset.tak.split('|');DB.cfg.tak[n]=DB.cfg.tak[n]||{};DB.cfg.tak[n][f]=t.value.trim();await save();render();return}});
