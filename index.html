@@ -5444,15 +5444,42 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
   const SA_RC=Object.fromEntries(SA_SEED.map(r=>[r[0]+'사옥',r[5]]));
   /* KOSIS 주민등록인구(시군구, 월별) — 통계표 DT_1B040A3, 항목 T20(총인구수)
      통계청 서버가 브라우저 직접 조회를 막아서, 내 구글 앱스 스크립트(중계)를 거쳐 조회. 인증키는 그 스크립트 안에만 있음 */
+  /* GRDP: 시도는 국가데이터처 DT_1C91, 시군구는 시도별로 작성 기관·통계표가 달라 아래 표로 조회 (명목·당해년 가격 총계를 이름으로 골라냄) */
+  const SA_SIDO={'11':['서울'],'26':['부산'],'27':['대구'],'28':['인천'],'29':['광주'],'30':['대전'],'31':['울산'],'41':['경기'],'44':['충남','충청남도'],'50':['제주']};
+  const SA_GRDP_SGG={'11':['201','DT_201012_D040027'],'26':['202','DT_F10107'],'27':['203','DT_2020Y22GRDP1'],'28':['204','DT_2020Y23GRDP1'],'29':['205','DT_2020Y24GRDP1'],'30':['206','DT_2020Y25GRDP1'],'44':['213','DT_2020Y34GRDP1']};
+  const SAG={busy:{},tried:{},err:{}};
+  const saUnit=(v,u)=>{u=String(u||'');if(/백만원/.test(u))return v/1e6;if(/십억원/.test(u))return v/1e3;if(/억원/.test(u))return v/1e4;if(/조원/.test(u))return v;if(/천원/.test(u))return v/1e9;return v/1e6};
+  function saPickGrdp(rows,match){const nm=r=>[r.C1_NM,r.C2_NM,r.C3_NM,r.C4_NM].filter(Boolean);
+    let R0=rows.filter(r=>nm(r).some(match));if(!R0.length)return null;
+    const bad=/실질|연쇄|증감|증가|성장|구성|기여|비중|디플|지수|1인당|요소/;
+    R0=R0.filter(r=>!bad.test(r.ITM_NM||''));
+    const act=r=>nm(r).filter(x=>!match(x));
+    const tot=R0.filter(r=>act(r).length===0||act(r).some(x=>/지역내\s?총생산|총부가가치|^계$|합계|전산업|GRDP/.test(x)));if(tot.length)R0=tot;
+    const pref=R0.filter(r=>act(r).some(x=>/지역내\s?총생산/.test(x)));if(pref.length)R0=pref;
+    const nom=R0.filter(r=>/명목|당해/.test(r.ITM_NM||''));if(nom.length)R0=nom;
+    const by={};R0.forEach(r=>{const k=String(r.PRD_DE);if(!by[k])by[k]=r});const ks=Object.keys(by).sort();if(!ks.length)return null;
+    const L=by[ks[ks.length-1]],P=ks.length>1?by[ks[ks.length-2]]:null,n=r=>saUnit(+String(r.DT).replace(/,/g,''),r.UNIT_NM);
+    return{v:n(L),pv:P?n(P):null,prd:ks[ks.length-1],lab:[...act(L),L.ITM_NM].filter(Boolean).join(' · '),unit:L.UNIT_NM}}
+  async function saKosisGrdp(b){const rc=b.rcode||SA_RC[b.name];if(!rc)return;const sd=rc.slice(0,2),px=(D('cfg').kosisProxy||'').trim();if(!px||SAG.busy[b.id]||SAG.tried[b.id+rc])return;
+    const g=((b.stat||{}).grdpAuto)||{};if(g.v===1&&g.at&&Date.now()-g.at<60*864e5&&g.rc===rc)return;SAG.tried[b.id+rc]=1;SAG.busy[b.id]=1;
+    const q=(org,tbl)=>`${px}${px.includes('?')?'&':'?'}orgId=${org}&tblId=${tbl}&itmId=ALL&objL1=ALL&objL2=ALL&objL3=&prdSe=Y&newEstPrdCnt=2`;
+    const al=SA_SIDO[sd]||[],mSido=x=>al.some(a=>String(x).replace(/\s/g,'').startsWith(a)),sggNm=((b.stat||{}).auto||{}).nm||'',mSgg=x=>!!sggNm&&String(x).replace(/\s/g,'')===sggNm.replace(/\s/g,'');
+    const out={v:1,rc,at:Date.now()};
+    try{const j=await(await fetch(q('101','DT_1C91'))).json();if(Array.isArray(j))out.sido=saPickGrdp(j,mSido)}catch(e){SAG.err[b.id]='cors'}
+    const t=SA_GRDP_SGG[sd];if(t&&sggNm){try{const j=await(await fetch(q(t[0],t[1]))).json();if(Array.isArray(j))out.sgg=saPickGrdp(j,mSgg);else out.sggErr=(j&&(j.errMsg||j.err))||'응답 없음'}catch(e){out.sggErr='조회 실패'}}
+    else out.sggErr=t?'구 이름 확인 전':'이 시도는 시군구 GRDP 통계표 미연결';
+    if(out.sido||out.sgg)update(b.id,d=>{d.stat=d.stat||{};d.stat.grdpAuto=out},false);
+    delete SAG.busy[b.id];requestRender()}
   const SAK={busy:{},err:'',tried:{}};
   async function saKosisPop(b){if(!b||SAK.busy[b.id])return;const rc=b.rcode||SA_RC[b.name];if(!rc||SAK.tried[b.id+rc])return;SAK.tried[b.id+rc]=1;
-    const st=(b.stat||{}).auto||{};if(st.pop&&st.at&&Date.now()-st.at<20*864e5&&st.rc===rc)return;
+    const st=(b.stat||{}).auto||{};if(st.v===2&&st.pop&&st.at&&Date.now()-st.at<20*864e5&&st.rc===rc)return;
     const px=(D('cfg').kosisProxy||'').trim();if(!px){SAK.err='noproxy';return}
     SAK.busy[b.id]=1;
-    const u=`${px}${px.includes('?')?'&':'?'}orgId=101&tblId=DT_1B040A3&itmId=T20&objL1=${rc}&prdSe=M&newEstPrdCnt=1`;
+    const sd=rc.slice(0,2),u=`${px}${px.includes('?')?'&':'?'}orgId=101&tblId=DT_1B040A3&itmId=T20&objL1=${encodeURIComponent(sd+'+'+rc)}&prdSe=M&newEstPrdCnt=61`;
     try{const r=await fetch(u);const j=await r.json();
       if(!Array.isArray(j)||!j.length){SAK.err='KOSIS 응답: '+(j&&(j.errMsg||j.err)||'자료 없음');}
-      else{const x=j[0];update(b.id,d=>{d.stat=d.stat||{};d.stat.auto={pop:+String(x.DT).replace(/,/g,''),prd:x.PRD_DE,nm:x.C1_NM,rc,at:Date.now()}},false);SAK.err=''}}
+      else{const pick=c=>{const rows=j.filter(x=>x.C1===c).sort((a,b)=>String(a.PRD_DE).localeCompare(String(b.PRD_DE)));if(!rows.length)return null;const L=rows[rows.length-1],pd=String(L.PRD_DE),old=String(+pd.slice(0,4)-5)+pd.slice(4),O=rows.find(x=>String(x.PRD_DE)===old);const n=x=>+String(x.DT).replace(/,/g,'');return{nm:L.C1_NM,pop:n(L),prd:pd,p5:O?n(O):null}};
+        const g=pick(rc),si=pick(sd);if(!g){SAK.err='KOSIS 응답에 해당 지역이 없습니다 (코드 '+rc+')'}else{update(b.id,d=>{d.stat=d.stat||{};d.stat.auto={v:2,pop:g.pop,p5:g.p5,prd:g.prd,nm:g.nm,sido:si,rc,at:Date.now()}},false);SAK.err=''}}}
     catch(e){SAK.err='cors'}
     delete SAK.busy[b.id];requestRender()}
   const SA_DEP={y2023:'2.9',y2024:'3.5',y2025:'3.1',y2026:'3.1'}; /* 부가세 간주임대료 정기예금이자율 — 입력 화면에서 확인·수정 */
@@ -5476,7 +5503,7 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
         <div class="satblw"><table class="satbl"><thead><tr><th>사옥</th><th>판정</th><th>탁상감정가(억)</th><th>임대수입(억)</th><th>지출(억)</th><th>순수익(억)</th><th>수익률</th><th>기준선 대비</th><th>${SA_YEARS.join('·')}</th></tr></thead><tbody>
         ${rows.map(({b,s:g})=>`<tr class="sarow" data-act="sago" data-k="${b.id}"><td><b>${esc(b.name||'')}</b> <small style="color:var(--ink-3)">${esc(b.region||'')}</small></td><td><span class="sasig ${g.k}"><i></i>${g.l}</span></td><td>${g.c?saF(g.c.den,0):'-'}</td><td>${g.c?saF(g.c.inc,1):'-'}</td><td>${g.c?saF(g.c.exp,1):'-'}</td><td>${g.c?saF(g.c.net,1):'-'}</td><td><b>${g.c?saF(g.c.rate)+'%':'-'}</b></td><td class="sagap ${g.g==null?'':g.g<0?'neg':'pos'}">${g.g==null?'-':(g.g>0?'+':'')+saF(g.g)+'%p'}</td><td>${spark(b)}</td></tr>`).join('')}</tbody></table></div>
         <p class="sanote">수익률 = (임대수입 − 지출) ÷ 탁상감정가. 기준선 = max(전년도 자산운용수익률, 해당 연도 정기예금이자율). 비교는 1년 차이(예: 2024년 운용수익률 ↔ 2025년 사옥). 1차 수익률 → 2차 입지 → 3차 영업 측면 순으로 최종 판단. 줄을 누르면 입지 화면으로 이동합니다.</p>`}
-    else if(tab==='loc'){const sel=L.find(b=>b.id===S.saSel)||L[0];if(sel){S.saSel=sel.id;setTimeout(()=>saKosisPop(sel),0)}const g=sel?saSig(sel,y):null;
+    else if(tab==='loc'){const sel=L.find(b=>b.id===S.saSel)||L[0];if(sel){S.saSel=sel.id;setTimeout(()=>{saKosisPop(sel);if(((sel.stat||{}).auto||{}).nm)saKosisGrdp(S.docs[sel.id]?Object.assign({id:sel.id},S.docs[sel.id]):sel)},0)}const g=sel?saSig(sel,y):null;
       const comps=sel?(sel.comps||[]):[];const st=(sel&&sel.stat)||{};
       body=`<div class="saloc"><div class="salist">${L.map(b=>{const k=saSig(b,y).k;return `<button class="${k} ${sel&&b.id===sel.id?'on':''}" data-act="sasel" data-k="${b.id}"><i></i>${esc(b.name||'')}</button>`}).join('')}</div>
         <div id="saslot"></div>
@@ -5485,11 +5512,15 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
           <input class="sain" data-b="${sel.id}|addr" value="${esc(sel.addr||'')}" placeholder="주소 (메모용)">
           <div style="display:flex;gap:6px;align-items:center">${S.saMode==='move'?`<span class="samode">지도에서 핀을 끌어 옮긴 뒤 완료</span><span style="flex:1"></span><button class="btn sm dark" data-act="samode" data-v="">완료</button>`:`<button class="btn sm" data-act="samode" data-v="move">위치 수정</button>${sel.approx?'<span class="sanote">대략 위치(동 단위)입니다</span>':''}`}</div></div>
           <div class="sacard"><h4>지역 통계<span class="sp"></span><span class="sanote">${esc(sel.region||'')}</span></h4>
-            ${(()=>{const a=st.auto;if(a&&a.pop)return `<div class="sakv"><span>주민등록인구</span><b>${a.pop.toLocaleString('ko-KR')}명</b></div><span class="sanote">출처: KOSIS 국가통계포털(행정안전부 주민등록인구현황) · ${String(a.prd||'').replace(/^(\d{4})(\d{2})$/,'$1.$2')} 기준 · ${esc(a.nm||'')}</span>`;
+            ${(()=>{const a=st.auto;const ch=(n,o)=>{if(o==null||!o)return '<b>-</b>';const r=(n/o-1)*100;return `<b class="sagap ${r<0?'neg':'pos'}">${r>0?'+':''}${r.toFixed(1)}%</b>`};
+              if(a&&a.pop&&a.v===2)return `<div class="sakv"><span></span><span style="text-align:right;font-size:.72rem">인구 · 5년 증감</span>${a.sido?`<span>${esc(a.sido.nm)}</span><b>${a.sido.pop.toLocaleString('ko-KR')}명</b><span></span>${ch(a.sido.pop,a.sido.p5)}`:''}<span>${esc(a.nm||'')}</span><b>${a.pop.toLocaleString('ko-KR')}명</b><span></span>${ch(a.pop,a.p5)}</div><span class="sanote">출처: KOSIS 국가통계포털(행정안전부 주민등록인구현황) · ${String(a.prd||'').replace(/^(\d{4})(\d{2})$/,'$1.$2')} 기준 · 5년 증감은 ${+String(a.prd).slice(0,4)-5}.${String(a.prd).slice(4)} 대비</span>`;
               if(SAK.busy[sel.id])return '<span class="sanote">통계청에서 인구 불러오는 중…</span>';
               if(SAK.err==='noproxy')return '<span class="sanote">통계 자동 조회: 입력 화면 맨 위 \'통계청 중계 주소\'를 넣으면 인구를 자동으로 불러옵니다.</span>';
               if(SAK.err==='cors')return '<span class="sanote">통계청 중계 주소에 연결하지 못했습니다. 주소가 맞는지, 앱스 스크립트 배포 시 액세스를 \'모든 사용자\'로 했는지 확인해 주세요.</span>';
               if(SAK.err)return `<span class="sanote">${esc(SAK.err)}</span>`;return ''})()}
+            ${(()=>{const G=st.grdpAuto;if(!G){return SAG.busy[sel.id]?'<span class="sanote">GRDP 불러오는 중…</span>':''}
+              const row=(nm,x)=>x?`<span>${esc(nm)}</span><b>${x.v>=100?Math.round(x.v).toLocaleString('ko-KR'):x.v.toFixed(1)}조원</b><span style="font-size:.72rem">${x.prd}년 · 전년</span>${x.pv?`<b class="sagap ${x.v<x.pv?'neg':'pos'}">${x.v>=x.pv?'+':''}${((x.v/x.pv-1)*100).toFixed(1)}%</b>`:'<b>-</b>'}`:'';
+              return `<div class="sakv" style="margin-top:4px"><span></span><span style="text-align:right;font-size:.72rem">GRDP(명목)</span>${row((G.sido&&((SA_SIDO[G.rc.slice(0,2)]||[''])[0]))||'',G.sido)}${row(((st.auto||{}).nm)||'',G.sgg)}</div><span class="sanote">출처: KOSIS(시도: 국가데이터처 시도별 지역내총생산 / 시군구: 해당 시도 작성 통계)${G.sgg?'':' · 시군구: '+esc(G.sggErr||'없음')}${G.sido?' · 기준항목: '+esc(G.sido.lab):''}</span>`})()}
             <div class="sakv" style="align-items:center"><span>시군구 코드</span><input class="sain num" data-b="${sel.id}|rcode" value="${esc(sel.rcode||SA_RC[sel.name]||'')}" placeholder="예: 11110"><span>인구(직접)</span><input class="sain num" data-b="${sel.id}|stat.pop" value="${esc(st.pop||'')}"><span>GRDP(조원)</span><input class="sain num" data-b="${sel.id}|stat.grdp" value="${esc(st.grdp||'')}"><span>사업체 종사자</span><input class="sain num" data-b="${sel.id}|stat.emp" value="${esc(st.emp||'')}"><span>오피스 공실률(%)</span><input class="sain num" data-b="${sel.id}|stat.vac" value="${esc(st.vac||'')}"></div>
             <input class="sain" data-b="${sel.id}|stat.traffic" value="${esc(st.traffic||'')}" placeholder="교통 (예: 지하철 2호선 OO역 도보 3분)"></div>
           <div class="sacard"><h4>주변 동종타사<span class="sp"></span>${S.saMode==='comp'?'<button class="btn sm dark" data-act="samode" data-v="">완료</button>':''}</h4>
