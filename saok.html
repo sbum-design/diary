@@ -37,8 +37,8 @@ td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);white-s
 tr.click{cursor:pointer}tr.click:hover td{background:rgba(61,255,138,.06)}tr.tot td{font-weight:800;border-top:1px solid var(--line2);background:var(--panel2)}
 .neg{color:var(--r)}.pos{color:var(--g)}.mut{color:var(--ink3)}
 .sig{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:.78rem}.sig i{width:9px;height:9px;border-radius:50%;background:var(--ink3)}.sig.r{color:var(--r)}.sig.r i{background:var(--r);box-shadow:0 0 10px var(--r)}.sig.y{color:var(--y)}.sig.y i{background:var(--y)}.sig.g{color:var(--g)}.sig.g i{background:var(--g)}.sig.t{color:var(--t)}.sig.t i{background:var(--t)}
-.bars{display:grid;gap:7px}.bar{display:grid;grid-template-columns:78px minmax(0,1fr) 64px;align-items:center;gap:10px;font-size:.8rem;cursor:pointer}.bar .tr{height:16px;border-radius:6px;background:var(--panel2);position:relative;overflow:hidden}.bar .fl{position:absolute;top:0;bottom:0;border-radius:6px}.bar .zero{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--line2)}.bar b{text-align:right;font-variant-numeric:tabular-nums}
-.bar .base{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--y);box-shadow:0 0 8px var(--y)}
+.bars{display:grid;gap:7px}.bar{display:grid;grid-template-columns:78px minmax(0,1fr) 64px;align-items:center;gap:10px;font-size:.8rem;cursor:pointer}.bar .tr{height:16px;border-radius:6px;background:var(--panel2);position:relative;overflow:hidden}.bar .fl{position:absolute;top:0;bottom:0;border-radius:6px}.bar .zero{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--mut,#889);z-index:2}.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.bar .base{position:absolute;top:-3px;bottom:-3px;width:2px;z-index:2;background:var(--y);box-shadow:0 0 8px var(--y)}
 svg text{font-family:inherit}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.74rem;color:var(--ink3)}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .det{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px}
@@ -306,7 +306,7 @@ function render(){chrome();const a=$('app');if(!fileYears().length&&S.tab!=='in'
 const head=(t,sub)=>`<div><h2>${t}</h2><div class="sub">${sub}</div></div>`;
 const sig=r=>`<span class="sig ${r.k}"><i></i>${esc(r.l)}</span>`;
 const estNote=R=>R.some(r=>r.est)?`<p class="note" style="color:var(--y)">※ ${S.y}년 결산 전이라 임대손익은 ${R.find(r=>r.est).gy}년 갑지 J열을 임시로 사용했습니다.</p>`:'';
-function barList(R,val,fmt,o={}){const vs=R.map(val).filter(v=>v!=null),mx=Math.max(...vs.map(Math.abs),o.base||0,1e-9),neg=vs.some(v=>v<0),z=neg?50:0,sc=neg?50:100;
+function barList(R,val,fmt,o={}){const vs=R.map(val).filter(v=>v!=null),lo=Math.min(0,...vs),hi=Math.max(0,...vs,o.base||0),rg=Math.max(hi-lo,1e-9),neg=lo<0,z=-lo/rg*100,sc=100*(hi-lo?1:1),mx=rg;
   return `<div class="bars">${R.map(r=>{const v=val(r);const w=v==null?0:Math.abs(v)/mx*sc,l=v<0?z-w:z,col=o.color?o.color(r,v):v<0?'var(--r)':'linear-gradient(90deg,var(--ac),var(--ac2))';
     return `<div class="bar" data-go="${esc(r.name)}"><span>${esc(r.name.replace(/사옥$/,''))}</span><div class="tr">${neg?`<i class="zero" style="left:${z}%"></i>`:''}${o.base!=null?`<i class="base" style="left:${z+o.base/mx*sc}%"></i>`:''}<i class="fl" style="left:${l}%;width:${w}%;background:${col}"></i></div><b class="${v<0?'neg':''}">${v==null?'-':fmt(v)}</b></div>`}).join('')}</div>`}
 const sigCol=r=>({r:'var(--r)',y:'var(--y)',t:'var(--t)'}[r.k]||'linear-gradient(90deg,var(--ac),var(--ac2))');

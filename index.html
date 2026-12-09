@@ -3080,7 +3080,7 @@ label.tsi{cursor:pointer}
   function mtabHtml(){
     const tl=S.tl||'',cur=S.view==='tasks'?(tl==='quest'?'quest':isCalK(tl)?'cal':(tl==='dash'||tl==='work'||tl==='review'||tl==='books'||tl==='pay'||tl==='pdf'||tl==='forms'||tl==='core'||tl==='memo'||tl==='asset'||tl==='sa')?'more':'todo'):S.view==='day'?'diary':'more';
     const T=[['todo','list','할 일'],['cal','cal','캘린더'],['quest','trophy','레벨'],['diary','pen','일기'],['more','more','더보기']];
-    const more=S.mmore?`<div class="mmore-bg" data-act="mt" data-v="close"></div><div class="mmore" role="menu">${[['review','review','회의자료'],['books','book','서재'],['pay','wallet','급여'],['pdf','pdfi','PDF 줄이기'],['core','coreic','핵심과제'],['memo','memoi','메모'],['sa','sai','사옥분석'],['asset','asseti','자산'],['forms','formi','서식 만들기'],['dash','dash','대시보드'],['work','brief','포트폴리오'],['year','cald','YEAR'],['month','cal','MONTH'],['week','calw','WEEK'],['notes','book','NOTES'],['habit','donebox','HABIT'],['goal','flag','GOAL'],['setting','gear','설정']].map(([k,ic,n])=>`<button data-act="mgo" data-v="${k}" class="${(S.view===k)||(S.view==='tasks'&&S.tl===k)?'on':''}">${icon(ic)}<span>${n}</span></button>`).join('')}</div>`:'';
+    const more=S.mmore?`<div class="mmore-bg" data-act="mt" data-v="close"></div><div class="mmore" role="menu">${[['review','review','회의자료'],['books','book','서재'],['pay','wallet','급여'],['pdf','pdfi','PDF 줄이기'],['core','coreic','핵심과제'],['memo','memoi','메모'],['asset','asseti','자산'],['forms','formi','서식 만들기'],['dash','dash','대시보드'],['work','brief','포트폴리오'],['year','cald','YEAR'],['month','cal','MONTH'],['week','calw','WEEK'],['notes','book','NOTES'],['habit','donebox','HABIT'],['goal','flag','GOAL'],['setting','gear','설정']].map(([k,ic,n])=>`<button data-act="mgo" data-v="${k}" class="${(S.view===k)||(S.view==='tasks'&&S.tl===k)?'on':''}">${icon(ic)}<span>${n}</span></button>`).join('')}</div>`:'';
     return `${more}<nav class="mtab" aria-label="모바일 메뉴">${T.map(([k,ic,n])=>`<button data-act="mt" data-v="${k}" class="${cur===k||(k==='more'&&S.mmore)?'on':''}" aria-current="${cur===k?'page':'false'}">${icon(ic)}<span>${n}</span></button>`).join('')}</nav>`;
   }
   function toggleDone(id){if(!S.docs[id])return;update(id,d=>{d.done=!d.done;d.doneAt=d.done?Date.now():0},true);scheduleAlarm(id,300);render()}
@@ -3196,7 +3196,6 @@ label.tsi{cursor:pointer}
         ${calIt}
         ${it('core',icon('coreic'),'핵심',cpActive().length)}
         ${it('memo',icon('memoi'),'메모',memos().length)}
-        ${it('sa',icon('sai'),'사옥','')}
         ${it('asset',icon('asseti'),'자산','')}
         ${it('dash',icon('dash'),'대시보드')}
         ${it('work',icon('brief'),'포트폴리오',wN)}
@@ -3217,7 +3216,7 @@ label.tsi{cursor:pointer}
       <div class="sgrp lfgrp">${lists().map(l=>it('l:'+l.id,icon('list').replace('<svg','<svg style="color:'+listColor(l.id)+'"'),l.name,0)).join('')}</div>
       <div class="sdiv"></div>
       <div class="sgrp lfgrp">${it('done',icon('donebox'),'완료')}</div>`}<div class="sdiv"></div><div class="sgrp"><button class="si ${S.view==='setting'?'on':''}" data-act="tab" data-v="setting" title="설정">${icon('gear')}<span>설정</span></button><button class="si khb" data-act="keyhelp" title="단축키 보기 (?)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><circle cx="12" cy="16.9" r=".6" fill="currentColor"/></svg><span>단축키</span></button></div>`;
-    return `${tog}<div class="sgrp">${calIt}${it('core',icon('coreic'),'핵심과제',cpActive().length)}${it('memo',icon('memoi'),'메모',memos().length)}${it('sa',icon('sai'),'사옥분석','')}${it('asset',icon('asseti'),'자산대시보드','')}</div><div class="sdiv"></div><div class="sgrp">
+    return `${tog}<div class="sgrp">${calIt}${it('core',icon('coreic'),'핵심과제',cpActive().length)}${it('memo',icon('memoi'),'메모',memos().length)}${it('asset',icon('asseti'),'자산대시보드','')}</div><div class="sdiv"></div><div class="sgrp">
         ${it('dash',icon('dash'),'대시보드')}
         ${it('work',icon('brief'),'업무 포트폴리오',wN)}
         ${it('review',icon('review'),'회의자료')}
@@ -4622,6 +4621,7 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
   }
   function calSeg(){return `<div class="cseg" role="group" aria-label="캘린더 보기">${CALV.map(([k,n])=>`<button data-act="tl" data-k="${k}" aria-pressed="${S.tl===k}">${n}</button>`).join('')}</div>`}
   function vTasks(){
+    if(S.tl==='sa')S.tl='today';
     const k=S.tl;let r;
     if(k==='cal:m')r=calMonth();else if(k==='cal:w')r=calWeek();else if(k==='cal:3')r=calWeek(3);else if(k==='cal:d')r=calDay();
     else if(k==='cal:a')r=calAgenda();else if(k==='cal:y')r=calYear();
@@ -4636,7 +4636,6 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
     else if(k==='core')r=coreView();
     else if(k==='memo')r=memoView();
     else if(k==='asset')r=assetView();
-    else if(k==='sa')r=saView();
     else if(k==='pdf')r={title:'PDF 용량 줄이기',nav:false,noAdd:true,noSeg:true,fold:false,body:`<div class="pdfw"><div id="pdfslot"></div><p class="gnote">파일은 이 기기 안에서만 처리되고 어디에도 올라가지 않습니다 · <a href="pdf.html" target="_blank" rel="noopener">새 창으로 열기</a></p></div>`};
     else{const L=smart();let sl=L.find(x=>x.k===k);if(!sl){S.tl='today';sl=L.find(x=>x.k==='today')}
       r={title:esc(sl.n),sub:sl.done?'':String(sl.count||''),nav:false,body:listBody(sl,tasks()),noAdd:!!sl.done}}
