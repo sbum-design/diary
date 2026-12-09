@@ -63,6 +63,10 @@ svg text{font-family:inherit}
 .kv b span.neg{color:var(--r)}.kv b span.pos{color:var(--g)}.kv b span.mut{color:var(--ink3)}
 .kv b.mrow{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 .mc{width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5);transform:translate(-50%,-50%)}
+.hm{transform:translate(-50%,-100%);display:flex;align-items:center;gap:6px;background:#0b1013;border:2px solid var(--c);border-radius:12px;padding:4px 9px 4px 4px;box-shadow:0 0 16px var(--c);white-space:nowrap;position:relative}.hm:after{content:'';position:absolute;left:50%;bottom:-8px;margin-left:-6px;border:6px solid transparent;border-top-color:var(--c);border-bottom:0}
+.hm b{width:24px;height:24px;border-radius:7px;background:#002c5f;color:#fff;font:900 15px/24px "Pretendard Variable",sans-serif;text-align:center;font-style:italic}.hm span{font:700 11px/1.25 "Pretendard Variable",sans-serif;color:#fff}
+.cm{transform:translate(-50%,-50%);display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.95);border:1.5px solid var(--c);border-radius:9px;padding:3px 7px 3px 3px;box-shadow:0 2px 6px rgba(0,0,0,.35);white-space:nowrap}
+.cm b{min-width:22px;height:20px;padding:0 4px;border-radius:5px;background:var(--c);color:#fff;font:800 10px/20px "Pretendard Variable",sans-serif;text-align:center}.cm span{font:600 10px/1.2 "Pretendard Variable",sans-serif;color:#222}
 .card h4{margin:8px 0 0;font-size:.8rem;color:var(--ink3);font-weight:700;letter-spacing:.02em}
 </style>
 </head>
@@ -131,10 +135,11 @@ const names=()=>{const set=new Set();Object.values(DB.years).forEach(f=>Object.k
   const last=fileYears().slice(-1)[0],cur=last?Object.keys(DB.years[last].star||{}):[];return[...set].filter(n=>S.y==='2024'?!!gap('2024',n):cur.includes(n)||!!gap(S.y,n)).sort((a,b)=>ordI(a)-ordI(b))};
 function base(y){const a=num(DB.cfg.aum[+y-1]),d=num(DB.cfg.dep[y]!=null&&DB.cfg.dep[y]!==''?DB.cfg.dep[y]:DEP[y]);if(a==null&&d==null)return null;return{v:Math.max(a==null?-1e9:a,d==null?-1e9:d),a,d}}
 function calc(y,nm){let g=gap(y,nm),est=false,gy=y;if(!g&&y==='2026'){const p=anyGap(nm);if(p){g=p.g;est=true;gy=p.y}}if(!g)return null;
-  const val=value(y,nm),acq=g.acq,yrs=g.yrs+(est?(+y-+gy):0),J=g.rNet,v=val.v;
+  const val=value(y,nm),acq=g.acq,ad=(DB.cfg.acqDate||{})[nm],bd=DB.cfg.baseDate,yrs=ad&&bd?(new Date(bd)-new Date(ad))/864e5/365.25-(2026-+y):g.yrs+(est?(+y-+gy):0),J=g.rNet,v=val.v;
   const capR=v&&acq&&yrs?((v-acq)/yrs)/v:null,rentR=v?J/v:null,b=base(y);
   let k='',l='기준 미입력',gp=null;if(IDC.has(nm)){k='t';l='보유 트리거'}else if(rentR==null){l=val.src}else if(b){gp=rentR*100-b.v;k=gp>=0?'g':gp>=-.5?'y':'r';l=gp>=0?'보유':gp>=-.5?'관찰':'매각 후보'}
-  return{name:nm,acq,yrs,J,v,vsrc:val.src,capR,rentR,totR:capR!=null&&rentR!=null?capR+rentR:null,est,gy,k,l,gp,b,appr:g.appr}}
+  let totR=capR!=null&&rentR!=null?capR+rentR:null;if(y==='2026'&&rentR!=null&&!calc._in){calc._in=1;const cs=YRS.map(x=>x===y?capR:(calc(x,nm)||{}).capR).filter(x=>x!=null);calc._in=0;if(cs.length)totR=rentR+cs.reduce((a,b)=>a+b,0)/cs.length}
+  return{name:nm,acq,yrs,J,v,vsrc:val.src,capR,rentR,totR,est,gy,k,l,gp,b,appr:g.appr}}
 const rows=y=>names().map(n=>calc(y||S.y,n)).filter(Boolean);
 const det=nm=>{const f=DB.years[S.y]||DB.years[(anyGap(nm)||{}).y];if(!f)return null;const d=S.basis==='real'&&f.dReal?f.dReal:f.dStar;return d?d[nm]:null};
 
@@ -147,7 +152,17 @@ function readGap(ws){const A=XLSX.utils.sheet_to_json(ws,{header:1,defval:null})
 function readDet(ws){const A=XLSX.utils.sheet_to_json(ws,{header:1,defval:null});const title=String((A[0]||[])[0]||'');const out={};
   A.forEach(r=>{const n=String(r[0]||'').trim();if(!/사옥$/.test(n))return;const v=r.map(nOf);if(v[13]==null&&v[12]==null)return;
     out[n]={acq:v[1],rentInc:v[2],rentExp:v[3],rentNet:v[4],mgInc:v[6],mgExp:v[7],mgNet:v[8]}});return{title,out}}
+function importValSheet(wb){for(const sn of wb.SheetNames){const A=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:null,raw:true});
+    const hr=A.findIndex(r=>r&&r.some(v=>/26\.9/.test(String(v||''))));if(hr<0)continue;const H=A[hr]||[];const c26=H.findIndex(v=>/26\.9/.test(String(v||'')));if(c26<0)continue;
+    const c24=H.findIndex(v=>/24\.9/.test(String(v||'')));let base=null;H.forEach(v=>{if(typeof v==='number'&&v>40000&&v<60000)base=v});
+    const xd=n=>new Date(Math.round((n-25569)*864e5)).toISOString().slice(0,10);let n=0;
+    let stop=false;A.slice(hr+1).forEach(r=>{if(stop)return;if(n&&(r||[]).some(v=>typeof v==='string'&&/^(계|합\s*계)$/.test(v.trim()))){stop=true;return}const nm=String((r||[]).find(v=>typeof v==='string'&&/사옥$/.test(v.trim()))||'').trim();if(!nm)return;const i=r.indexOf(r.find(v=>typeof v==='string'&&v.trim()===nm));
+      const land=r[c26],bldg=r[c26+1];if(typeof land!=='number'||typeof bldg!=='number')return;DB.cfg.tak[nm]={land:+(land/1e8).toFixed(4),bldg:+(bldg/1e8).toFixed(4)};
+      if(typeof r[i+1]==='number'&&r[i+1]>20000){DB.cfg.acqDate=DB.cfg.acqDate||{};DB.cfg.acqDate[nm]=xd(r[i+1])}
+      if(c24>=0&&typeof r[c24]==='number'&&typeof r[c24+1]==='number'){DB.cfg.apprSplit=DB.cfg.apprSplit||{};DB.cfg.apprSplit[nm]={land:r[c24]/1e8,bldg:r[c24+1]/1e8}}n++});
+    if(n){if(base)DB.cfg.baseDate=xd(base);return n}}return 0}
 async function importFile(f){await loadX();const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const nm=wb.SheetNames;let year=null,star=null,real=null,dStar=null,dReal=null;
+  if(!nm.some(s=>/갑지/.test(s))){const n=importValSheet(wb);if(n){await save();return{val:n}}}
   for(const s of nm.filter(s=>/갑지/.test(s))){const g=readGap(wb.Sheets[s]);const m=g.title.match(/(20\d\d)년/);if(m)year=year||m[1];if(/잠재/.test(g.title)||!Object.keys(g.out).length)continue;
     if(/★/.test(s)&&!star)star=g.out;else if(/☆/.test(s)&&!real&&/미포함/.test(g.title))real=g.out;else if(!/[★☆]/.test(s)&&!star)star=g.out}
   for(const s of nm.filter(s=>/임대수익률/.test(s)&&!/요약|상세/.test(s))){const g=readDet(wb.Sheets[s]);if(/잠재/.test(g.title)||!Object.keys(g.out).length)continue;if(/★/.test(s)&&!dStar)dStar=g.out;else if(/☆/.test(s)&&!dReal&&/미포함/.test(g.title))dReal=g.out}
@@ -245,6 +260,16 @@ const BRG=['북','북동','동','남동','남','남서','서','북서'];
 function compSummary(nm){const c=DB.cache['cp:'+nm];if(!c)return null;const L=c.list,p=pos(nm),near=r=>L.filter(x=>x.d<=r).length;
   const W=L.filter(x=>x.d<=10000);let cen=null;if(W.length>=3){const la=W.reduce((s,x)=>s+x.lat,0)/W.length,lo=W.reduce((s,x)=>s+x.lng,0)/W.length,d=dist(p,{lat:la,lng:lo}),b=(Math.atan2((lo-p.lng)*Math.cos(p.lat*Math.PI/180),la-p.lat)*180/Math.PI+360)%360;cen={d,dir:BRG[Math.round(b/45)%8]}}
   const by=INS.map(([co,col])=>{const xs=L.filter(x=>x.co===co);return{co,col,n:xs.length,near:xs[0]||null}}).filter(x=>x.n);return{L,n1:near(1000),n3:near(3000),n10:near(10000),cen,by}}
+
+/* ---------- 사옥 정확한 위치: 카카오 검색 "현대해상 OO사옥" (직접 수정한 위치가 있으면 그것 우선) ---------- */
+const LOC={busy:false,done:false,err:''};
+async function locateAll(){if(LOC.busy||LOC.done||!proxy())return;LOC.busy=true;let changed=0;
+  for(const nm of ORDER){if(!SEED[nm]||(DB.cfg.pos[nm]&&(DB.cfg.pos[nm].manual||DB.cfg.pos[nm].auto)))continue;const sd=SEED[nm],sh=nm.replace(/사옥$/,'');
+    for(const q of [`현대해상 ${sh}사옥`,`현대해상화재보험 ${sh}사옥`,`현대해상 ${sh}`]){try{const j=await(await fetch(KQ(`ep=kakao&query=${encodeURIComponent(q)}&x=${sd[1]}&y=${sd[0]}&radius=20000`))).json();
+        if(j.error){LOC.err=j.error;break}const hit=(j.docs||[]).find(d=>/현대해상/.test(d.n)&&/사옥|빌딩|본사|센터/.test(d.n+d.c))||(j.docs||[]).find(d=>/현대해상/.test(d.n));
+        if(hit){DB.cfg.pos[nm]={lat:hit.lat,lng:hit.lng,auto:1,src:hit.n,addr:hit.a};delete DB.cache['nb:'+nm];delete DB.cache['cp:'+nm];changed++;break}}catch(e){LOC.err='net';break}}
+    if(LOC.err)break}
+  LOC.busy=false;LOC.done=true;if(changed){await save();toast(`사옥 ${changed}곳 위치를 카카오 지도 기준으로 맞췄습니다`)}render()}
 /* ---------- 입지 평가 ---------- */
 function locEval(nm){const st=DB.cache['st:'+nm],nb=DB.cache['nb:'+nm],ct=ctB(nm),comps=(ct&&ct.comps)||[];const F=[];
   if(nb){const s=nb.sub[0];F.push({k:'지하철',g:!s?'하':s.d<=350?'상':s.d<=800?'중':'하',t:s?`${s.n} ${Math.round(s.d)}m`:'1.2km 안에 역 없음'});
@@ -263,7 +288,7 @@ function chrome(){$('tabs').innerHTML=TABS.map(([k,l])=>`<button class="${S.tab=
   $('yrs').innerHTML=YRS.map(y=>`<button class="${S.y===y?'on':''}" data-y="${y}">${y}</button>`).join('');
   const hasReal=fileYears().some(y=>DB.years[y].real);$('basis').innerHTML=fileYears().length?`<button class="${S.basis==='star'?'on':''}" data-b="star" title="갑지 ★ (당사환산 포함)">★ 당사환산</button><button class="${S.basis==='real'?'on':''}" data-b="real" ${hasReal?'':'disabled'} title="갑지 ☆ (실현, 당사환산 미포함) — 없는 연도는 ★ 사용">☆ 실현</button>`:''}
 function render(){chrome();const a=$('app');if(!fileYears().length&&S.tab!=='in'){a.innerHTML=`<div class="card empty"><h2>결산 엑셀을 넣어 주세요</h2><p class="note">「OOOO년 사옥별 투자수익률 최종결산.xlsx」의 갑지 J열(임대 손익)을 읽어 화면을 만듭니다.<br>수치는 이 기기에만 저장되고 GitHub·외부로 나가지 않습니다.</p><button class="btn pri" data-tab="in">데이터 입력으로</button></div>`;return}
-  a.innerHTML=S.tab==='ov'?ov():S.tab==='jd'?jd():S.tab==='dt'?dt():S.tab==='loc'?loc():inp();setTimeout(maps,0)}
+  if(!LOC.done)setTimeout(locateAll,0);a.innerHTML=S.tab==='ov'?ov():S.tab==='jd'?jd():S.tab==='dt'?dt():S.tab==='loc'?loc():inp();setTimeout(maps,0)}
 const head=(t,sub)=>`<div><h2>${t}</h2><div class="sub">${sub}</div></div>`;
 const sig=r=>`<span class="sig ${r.k}"><i></i>${esc(r.l)}</span>`;
 const estNote=R=>R.some(r=>r.est)?`<p class="note" style="color:var(--y)">※ ${S.y}년 결산 전이라 임대손익은 ${R.find(r=>r.est).gy}년 갑지 J열을 임시로 사용했습니다.</p>`:'';
@@ -287,13 +312,13 @@ function jd(){const R=rows(),b=base(S.y);
   return `${head(`${S.y}년 보유·매각 1차 판정`,`임대수익률(갑지 J열 ÷ 자산가치) vs 기준선 max(${+S.y-1}년 자산운용수익률, ${S.y}년 정기예금이자율) · 1차 수익률 → 2차 입지 → 3차 영업 측면`)}
   <div class="kpis"><div class="kpi hl"><small>${S.y} 기준선</small><b>${b?b.v.toFixed(2)+'%':'-'}</b><span>${b?`${+S.y-1}년 운용 ${b.a==null?'미입력':b.a+'%'} · ${S.y}년 예금 ${b.d}% 중 큰 값`:'데이터 입력에서 운용수익률을 넣어 주세요'}</span></div>
   ${['r','y','g','t'].map(k=>`<div class="kpi ${k}"><small>${{r:'매각 후보',y:'관찰',g:'보유',t:'보유 트리거'}[k]}</small><b>${R.filter(r=>r.k===k).length}</b><span>${{r:'기준선 −0.5%p 미만',y:'기준선 −0.5%p 이내',g:'기준선 이상',t:'전산센터 등 별도 판단'}[k]}</span></div>`).join('')}</div>
-  <div class="card"><h3>판정표 <small>억원</small></h3><div class="tw"><table><thead><tr><th>사옥</th><th>판정</th><th>최초 취득가</th><th>자산가치</th><th>가치 기준</th><th>보유</th><th>자본수익률</th><th>임대손익(J)</th><th>임대수익률</th><th>기준선 대비</th></tr></thead><tbody>
-  ${R.map(r=>`<tr class="click" data-go="${esc(r.name)}"><td><b>${esc(r.name)}</b></td><td>${sig(r)}</td><td>${eok(r.acq)}</td><td>${eok(r.v)}</td><td class="mut">${esc(r.vsrc)}</td><td>${r.yrs}년</td><td class="${cls(r.capR)}">${pc(r.capR)}</td><td class="${cls(r.J)}">${eok(r.J)}${r.est?'*':''}</td><td><b>${pc(r.rentR)}</b></td><td class="${cls(r.gp)}">${pp(r.gp)}</td></tr>`).join('')}
-  <tr class="tot"><td>합계</td><td></td><td>${eok(R.reduce((s,r)=>s+r.acq,0))}</td><td>${eok(R.reduce((s,r)=>s+(r.v||0),0))}</td><td></td><td></td><td></td><td>${eok(R.reduce((s,r)=>s+r.J,0))}</td><td>${(()=>{const Q=R.filter(r=>r.v);return Q.length?pc(Q.reduce((s,r)=>s+r.J,0)/Q.reduce((s,r)=>s+r.v,0)):'-'})()}</td><td></td></tr></tbody></table></div>${estNote(R)}
-  <p class="note">자본수익률 = (자산가치 − 최초 취득가) ÷ 보유년수 ÷ 자산가치. 2026 자산가치는 데이터 입력의 탁상감정가(토지+건물), 2025는 2024 감정평가액과 2026 탁상감정가의 평균. 전산센터(부평·천안)는 보유 트리거로 따로 봅니다.</p></div>`}
+  <div class="card"><h3>판정표 <small>억원</small></h3><div class="tw"><table><thead><tr><th>사옥</th><th>판정</th><th>최초 취득가</th><th>자산가치</th><th>가치 기준</th><th>보유</th><th>자본수익률</th><th>임대손익(J)</th><th>임대수익률</th><th>투자수익률</th><th>기준선 대비</th></tr></thead><tbody>
+  ${R.map(r=>`<tr class="click" data-go="${esc(r.name)}"><td><b>${esc(r.name)}</b></td><td>${sig(r)}</td><td>${eok(r.acq)}</td><td>${eok(r.v)}</td><td class="mut">${esc(r.vsrc)}</td><td>${(+r.yrs).toFixed(r.yrs%1?2:0)}년</td><td class="${cls(r.capR)}">${pc(r.capR)}</td><td class="${cls(r.J)}">${eok(r.J)}${r.est?'*':''}</td><td><b>${pc(r.rentR)}</b></td><td class="${cls(r.totR)}">${pc(r.totR)}</td><td class="${cls(r.gp)}">${pp(r.gp)}</td></tr>`).join('')}
+  <tr class="tot"><td>합계</td><td></td><td>${eok(R.reduce((s,r)=>s+r.acq,0))}</td><td>${eok(R.reduce((s,r)=>s+(r.v||0),0))}</td><td></td><td></td><td></td><td>${eok(R.reduce((s,r)=>s+r.J,0))}</td><td>${(()=>{const Q=R.filter(r=>r.v);return Q.length?pc(Q.reduce((s,r)=>s+r.J,0)/Q.reduce((s,r)=>s+r.v,0)):'-'})()}</td><td></td><td></td></tr></tbody></table></div>${estNote(R)}
+  <p class="note">자본수익률 = (자산가치 − 최초 취득가) ÷ 보유년수 ÷ 자산가치 (보유년수 = 취득일~2026.9.30, 2025는 −1년, 2024는 −2년). 투자수익률 = 임대 + 자본 (2026은 자본수익률 3개년 평균 사용). 2026 자산가치는 데이터 입력의 탁상감정가(토지+건물), 2025는 2024 감정평가액과 2026 탁상감정가의 평균. 전산센터(부평·천안)는 보유 트리거로 따로 봅니다.</p></div>`}
 function dt(){const R=rows();if(!S.sel||!R.find(r=>r.name===S.sel))S.sel=(R[0]||{}).name;const r=R.find(x=>x.name===S.sel);if(!r)return '';const d=det(r.name),L=locEval(r.name);
   return `<div class="det">${blist(R,x=>pc(x.rentR,1))}<div style="display:grid;gap:18px;min-width:0">
-  <div style="display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap"><div><h2>${esc(r.name)}</h2><div class="sub">${esc((SEED[r.name]||[])[3]||'')} · 보유 ${r.yrs}년</div></div>${sig(r)}<span class="sp"></span><span class="chip">임대수익률 <b>${pc(r.rentR)}</b></span><span class="chip">자본수익률 <b>${pc(r.capR)}</b></span>${L.v?`<span class="chip">입지 <b>${L.v.t}</b></span>`:''}</div>
+  <div style="display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap"><div><h2>${esc(r.name)}</h2><div class="sub">${esc((SEED[r.name]||[])[3]||'')} · 보유 ${(+r.yrs).toFixed(r.yrs%1?1:0)}년</div></div>${sig(r)}<span class="sp"></span><span class="chip">임대수익률 <b>${pc(r.rentR)}</b></span><span class="chip">자본수익률 <b>${pc(r.capR)}</b></span>${L.v?`<span class="chip">입지 <b>${L.v.t}</b></span>`:''}</div>
   <div class="dgrid"><div class="card"><h3>자산가치 <small>억원</small></h3><div class="kv"><span>최초 취득가</span><b>${eok(r.acq)}</b><span>2024 감정평가</span><b>${eok(appr24(r.name))}</b><span>2026 탁상감정</span><b>${eok(tak26(r.name))}</b><span>${S.y} 자산가치</span><b>${eok(r.v)} <span class="mut">(${esc(r.vsrc)})</span></b><span>자본수익률(연평균)</span><b class="${cls(r.capR)}">${pc(r.capR)}</b></div>${r.v!=null&&r.v<r.acq?'<p class="note" style="color:var(--r)">⚠ 자산가치가 최초 취득가보다 낮습니다.</p>':''}</div>
     <div class="card"><h3>임대 <small>억원 · ${d?'임대수익률 시트':'갑지'}</small></h3><div class="kv"><span>임대손익 (J)</span><b class="${cls(r.J)}">${eok(r.J)}${r.est?'*':''}</b><span>임대수익률</span><b>${pc(r.rentR)}</b><span>기준선 대비</span><b class="${cls(r.gp)}">${pp(r.gp)}</b>${d?`<span>임대료 손익</span><b class="${cls(d.rentNet)}">${eok(d.rentNet)}</b><span>관리비 손익</span><b class="${cls(d.mgNet)}">${eok(d.mgNet)}</b>`:''}</div>${d&&d.mgNet<0?'<p class="note" style="color:var(--y)">관리비 적자: 관리비 수입보다 운영비 지출이 큽니다.</p>':''}</div>
     <div class="card"><h3>연도별</h3><div class="tw"><table><thead><tr><th>연도</th><th>자산가치</th><th>임대손익</th><th>임대수익률</th><th>판정</th></tr></thead><tbody>${YRS.map(y=>{const c=calc(y,r.name);return c?`<tr><td>${y}</td><td>${eok(c.v)}</td><td>${eok(c.J)}${c.est?'*':''}</td><td><b>${pc(c.rentR)}</b></td><td>${sig(c)}</td></tr>`:''}).join('')}</tbody></table></div></div></div>
@@ -317,12 +342,12 @@ function locCard(nm,brief){const st=DB.cache['st:'+nm],nb=DB.cache['nb:'+nm],L=l
   return h}
 function loc(){const R=rows();if(!S.sel||!R.find(r=>r.name===S.sel))S.sel=(R[0]||{}).name;const nm=S.sel;if(!nm)return '';const p=pos(nm);
   return `<div class="det">${blist(R.map(r=>Object.assign({},r,{k:(locEval(r.name).v||{}).k||''})),x=>{const v=locEval(x.name).v;return v?v.t.replace(/ \(.*\)/,'').replace('입지 ',''):''})}
-  <div style="display:grid;gap:18px;min-width:0"><div style="display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap"><div><h2>${esc(nm)} 입지</h2><div class="sub">${esc((SEED[nm]||[])[3]||'')}${p.approx?' · 대략 위치(동 단위) — 정확히 하려면 위치 수정':''}</div></div><span class="sp"></span>${S.mv?'<span class="note" style="color:var(--ac)">지도에서 사옥 위치를 클릭하세요</span><button class="btn" data-mv="0">취소</button>':'<button class="btn" data-mv="1">위치 수정</button>'}<button class="btn" data-refresh="${esc(nm)}">다시 불러오기</button></div>
+  <div style="display:grid;gap:18px;min-width:0"><div style="display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap"><div><h2>${esc(nm)} 입지</h2><div class="sub">${esc((SEED[nm]||[])[3]||'')}${p.approx?' · 대략 위치(동 단위) — 정확히 하려면 위치 수정':p.auto?` · 위치: 카카오 "${esc(p.src||'')}" ${esc(p.addr||'')}`:p.manual?' · 직접 지정한 위치':''}</div></div><span class="sp"></span>${S.mv?'<span class="note" style="color:var(--ac)">지도에서 사옥 위치를 클릭하세요</span><button class="btn" data-mv="0">취소</button>':'<button class="btn" data-mv="1">위치 수정</button>'}<button class="btn" data-refresh="${esc(nm)}">다시 불러오기</button></div>
   <div class="grid2"><div class="card"><div id="mapLoc" class="map" style="height:560px"><div class="msg">지도 불러오는 중…</div></div><div class="legend"><span><i style="background:var(--ac)"></i>사옥</span><span>🚇 지하철</span><span>🚌 버스정류장</span>${INS.map(([c,col])=>`<span><i style="background:${col};border-radius:50%"></i>${c}</span>`).join('')}<label style="margin-left:auto;cursor:pointer"><input type="checkbox" data-cpall ${S.cpAll?'checked':''}> 20km 전체 보기</label></div></div>
   <div class="card">${locCard(nm,false)}</div></div></div></div>`}
 function inp(){const ys=['2023','2024','2025','2026'],N=[...new Set([...Object.values(DB.years).flatMap(y=>Object.keys(y.star||{}))])].sort((a,b)=>ordI(a)-ordI(b));
   return `${head('데이터 입력','수치는 이 기기(브라우저)에만 저장됩니다. GitHub에는 화면 코드만 있고 금액은 없습니다.')}
-  <div class="card"><div class="drop" id="drop"><h3>결산 엑셀 넣기</h3><p class="note">「OOOO년 사옥별 투자수익률 최종결산.xlsx」 — 갑지 J열(임대 손익)·취득가액·보유년수·감정평가액을 읽습니다. 여러 연도를 한꺼번에 넣어도 되고, 같은 연도는 교체됩니다.</p><label class="btn pri">파일 선택<input type="file" id="file" accept=".xlsx,.xls" multiple hidden></label></div>
+  <div class="card"><div class="drop" id="drop"><h3>결산 엑셀 넣기</h3><p class="note">「OOOO년 사옥별 투자수익률 최종결산.xlsx」 — 갑지 J열(임대 손익)·취득가액·감정평가액을 읽습니다. 「자본수익률 검토 자료.xlsx」를 넣으면 2026 탁감(토지·건물)과 취득일이 채워집니다. 여러 연도를 한꺼번에 넣어도 되고, 같은 연도는 교체됩니다.</p><label class="btn pri">파일 선택<input type="file" id="file" accept=".xlsx,.xls" multiple hidden></label></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap">${fileYears().map(y=>`<span class="chip">${y} <b>${Object.keys(DB.years[y].star).length}개</b>${DB.years[y].real?' · ☆':''} · ${esc(DB.years[y].src)} <button class="btn" style="padding:2px 8px" data-del="${y}">삭제</button></span>`).join('')||'<span class="note">아직 넣은 연도가 없습니다.</span>'}</div></div>
   <div class="grid2"><div class="card"><h3>기준값 (%)</h3><div class="tw"><table><thead><tr><th>구분</th>${ys.map(y=>`<th>${y}</th>`).join('')}</tr></thead><tbody>
     <tr><td>당사 자산운용수익률</td>${ys.map(y=>`<td><input class="in num" data-cfg="aum.${y}" value="${esc(DB.cfg.aum[y]??'')}" placeholder="-"></td>`).join('')}</tr>
@@ -337,7 +362,10 @@ const MP={err:'',loading:false};
 window.navermap_authFailure=()=>{MP.err='auth';maps()};
 function mapsReady(){if(window.naver&&naver.maps)return true;if(!MP.loading&&!MP.err){MP.loading=true;const s=document.createElement('script');s.src=`https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=${NAVER_MAP_ID}`;s.onload=()=>{MP.loading=false;maps()};s.onerror=()=>{MP.err='net';maps()};document.head.appendChild(s)}return false}
 const MKC={r:'#ff4d5e',y:'#ffb020',g:'#3dff8a',t:'#8c8cff','':'#8aa'};
-const pin=(t,c)=>`<div class="mk" style="background:${c};box-shadow:0 0 14px ${c}">${esc(t)}</div>`;
+const pin=(t,c)=>`<div class="hm" style="--c:${c}"><b>H</b><span>현대해상<br>${esc(t)}사옥</span></div>`;
+const INS_AB={'삼성화재':'삼성','DB손해보험':'DB','KB손해보험':'KB','메리츠화재':'메리츠','한화손해보험':'한화','롯데손해보험':'롯데','흥국화재':'흥국'};
+const cpLabel=x=>{const rest=x.n.replace(x.co,'').replace(/^(해상보험|손해보험|화재해상보험|화재)/,'').trim();return rest||'지점'};
+const cpPin=(x,col)=>`<div class="cm" style="--c:${col}" title="${esc(x.n)} · ${esc(x.a||'')}"><b>${esc(INS_AB[x.co]||x.co.slice(0,2))}</b><span>${esc(x.co)}<br>${esc(cpLabel(x))}</span></div>`;
 const tag=(t,ic,bg)=>`<div class="mt" style="background:${bg}">${ic} ${esc(t)}</div>`;
 function maps(){const ids=['mapAll','mapOne','mapLoc'].filter(i=>$(i));if(!ids.length)return;
   if(MP.err){ids.forEach(i=>{$(i).innerHTML=`<div class="msg">${MP.err==='auth'?'네이버 지도 인증 실패 — 네이버클라우드 콘솔의 Web 서비스 URL을 확인해 주세요.':'지도를 불러오지 못했습니다.'}</div>`});return}
@@ -351,10 +379,10 @@ function maps(){const ids=['mapAll','mapOne','mapLoc'].filter(i=>$(i));if(!ids.l
 }
     ((ct&&ct.comps)||[]).forEach(s=>new N.Marker({position:new N.LatLng(s.lat,s.lng),map:m,icon:{content:tag(s.name,'🏢','rgba(30,30,40,.88)')}}));
     const cpc=DB.cache['cp:'+nm];if(cpc){const col=Object.fromEntries(INS);const bd=new N.LatLngBounds();bd.extend(c);
-      cpc.list.filter(x=>full||x.d<=3000).forEach(x=>{const ll=new N.LatLng(x.lat,x.lng);if(x.d<=(S.cpAll?20000:6000))bd.extend(ll);new N.Marker({position:ll,map:m,title:x.n,icon:{content:`<div class="mc" style="background:${col[x.co]||'#555'}" title="${esc(x.n)} · ${esc(x.a||'')}"></div>`}})});
+      cpc.list.filter(x=>full||x.d<=3000).forEach(x=>{const ll=new N.LatLng(x.lat,x.lng);if(x.d<=(S.cpAll?20000:6000))bd.extend(ll);new N.Marker({position:ll,map:m,title:x.n,icon:{content:cpPin(x,col[x.co]||'#555')}})});
       if(full&&cpc.list.length)setTimeout(()=>m.fitBounds(bd,{top:40,right:40,bottom:40,left:40}),0)}
     if(full){new N.Circle({map:m,center:c,radius:400,strokeColor:'#3dff8a',strokeOpacity:.6,strokeWeight:1,fillColor:'#3dff8a',fillOpacity:.04});
-      N.Event.addListener(m,'click',async e=>{if(!S.mv)return;DB.cfg.pos[nm]={lat:e.coord.lat(),lng:e.coord.lng()};delete DB.cache['nb:'+nm];S.mv=false;await save();toast('위치를 저장했습니다');render()})}};
+      N.Event.addListener(m,'click',async e=>{if(!S.mv)return;DB.cfg.pos[nm]={lat:e.coord.lat(),lng:e.coord.lng(),manual:1};delete DB.cache['nb:'+nm];S.mv=false;await save();toast('위치를 저장했습니다');render()})}};
   if($('mapOne'))one('mapOne',S.sel,false);if($('mapLoc'))one('mapLoc',S.sel,true)}
 
 /* ---------- 이벤트 ---------- */
@@ -362,11 +390,11 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-tab]
   if(t.dataset.tab)S.tab=t.dataset.tab;else if(t.dataset.y)S.y=t.dataset.y;else if(t.dataset.b)S.basis=t.dataset.b;
   else if(t.dataset.go){S.sel=t.dataset.go;S.tab='dt';scrollTo({top:0})}else if(t.dataset.sel){S.sel=t.dataset.sel;S.mv=false}
   else if(t.dataset.mv)S.mv=t.dataset.mv==='1';
-  else if(t.dataset.refresh){const n=t.dataset.refresh;delete DB.cache['st:'+n];delete DB.cache['nb:'+n];delete ST.err[n];delete OV.err[n];delete CP.err[n];delete DB.cache['cp:'+n];Object.keys(MK.err).forEach(k=>delete MK.err[k]);['off','ret','rent'].forEach(k=>delete DB.cache['mkt:'+k]);await save()}
+  else if(t.dataset.refresh){const n=t.dataset.refresh;if(DB.cfg.pos[n]&&DB.cfg.pos[n].auto){delete DB.cfg.pos[n];LOC.done=false}delete DB.cache['st:'+n];delete DB.cache['nb:'+n];delete ST.err[n];delete OV.err[n];delete CP.err[n];delete DB.cache['cp:'+n];Object.keys(MK.err).forEach(k=>delete MK.err[k]);['off','ret','rent'].forEach(k=>delete DB.cache['mkt:'+k]);await save()}
   else if(t.dataset.del){if(!t.dataset.armed){t.dataset.armed=1;t.textContent='한 번 더';return}delete DB.years[t.dataset.del];await save();toast(t.dataset.del+'년 데이터를 지웠습니다')}
   else if(t.id==='exp'){const u=URL.createObjectURL(new Blob([JSON.stringify(DB)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='saok-data.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000);return}
   render()});
-async function files(fs){const ok=[],bad=[];for(const f of fs){try{const r=await importFile(f);ok.push(`${r.year}년 ${r.n}개${r.real?'(★☆)':'(★)'}`)}catch(e){bad.push(f.name)}}
+async function files(fs){const ok=[],bad=[];for(const f of fs){try{const r=await importFile(f);ok.push(r.val?`탁감·취득일 ${r.val}개 사옥`:`${r.year}년 ${r.n}개${r.real?'(★☆)':'(★)'}`)}catch(e){bad.push(f.name)}}
   toast(ok.length?`불러옴: ${ok.join(', ')}`:'양식을 읽지 못했습니다');if(bad.length)setTimeout(()=>toast('읽지 못한 파일: '+bad.join(', ')),2500);render()}
 document.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='file'){await files([...t.files]);t.value='';return}
