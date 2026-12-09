@@ -5483,7 +5483,9 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
     catch(e){SAK.err='cors'}
     delete SAK.busy[b.id];requestRender()}
   const SA_DEP={y2023:'2.9',y2024:'3.5',y2025:'3.1',y2026:'3.1'}; /* 부가세 간주임대료 정기예금이자율 — 입력 화면에서 확인·수정 */
-  const saList=()=>Object.keys(S.docs).filter(k=>k.startsWith('sa-')&&S.docs[k]).map(k=>Object.assign({id:k},S.docs[k])).sort((a,b)=>(a.ord||0)-(b.ord||0));
+  const SA_ORDER=['수원','인천','대전','대구','제주','울산','광화문','강서','명동','광주','부평','부산','천안','안산'].map(x=>x+'사옥');/* 사옥 순서 고정 */
+  const saOI=b=>{const i=SA_ORDER.indexOf(b.name);return i<0?100+(b.ord||0):i};
+  const saList=()=>Object.keys(S.docs).filter(k=>k.startsWith('sa-')&&S.docs[k]).map(k=>Object.assign({id:k},S.docs[k])).sort((a,b)=>saOI(a)-saOI(b));
   function saSeed(){if(saList().length||D('cfg').saSeeded)return;SA_SEED.forEach((r,i)=>update('sa-'+(i+1).toString().padStart(2,'0'),d=>{d.name=r[0]+'사옥';d.type=r[1];d.region=r[2];d.lat=r[3];d.lng=r[4];d.rcode=r[5];d.approx=1;d.ord=i},false));update('cfg',d=>{d.saSeeded=1;d.saDep=Object.assign({},SA_DEP,d.saDep||{})},false)}
   const saN=v=>{const n=parseFloat(String(v==null?'':v).replace(/,/g,''));return isFinite(n)?n:null};
   const saBase=y=>{const c=D('cfg'),a=saN((c.saAum||{})['y'+(+y-1)]),d=saN(Object.assign({},SA_DEP,c.saDep||{})['y'+y]);if(a==null&&d==null)return null;return{v:Math.max(a==null?-1e9:a,d==null?-1e9:d),a,d}};
@@ -5496,7 +5498,7 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
     let body='';
     if(tab==='judge'){const rows=L.map(b=>({b,s:saSig(b,y)})),bs=saBase(y);
       const cnt=k=>rows.filter(r=>r.s.k===k).length;
-      const order={r:0,y:1,'':2,g:3,t:4};rows.sort((p,q)=>(order[p.s.k]-order[q.s.k])||((p.s.g==null?0:p.s.g)-(q.s.g==null?0:q.s.g)));
+      
       const spark=b=>{const rs=SA_YEARS.map(v=>{const c=saCalc(b,v);return c?c.rate:null}),mx=Math.max(0.1,...rs.filter(x=>x!=null).map(Math.abs));return `<span class="saspark" title="${SA_YEARS.map((v,i)=>v+': '+(rs[i]==null?'-':saF(rs[i])+'%')).join(' / ')}">${rs.map((r,i)=>`<i class="${SA_YEARS[i]===y?'on':''}" style="height:${r==null?2:Math.max(3,Math.abs(r)/mx*22)}px;${r!=null&&r<0?'background:var(--sar)':''}"></i>`).join('')}</span>`};
       body=`<div class="sakpi"><div class="sak"><small>${y} 기준선</small><b>${bs?saF(bs.v)+'%':'-'}</b><span>${bs?`전년 운용수익률 ${bs.a==null?'미입력':saF(bs.a)+'%'} · 정기예금 ${bs.d==null?'-':saF(bs.d)+'%'} 중 큰 값`:'입력 화면에서 기준값을 넣어 주세요'}</span></div>
         <div class="sak r"><small>매각 후보</small><b>${cnt('r')}</b><span>기준선 -0.5%p 미만</span></div><div class="sak y"><small>관찰</small><b>${cnt('y')}</b><span>기준선 -0.5%p 이내</span></div><div class="sak g"><small>보유</small><b>${cnt('g')}</b><span>기준선 이상</span></div><div class="sak t"><small>보유 트리거</small><b>${cnt('t')}</b><span>전산센터 등 별도 판단</span></div></div>
@@ -5537,7 +5539,7 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
           <td><input class="sain num" data-b="${b.id}|y.y${y}.den" value="${esc(v.den||'')}"></td><td><input class="sain num" data-b="${b.id}|y.y${y}.inc" value="${esc(v.inc||'')}"></td><td><input class="sain num" data-b="${b.id}|y.y${y}.exp" value="${esc(v.exp||'')}"></td><td><input class="sain" data-b="${b.id}|y.y${y}.note" value="${esc(v.note||'')}"></td><td><button class="sax" data-act="sadel" data-k="${b.id}">${S.saDel===b.id?'정말?':'삭제'}</button></td></tr>`}).join('')}</tbody></table></div>
         <div><button class="btn sm" data-act="saadd">+ 사옥 추가</button></div>
         <p class="sanote">지출은 세금 등 통제 불가 항목 포함 총지출. 입력값은 내 구글 드라이브(앱 전용 공간)에만 저장되고 GitHub에는 올라가지 않습니다.</p></div></div>`}
-    return{title:'사옥분석',sub:'',nav:false,noAdd:true,noSeg:true,fold:false,body:`<div class="saw"><div class="satop">${tabs}<span class="sp"></span>${tab==='edit'?'':yrs}</div>${body}</div>`}}
+    return{title:'사옥분석',sub:'',nav:false,noAdd:true,noSeg:true,fold:false,body:`<div class="saw"><div class="satop">${tabs}<span class="sp"></span><a class="btn sm" href="saok.html" target="_blank" rel="noopener">전용 화면 열기 ↗</a>${tab==='edit'?'':yrs}</div>${body}</div>`}}
   /* 지도: 화면을 다시 그려도 지도가 새로 로드되지 않게 별도 호스트에 한 번만 생성 */
   const SAM={map:null,mk:{},cm:[],loading:false,err:''};
   window.navermap_authFailure=()=>{SAM.err='auth';saHost()};
