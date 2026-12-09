@@ -5442,13 +5442,14 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
     ['대구','일반','대구 달서구',35.8550,128.5720,'27290'],['광주','일반','광주 서구',35.1520,126.8530,'29140'],['울산','일반','울산 남구',35.5380,129.3330,'31140'],
     ['부산','일반','부산 동구',35.1170,129.0390,'26170'],['제주','일반','제주 제주시',33.4890,126.4980,'50110']];
   const SA_RC=Object.fromEntries(SA_SEED.map(r=>[r[0]+'사옥',r[5]]));
-  const KOSIS_KEY='YjNiNTVhYzlkZWQyOGRmMmE1MjQ4YTY5YTA1OTJiYTE=';
-  /* KOSIS 주민등록인구(시군구, 월별) — 통계표 DT_1B040A3, 항목 T20(총인구수) */
+  /* KOSIS 주민등록인구(시군구, 월별) — 통계표 DT_1B040A3, 항목 T20(총인구수)
+     통계청 서버가 브라우저 직접 조회를 막아서, 내 구글 앱스 스크립트(중계)를 거쳐 조회. 인증키는 그 스크립트 안에만 있음 */
   const SAK={busy:{},err:'',tried:{}};
   async function saKosisPop(b){if(!b||SAK.busy[b.id])return;const rc=b.rcode||SA_RC[b.name];if(!rc||SAK.tried[b.id+rc])return;SAK.tried[b.id+rc]=1;
     const st=(b.stat||{}).auto||{};if(st.pop&&st.at&&Date.now()-st.at<20*864e5&&st.rc===rc)return;
+    const px=(D('cfg').kosisProxy||'').trim();if(!px){SAK.err='noproxy';return}
     SAK.busy[b.id]=1;
-    const u=`https://kosis.kr/openapi/Param/statisticsParameterData.do?method=getList&apiKey=${encodeURIComponent(KOSIS_KEY)}&itmId=T20+&objL1=${rc}+&objL2=&objL3=&objL4=&objL5=&objL6=&objL7=&objL8=&format=json&jsonVD=Y&prdSe=M&newEstPrdCnt=1&orgId=101&tblId=DT_1B040A3`;
+    const u=`${px}${px.includes('?')?'&':'?'}orgId=101&tblId=DT_1B040A3&itmId=T20&objL1=${rc}&prdSe=M&newEstPrdCnt=1`;
     try{const r=await fetch(u);const j=await r.json();
       if(!Array.isArray(j)||!j.length){SAK.err='KOSIS 응답: '+(j&&(j.errMsg||j.err)||'자료 없음');}
       else{const x=j[0];update(b.id,d=>{d.stat=d.stat||{};d.stat.auto={pop:+String(x.DT).replace(/,/g,''),prd:x.PRD_DE,nm:x.C1_NM,rc,at:Date.now()}},false);SAK.err=''}}
@@ -5486,7 +5487,8 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
           <div class="sacard"><h4>지역 통계<span class="sp"></span><span class="sanote">${esc(sel.region||'')}</span></h4>
             ${(()=>{const a=st.auto;if(a&&a.pop)return `<div class="sakv"><span>주민등록인구</span><b>${a.pop.toLocaleString('ko-KR')}명</b></div><span class="sanote">출처: KOSIS 국가통계포털(행정안전부 주민등록인구현황) · ${String(a.prd||'').replace(/^(\d{4})(\d{2})$/,'$1.$2')} 기준 · ${esc(a.nm||'')}</span>`;
               if(SAK.busy[sel.id])return '<span class="sanote">통계청에서 인구 불러오는 중…</span>';
-              if(SAK.err==='cors')return '<span class="sanote">통계청 서버가 이 화면에서의 직접 조회를 막고 있어 인구를 자동으로 못 불러왔습니다. 아래 칸에 직접 입력해 주세요.</span>';
+              if(SAK.err==='noproxy')return '<span class="sanote">통계 자동 조회: 입력 화면 맨 위 \'통계청 중계 주소\'를 넣으면 인구를 자동으로 불러옵니다.</span>';
+              if(SAK.err==='cors')return '<span class="sanote">통계청 중계 주소에 연결하지 못했습니다. 주소가 맞는지, 앱스 스크립트 배포 시 액세스를 \'모든 사용자\'로 했는지 확인해 주세요.</span>';
               if(SAK.err)return `<span class="sanote">${esc(SAK.err)}</span>`;return ''})()}
             <div class="sakv" style="align-items:center"><span>시군구 코드</span><input class="sain num" data-b="${sel.id}|rcode" value="${esc(sel.rcode||SA_RC[sel.name]||'')}" placeholder="예: 11110"><span>인구(직접)</span><input class="sain num" data-b="${sel.id}|stat.pop" value="${esc(st.pop||'')}"><span>GRDP(조원)</span><input class="sain num" data-b="${sel.id}|stat.grdp" value="${esc(st.grdp||'')}"><span>사업체 종사자</span><input class="sain num" data-b="${sel.id}|stat.emp" value="${esc(st.emp||'')}"><span>오피스 공실률(%)</span><input class="sain num" data-b="${sel.id}|stat.vac" value="${esc(st.vac||'')}"></div>
             <input class="sain" data-b="${sel.id}|stat.traffic" value="${esc(st.traffic||'')}" placeholder="교통 (예: 지하철 2호선 OO역 도보 3분)"></div>
@@ -5494,7 +5496,8 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
             ${comps.map((c,i)=>`<div class="sacomp"><span>${esc(c.name)}</span><small>${c.dist!=null?c.dist.toFixed(1)+'km':''}</small><button data-act="sacompdel" data-k="${sel.id}" data-i="${i}">삭제</button></div>`).join('')||'<span class="sanote">아직 없음</span>'}
             ${S.saMode==='comp'?`<input class="sain" id="sacompnm" value="${esc(S.saCompNm||'')}" placeholder="회사·지점명 입력 후 지도에서 위치 클릭" autocomplete="off">`:`<button class="btn sm" data-act="samode" data-v="comp">+ 지도에서 추가</button>`}</div>`:'<p class="sanote">사옥이 없습니다.</p>'}</div></div>`}
     else{const c=D('cfg'),yrsB=['2023','2024','2025','2026'];
-      body=`<div class="saedit saw"><div class="sacard"><h4>기준값 (%)</h4><div class="satblw"><table class="satbl"><thead><tr><th>구분</th>${yrsB.map(v=>`<th>${v}</th>`).join('')}</tr></thead><tbody>
+      body=`<div class="saedit saw"><div class="sacard"><h4>통계청 중계 주소 (구글 앱스 스크립트 웹 앱 URL)</h4><input class="sain" data-b="cfg|kosisProxy" value="${esc(c.kosisProxy||'')}" placeholder="https://script.google.com/macros/s/…/exec"><p class="sanote">이 주소는 내 구글 드라이브에만 저장됩니다. 넣은 뒤 입지 화면에서 사옥을 누르면 인구를 자동으로 불러옵니다.</p></div>
+        <div class="sacard"><h4>기준값 (%)</h4><div class="satblw"><table class="satbl"><thead><tr><th>구분</th>${yrsB.map(v=>`<th>${v}</th>`).join('')}</tr></thead><tbody>
         <tr><td>당사 자산운용수익률</td>${yrsB.map(v=>`<td><input class="sain num" data-b="cfg|saAum.y${v}" value="${esc((c.saAum||{})['y'+v]||'')}" placeholder="-"></td>`).join('')}</tr>
         <tr><td>정기예금이자율(간주임대료)</td>${yrsB.map(v=>`<td><input class="sain num" data-b="cfg|saDep.y${v}" value="${esc(Object.assign({},SA_DEP,c.saDep||{})['y'+v]||'')}"></td>`).join('')}</tr></tbody></table></div>
         <p class="sanote">${y}년 기준선 = ${+y-1}년 운용수익률과 ${y}년 정기예금이자율 중 큰 값. 정기예금이자율 기본값은 국세청 고시를 넣어 두었으니 확인 후 수정하세요.</p></div>
@@ -5533,7 +5536,7 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
     if(sel)(sel.comps||[]).forEach(c=>SAM.cm.push(new N.Marker({position:new N.LatLng(c.lat,c.lng),map:SAM.map,icon:{content:`<div class="samc">${esc(c.name)}</div>`}})));
     if(sel&&SAM.lastSel!==sel.id){SAM.lastSel=sel.id;SAM.map.morph(new N.LatLng(sel.lat,sel.lng),15)}}
   window.addEventListener('resize',()=>{if(document.getElementById('saslot'))saHost()});
-  document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.b&&/^(sa-|cfg\|sa)/.test(t.dataset.b)){flushAll&&flushAll();render()}});
+  document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.b&&/^(sa-|cfg\|sa|cfg\|kosisProxy)/.test(t.dataset.b)){if(t.dataset.b==='cfg|kosisProxy'){SAK.tried={};SAK.err=''}flushAll&&flushAll();render()}});
   document.addEventListener('input',e=>{if(e.target&&e.target.id==='sacompnm')S.saCompNm=e.target.value});
 
   /* ---------------- 자산대시보드 (HI-TAMS+ 등 내 HTML 파일을 그대로 띄움) ----------------
