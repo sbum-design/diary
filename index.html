@@ -167,6 +167,7 @@ kbd.kc.w{min-width:46px}
 .samk{transform:translate(-50%,-100%);white-space:nowrap;font:700 12px/1 Pretendard,sans-serif;padding:6px 9px;border-radius:99px;color:#fff;background:#555;box-shadow:0 2px 8px rgba(0,0,0,.35);border:2px solid #fff;position:relative}.samk:after{content:'';position:absolute;left:50%;bottom:-7px;margin-left:-5px;border:5px solid transparent;border-top-color:#fff}
 .samk.r{background:#ff4d5e}.samk.y{background:#e69a00}.samk.g{background:#1f9d5a}.samk.t{background:#6b6bff}.samk.on{transform:translate(-50%,-100%) scale(1.15);z-index:9}
 .samc{transform:translate(-50%,-50%);font:600 11px/1 Pretendard,sans-serif;padding:4px 7px;border-radius:6px;background:rgba(30,30,40,.82);color:#fff;white-space:nowrap;border:1px solid rgba(255,255,255,.4)}
+.samp{transform:translate(-50%,-50%);font:600 10.5px/1 Pretendard,sans-serif;padding:3px 6px;border-radius:5px;color:#fff;white-space:nowrap;border:1px solid rgba(255,255,255,.7);box-shadow:0 1px 4px rgba(0,0,0,.3);opacity:.92}.samp.ss{background:#1428a0}.samp.db{background:#00854a}.samp.kb{background:#8a6d00}.samp.mz{background:#c8102e}.samp.est{border-style:dashed;opacity:.75}.sapeer i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}.sapeer .ss{background:#1428a0}.sapeer .db{background:#00854a}.sapeer .kb{background:#8a6d00}.sapeer .mz{background:#c8102e}
 .saedit .satbl td{padding:4px 6px}.saedit .sain{min-width:84px}.saedit .sain.nm{min-width:110px}
 @media (max-width:1100px){.saloc{grid-template-columns:1fr;height:auto}.salist{grid-auto-flow:column;overflow:auto}#saslot{height:420px}}
 .astdrop{border:2px dashed var(--rule);border-radius:18px;padding:56px 20px;text-align:center;display:grid;gap:12px;justify-items:center;color:var(--ink-2)}.astdrop.over{border-color:var(--ac);background:var(--ac-soft)}.astdrop h3{margin:0;font-size:1.1rem;color:var(--ink)}.astdrop p{margin:0;font-size:.85rem;color:var(--ink-3);line-height:1.6}
@@ -5219,6 +5220,7 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
     sasel:b=>{S.saSel=b.dataset.k;S.saMode='';render()},
     sago:b=>{S.saSel=b.dataset.k;S.saTab='loc';S.saMode='';render()},
     samode:b=>{S.saMode=b.dataset.v;render();if(S.saMode==='comp'){const i=document.getElementById('sacompnm');if(i)i.focus()}},
+    sapeer:()=>{S.saPeerOff=!S.saPeerOff;render()},
     sacompdel:b=>{const i=+b.dataset.i;update(b.dataset.k,d=>{(d.comps||[]).splice(i,1)},true);render()},
     saadd:()=>{const L=saList(),k='sa-'+Date.now().toString(36);update(k,d=>{d.name='새 사옥';d.type='일반';d.region='';d.lat=36.4;d.lng=127.8;d.approx=1;d.ord=L.length},true);render()},
     sadel:b=>{const k=b.dataset.k;if(S.saDel!==k){S.saDel=k;render();return}S.saDel=null;remove(k);flash('사옥을 지웠습니다 · Ctrl+Z로 되돌리기');render()},
@@ -5435,6 +5437,17 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
      사옥 수치는 입력 화면에서 넣고 내 구글 드라이브(앱 전용 공간)에만 저장 — 이 코드(GitHub)에는 금액을 넣지 않음 */
   const NAVER_MAP_ID='6vl4027oti';
   const SA_YEARS=['2024','2025','2026'];
+  /* 동종타사 소유 사옥 (공개 정보: 회사 공시·인증서·보도 + 총무파트 현황표 '25.7 대조, '26.12 정리). 소유 1=확인 0=추정(등기 미확인) */
+  const SA_PEER=[
+    ['ss','삼성화재','삼성빌딩(을지로)',37.5662066,126.9800351,1],['ss','삼성화재','서초사옥',37.4943513,127.0288389,1],['ss','삼성화재','수유사옥',37.6360775,127.0241549,1],
+    ['ss','삼성화재','청량리사옥',37.5788502,127.0421719,1],['ss','삼성화재','영등포사옥',37.5358333,126.8986111,1],['ss','삼성화재','대구범어사옥',35.8664241,128.626284,1],
+    ['ss','삼성화재','광주상무사옥',35.1511255,126.8522279,1],['ss','삼성화재','부산초량사옥',35.1136912,129.0394577,1],['ss','삼성화재','일산사옥',37.6504744,126.7781094,1],
+    ['ss','삼성화재','부천사옥',37.5036,126.766,1],['ss','삼성화재','수원사옥',37.2658567,127.0330374,1],['ss','삼성화재','천안사옥',36.7978395,127.1059668,1],
+    ['db','DB손보','DB금융센터(본사)',37.5057617,127.0547936,1],['db','DB손보','부산사옥(서면)',35.1604551,129.0618187,1],['db','DB손보','광주 DB손보빌딩',35.1531741,126.9111738,0],
+    ['db','DB손보','초동사옥',37.5646724,126.9916725,0],['db','DB손보','창원 DB손보빌딩',35.2234999,128.5879199,0],
+    ['kb','KB손보','본사(테헤란로)',37.499158,127.030441,1],['kb','KB손보','대전빌딩',36.3266793,127.4221767,1],['kb','KB손보','포항빌딩',36.0180073,129.3611414,0],
+    ['mz','메리츠','메리츠타워(본사)',37.4970442,127.028661,0],['mz','메리츠','봉래동 신사옥(서울역)',37.5581594,126.9726156,1],['mz','메리츠','부산 메리츠타워',35.1259408,129.0453484,0]
+  ].map(r=>({co:r[0],coNm:r[1],name:r[2],lat:r[3],lng:r[4],own:r[5]}));
   const SA_SEED=[ /* 이름·대략 위치(동 단위)만. 지도에서 끌어서 정확한 위치로 고정 */
     ['광화문','일반','서울 종로구',37.5717,126.9768,'11110'],['명동','일반','서울 중구',37.5637,126.9849,'11140'],['강서','일반','서울 영등포구',37.5250,126.8962,'11560'],
     ['수원','일반','경기 수원시 권선구',37.2576,127.0300,'41113'],['인천','일반','인천 남동구',37.4489,126.7052,'28200'],['부평','전산센터','인천 부평구',37.4897,126.7232,'28237'],
@@ -5523,8 +5536,11 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
               return `<div class="sakv" style="margin-top:4px"><span></span><span style="text-align:right;font-size:.72rem">GRDP(명목)</span>${row((G.sido&&((SA_SIDO[G.rc.slice(0,2)]||[''])[0]))||'',G.sido)}${row(((st.auto||{}).nm)||'',G.sgg)}</div><span class="sanote">출처: KOSIS(시도: 국가데이터처 시도별 지역내총생산 / 시군구: 해당 시도 작성 통계)${G.sgg?'':' · 시군구: '+esc(G.sggErr||'없음')}${G.sido?' · 기준항목: '+esc(G.sido.lab):''}</span>`})()}
             <div class="sakv" style="align-items:center"><span>시군구 코드</span><input class="sain num" data-b="${sel.id}|rcode" value="${esc(sel.rcode||SA_RC[sel.name]||'')}" placeholder="예: 11110"><span>인구(직접)</span><input class="sain num" data-b="${sel.id}|stat.pop" value="${esc(st.pop||'')}"><span>GRDP(조원)</span><input class="sain num" data-b="${sel.id}|stat.grdp" value="${esc(st.grdp||'')}"><span>사업체 종사자</span><input class="sain num" data-b="${sel.id}|stat.emp" value="${esc(st.emp||'')}"><span>오피스 공실률(%)</span><input class="sain num" data-b="${sel.id}|stat.vac" value="${esc(st.vac||'')}"></div>
             <input class="sain" data-b="${sel.id}|stat.traffic" value="${esc(st.traffic||'')}" placeholder="교통 (예: 지하철 2호선 OO역 도보 3분)"></div>
-          <div class="sacard"><h4>주변 동종타사<span class="sp"></span>${S.saMode==='comp'?'<button class="btn sm dark" data-act="samode" data-v="">완료</button>':''}</h4>
-            ${comps.map((c,i)=>`<div class="sacomp"><span>${esc(c.name)}</span><small>${c.dist!=null?c.dist.toFixed(1)+'km':''}</small><button data-act="sacompdel" data-k="${sel.id}" data-i="${i}">삭제</button></div>`).join('')||'<span class="sanote">아직 없음</span>'}
+          <div class="sacard"><h4>주변 동종타사<span class="sp"></span><button class="btn sm" data-act="sapeer">${S.saPeerOff?'지도에 표시':'지도에서 숨김'}</button>${S.saMode==='comp'?'<button class="btn sm dark" data-act="samode" data-v="">완료</button>':''}</h4>
+            ${(()=>{if(sel.lat==null)return '';const nb=SA_PEER.map(p=>Object.assign({d:saDist({lat:sel.lat,lng:sel.lng},p)},p)).filter(p=>p.d<=5).sort((a,b)=>a.d-b.d);
+              return `<div class="sapeer">${nb.map(p=>`<div class="sacomp"><span><i class="${p.co}"></i>${esc(p.coNm)} ${esc(p.name)}${p.own?'':' <small>(소유 추정)</small>'}</span><small>${p.d.toFixed(1)}km</small></div>`).join('')||'<span class="sanote">반경 5km 안에 동종타사 소유 사옥 없음</span>'}</div>${comps.length?'<span class="sanote" style="margin-top:4px">직접 추가한 곳</span>':''}`})()}
+            ${comps.map((c,i)=>`<div class="sacomp"><span>${esc(c.name)}</span><small>${c.dist!=null?c.dist.toFixed(1)+'km':''}</small><button data-act="sacompdel" data-k="${sel.id}" data-i="${i}">삭제</button></div>`).join('')}
+            <span class="sanote">파란 삼성화재 · 초록 DB손보 · 노랑 KB손보 · 빨강 메리츠 / 점선 = 소유 추정(등기 미확인). 반경 5km 기준.</span>
             ${S.saMode==='comp'?`<input class="sain" id="sacompnm" value="${esc(S.saCompNm||'')}" placeholder="회사·지점명 입력 후 지도에서 위치 클릭" autocomplete="off">`:`<button class="btn sm" data-act="samode" data-v="comp">+ 지도에서 추가</button>`}</div>`:'<p class="sanote">사옥이 없습니다.</p>'}</div></div>`}
     else{const c=D('cfg'),yrsB=['2023','2024','2025','2026'];
       body=`<div class="saedit saw"><div class="sacard"><h4>통계청 중계 주소 (구글 앱스 스크립트 웹 앱 URL)</h4><input class="sain" data-b="cfg|kosisProxy" value="${esc(c.kosisProxy||'')}" placeholder="https://script.google.com/macros/s/…/exec"><p class="sanote">이 주소는 내 구글 드라이브에만 저장됩니다. 넣은 뒤 입지 화면에서 사옥을 누르면 인구를 자동으로 불러옵니다.</p></div>
@@ -5563,6 +5579,8 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
       else{m.setIcon({content:html});m.setPosition(new N.LatLng(b.lat,b.lng))}
       m.setDraggable(on&&S.saMode==='move');m.setZIndex(on?100:10)});
     Object.keys(SAM.mk).forEach(id=>{if(!seen.has(id)){SAM.mk[id].setMap(null);delete SAM.mk[id]}});
+    if(!SAM.pm){SAM.pm=SA_PEER.map(p=>{const m=new N.Marker({position:new N.LatLng(p.lat,p.lng),map:SAM.map,zIndex:5,icon:{content:`<div class="samp ${p.co}${p.own?'':' est'}" title="${esc(p.coNm+' '+p.name)}">${esc(p.coNm.replace(/화재|손보/,'')+' '+p.name.replace(/\(.*\)/,''))}</div>`}});return m})}
+    SAM.pm.forEach(m=>m.setMap(S.saPeerOff?null:SAM.map));
     SAM.cm.forEach(m=>m.setMap(null));SAM.cm=[];
     if(sel)(sel.comps||[]).forEach(c=>SAM.cm.push(new N.Marker({position:new N.LatLng(c.lat,c.lng),map:SAM.map,icon:{content:`<div class="samc">${esc(c.name)}</div>`}})));
     if(sel&&SAM.lastSel!==sel.id){SAM.lastSel=sel.id;SAM.map.morph(new N.LatLng(sel.lat,sel.lng),15)}}
