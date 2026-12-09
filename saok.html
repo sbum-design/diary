@@ -93,7 +93,7 @@ const IDC=new Set(['부평사옥','천안사옥']);
 const ORDER=['수원','인천','대전','대구','제주','울산','광화문','강서','명동','광주','부평','부산','천안','안산','전주'].map(x=>x+'사옥');
 const ordI=n=>{const i=ORDER.indexOf(n);return i<0?99:i};
 const DEP={2023:2.9,2024:3.5,2025:3.1,2026:3.1};
-const YRS=['2024','2025','2026'];
+
 const SIDO={'11':['서울'],'26':['부산'],'27':['대구'],'28':['인천'],'29':['광주'],'30':['대전'],'31':['울산'],'41':['경기'],'44':['충남','충청남도'],'50':['제주'],'52':['전북','전라북도']};
 const SGG_GRDP={'11':['201','DT_201012_D040027'],'26':['202','DT_F10107'],'27':['203','DT_2020Y22GRDP1'],'28':['204','DT_2020Y23GRDP1'],'29':['205','DT_2020Y24GRDP1'],'30':['206','DT_2020Y25GRDP1'],'44':['213','DT_2020Y34GRDP1']};
 
@@ -119,6 +119,8 @@ const pc=(r,d=2)=>r==null||!isFinite(r)?'-':(r*100).toFixed(d)+'%';
 const pp=d=>d==null||!isFinite(d)?'-':(d>0?'+':'')+d.toFixed(2)+'%p';
 const cls=n=>n==null?'':n<0?'neg':'pos';
 const fileYears=()=>Object.keys(DB.years).sort();
+/* 연도 목록: 결산 엑셀·검토 자료(수익·평가액)·직접 추가한 연도를 모두 모음 → 2027 등 새 연도는 자료만 넣으면 자동으로 생김 */
+const YRS=()=>[...new Set(['2024','2025','2026',...fileYears(),...Object.keys(DB.cfg.inc||{}),...Object.keys(DB.cfg.val||{}),...(DB.cfg.addYears||[])])].filter(y=>/^20\d\d$/.test(y)&&+y>=2024).sort();
 
 /* ---------- 계산 ----------
    임대손익 = 해당 연도 갑지 J열(임대 손익). 2026 결산 전이면 직전 연도 J열을 임시 사용
@@ -128,16 +130,22 @@ const fileYears=()=>Object.keys(DB.years).sort();
 const gap=(y,nm)=>{const f=DB.years[y];if(!f)return null;const s=S.basis==='real'&&f.real?f.real:f.star;return s&&s[nm]?s[nm]:null};
 const anyGap=nm=>{for(const y of fileYears().slice().reverse()){const g=gap(y,nm);if(g)return{y,g}}return null};
 const appr24=nm=>{const o=num(DB.cfg.appr[nm]);if(o!=null)return o*100;for(const y of fileYears()){const f=DB.years[y],x=(f.star||{})[nm];if(x&&x.appr)return x.appr}return null};
-const tak26=nm=>{const t=DB.cfg.tak[nm]||{},a=num(t.land),b=num(t.bldg);if(a==null&&b==null)return null;return((a||0)+(b||0))*100};
-function value(y,nm){const a=appr24(nm),t=tak26(nm);if(y==='2024')return{v:a,src:'2024 감정'};if(y==='2026')return t!=null?{v:t,src:'2026 탁감'}:{v:null,src:'탁감 미입력'};
-  if(a!=null&&t!=null)return{v:(a+t)/2,src:'평균'};return{v:a,src:t==null?'2024 감정(탁감 미입력)':'2024 감정'}}
+/* 연도별 자산가치 원본: ① 직접 입력 ② 검토 자료 평가액(YY.9, 토지+건물) ③ 2024는 결산 갑지 감정평가액 */
+function rawVal(y,nm){const m=num(((DB.cfg.vman||{})[y]||{})[nm]);if(m!=null)return{v:m*100,src:'직접 입력'};
+  if(y==='2024'&&num(DB.cfg.appr[nm])!=null)return{v:num(DB.cfg.appr[nm])*100,src:'직접 입력'};
+  const t=((DB.cfg.val||{})[y]||{})[nm];if(t){const a=num(t.land),b=num(t.bldg);if(a!=null||b!=null)return{v:((a||0)+(b||0))*100,src:`${y} ${t.lbl||'평가액'}`}}
+  if(y==='2024'){const a=appr24(nm);if(a!=null)return{v:a,src:'2024 감정'}}return null}
+function value(y,nm){const r0=rawVal(y,nm);if(r0)return r0;const ys=YRS(),i=ys.indexOf(y);let p=null,n=null;
+  for(let k=i-1;k>=0&&!p;k--){const x=rawVal(ys[k],nm);if(x)p={y:ys[k],...x}}for(let k=i+1;k<ys.length&&!n;k++){const x=rawVal(ys[k],nm);if(x)n={y:ys[k],...x}}
+  if(p&&n)return{v:(p.v+n.v)/2,src:`평균(${p.y.slice(2)}·${n.y.slice(2)})`};if(p)return{v:p.v,src:`${p.y} 값 준용`};return{v:null,src:'자산가치 미입력'}}
+const tak26=nm=>{const x=rawVal('2026',nm);return x?x.v:null};
 const names=()=>{const set=new Set();Object.values(DB.years).forEach(f=>Object.keys(f.star||{}).forEach(n=>set.add(n)));
   const last=fileYears().slice(-1)[0],cur=last?Object.keys(DB.years[last].star||{}):[];return[...set].filter(n=>S.y==='2024'?!!gap('2024',n):cur.includes(n)||!!gap(S.y,n)).sort((a,b)=>ordI(a)-ordI(b))};
 function base(y){const a=num(DB.cfg.aum[+y-1]),d=num(DB.cfg.dep[y]!=null&&DB.cfg.dep[y]!==''?DB.cfg.dep[y]:DEP[y]);if(a==null&&d==null)return null;return{v:Math.max(a==null?-1e9:a,d==null?-1e9:d),a,d}}
-function calc(y,nm){let g=gap(y,nm),est=false,gy=y;const inc=((DB.cfg.inc||{})[y]||{})[nm];if(!g&&y==='2026'){const p=anyGap(nm);if(p){g=p.g;est=inc==null;gy=p.y}}if(!g)return null;
-  const J0=inc!=null?inc:g.rNet;const val=value(y,nm),acq=g.acq,ad=(DB.cfg.acqDate||{})[nm],bd=DB.cfg.baseDate,yrs=ad&&bd?(new Date(bd)-new Date(ad))/864e5/365.25-(2026-+y):g.yrs+(y!==gy?(+y-+gy):0),J=J0,v=val.v;
-  const capOf=yy=>{const vv=value(yy,nm).v,yy2=ad&&bd?(new Date(bd)-new Date(ad))/864e5/365.25-(2026-+yy):g.yrs+(+yy-+gy);return vv&&acq&&yy2?((vv-acq)/yy2)/vv:null};
-  const cap1=v&&acq&&yrs?((v-acq)/yrs)/v:null,capL=y==='2026'?['2024','2025','2026'].map(capOf).filter(x=>x!=null):[],capR=cap1,rentR=v?J/v:null,b=base(y),totR=capR!=null&&rentR!=null?capR+rentR:null;
+function calc(y,nm){let g=gap(y,nm),est=false,gy=y;const inc=((DB.cfg.inc||{})[y]||{})[nm];if(!g&&+y>+(fileYears()[0]||9999)){const p=anyGap(nm);if(p){g=p.g;est=inc==null;gy=p.y}}if(!g)return null;
+  const J0=inc!=null?inc:g.rNet;const val=value(y,nm),acq=g.acq,ad=(DB.cfg.acqDate||{})[nm],bd=DB.cfg.baseDate,yrs=ad&&bd?(new Date(bd)-new Date(ad))/864e5/365.25-(+bd.slice(0,4)-+y):g.yrs+(y!==gy?(+y-+gy):0),J=J0,v=val.v;
+  const capOf=yy=>{const vv=value(yy,nm).v,yy2=ad&&bd?(new Date(bd)-new Date(ad))/864e5/365.25-(+bd.slice(0,4)-+yy):g.yrs+(+yy-+gy);return vv&&acq&&yy2?((vv-acq)/yy2)/vv:null};
+  const cap1=v&&acq&&yrs?((v-acq)/yrs)/v:null,capL=[],capR=cap1,rentR=v?J/v:null,b=base(y),totR=capR!=null&&rentR!=null?capR+rentR:null;
   let k='',l='기준 미입력',gp=null;if(IDC.has(nm)){k='t';l='보유 트리거'}else if(rentR==null){l=val.src}else if(b){gp=(totR!=null?totR:rentR)*100-b.v;k=gp>=0?'g':gp>=-.5?'y':'r';l=gp>=0?'보유':gp>=-.5?'관찰':'매각 후보'}
   return{name:nm,acq,yrs,J,v,vsrc:val.src,capR,cap1,capAvg:false,rentR,totR,est,gy,k,l,gp,b,appr:g.appr}}
 const rows=y=>names().map(n=>calc(y||S.y,n)).filter(Boolean);
@@ -153,14 +161,16 @@ function readDet(ws){const A=XLSX.utils.sheet_to_json(ws,{header:1,defval:null})
   A.forEach(r=>{const n=String(r[0]||'').trim();if(!/사옥$/.test(n))return;const v=r.map(nOf);if(v[13]==null&&v[12]==null)return;
     out[n]={acq:v[1],rentInc:v[2],rentExp:v[3],rentNet:v[4],mgInc:v[6],mgExp:v[7],mgNet:v[8]}});return{title,out}}
 function importValSheet(wb){for(const sn of wb.SheetNames){const A=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:null,raw:true});
-    const hr=A.findIndex(r=>r&&r.some(v=>/26\.9/.test(String(v||''))));if(hr<0)continue;const H=A[hr]||[];const c26=H.findIndex(v=>/26\.9/.test(String(v||'')));if(c26<0)continue;
-    const c24=H.findIndex(v=>/24\.9/.test(String(v||'')));let base=null;H.forEach(v=>{if(typeof v==='number'&&v>40000&&v<60000)base=v});
-    const xd=n=>new Date(Math.round((n-25569)*864e5)).toISOString().slice(0,10);let n=0;
+    const isV=v=>/\(?\s*(\d\d)\.9\s*\)?/.test(String(v||''))&&/감정|평가|탁감|\(\d\d\.9\)/.test(String(v||''));
+    const hr=A.findIndex(r=>r&&r.some(isV));if(hr<0)continue;const H=A[hr]||[],UP=A[hr-1]||[];
+    /* 평가액 열: "감정평가액(YY.9)" — 바로 위 칸에 '평균'이라고 적힌 열은 계산값이라 건너뜀(앞뒤 평균으로 자동 계산) */
+    const VC=[];H.forEach((v,i)=>{const m=String(v||'').match(/(\d\d)\.9/);if(!m||!isV(v))return;const up=String(UP[i]||'').trim();if(/평균/.test(up))return;VC.push({y:'20'+m[1],i,lbl:/탁감/.test(up+String(v))?'탁감':'감정평가'})});
+    let base=null;H.forEach(v=>{if(typeof v==='number'&&v>40000&&v<60000)base=v});
+    const xd=n=>new Date(Math.round((n-25569)*864e5)).toISOString().slice(0,10);let n=0;DB.cfg.val=DB.cfg.val||{};
     let stop=false;A.slice(hr+1).forEach(r=>{if(stop)return;if(n&&(r||[]).some(v=>typeof v==='string'&&/^(계|합\s*계)$/.test(v.trim()))){stop=true;return}const nm=String((r||[]).find(v=>typeof v==='string'&&/사옥$/.test(v.trim()))||'').trim();if(!nm)return;const i=r.indexOf(r.find(v=>typeof v==='string'&&v.trim()===nm));
-      const land=r[c26],bldg=r[c26+1];if(typeof land!=='number'||typeof bldg!=='number')return;DB.cfg.tak[nm]={land:+(land/1e8).toFixed(4),bldg:+(bldg/1e8).toFixed(4)};
-      if(typeof r[i+1]==='number'&&r[i+1]>20000){DB.cfg.acqDate=DB.cfg.acqDate||{};DB.cfg.acqDate[nm]=xd(r[i+1])}
-      if(c24>=0&&typeof r[c24]==='number'&&typeof r[c24+1]==='number'){DB.cfg.apprSplit=DB.cfg.apprSplit||{};DB.cfg.apprSplit[nm]={land:r[c24]/1e8,bldg:r[c24+1]/1e8}}n++});
-    const ir=A.findIndex(r=>r&&r.some(v=>/26년\s*\(수익\)/.test(String(v||''))));
+      let got=0;VC.forEach(c=>{const land=r[c.i],bldg=r[c.i+1];if(typeof land!=='number'||typeof bldg!=='number')return;DB.cfg.val[c.y]=DB.cfg.val[c.y]||{};DB.cfg.val[c.y][nm]={land:+(land/1e8).toFixed(4),bldg:+(bldg/1e8).toFixed(4),lbl:c.lbl};got++});if(!got)return;
+      if(typeof r[i+1]==='number'&&r[i+1]>20000){DB.cfg.acqDate=DB.cfg.acqDate||{};DB.cfg.acqDate[nm]=xd(r[i+1])}n++});
+    const ir=A.findIndex(r=>r&&r.some(v=>/\d\d년\s*\(수익\)/.test(String(v||''))));
     if(ir>=0){const IH=A[ir];const col={};IH.forEach((v,i)=>{const m=String(v||'').match(/(\d\d)년\s*\(수익\)/);if(m)col['20'+m[1]]=i});DB.cfg.inc=DB.cfg.inc||{};
       A.slice(ir+1).forEach(r=>{const nm=String((r||[]).find(v=>typeof v==='string'&&/사옥$/.test(v.trim()))||'').trim();if(!nm)return;
         Object.entries(col).forEach(([y,i])=>{if(typeof r[i]==='number'){DB.cfg.inc[y]=DB.cfg.inc[y]||{};DB.cfg.inc[y][nm]=r[i]/1e6}})})}
@@ -289,7 +299,7 @@ function locEval(nm){const st=DB.cache['st:'+nm],nb=DB.cache['nb:'+nm],ct=ctB(nm
 /* ---------- 화면 ---------- */
 const TABS=[['ov','총괄'],['jd','보유·매각 판정'],['dt','사옥 상세'],['loc','입지'],['in','데이터 입력']];
 function chrome(){$('tabs').innerHTML=TABS.map(([k,l])=>`<button class="${S.tab===k?'on':''}" data-tab="${k}">${l}</button>`).join('');
-  $('yrs').innerHTML=YRS.map(y=>`<button class="${S.y===y?'on':''}" data-y="${y}">${y}</button>`).join('');
+  $('yrs').innerHTML=YRS().map(y=>`<button class="${S.y===y?'on':''}" data-y="${y}">${y}</button>`).join('');
   const hasReal=fileYears().some(y=>DB.years[y].real);$('basis').innerHTML=fileYears().length?`<button class="${S.basis==='star'?'on':''}" data-b="star" title="갑지 ★ (당사환산 포함)">★ 당사환산</button><button class="${S.basis==='real'?'on':''}" data-b="real" ${hasReal?'':'disabled'} title="갑지 ☆ (실현, 당사환산 미포함) — 없는 연도는 ★ 사용">☆ 실현</button>`:''}
 function render(){chrome();const a=$('app');if(!fileYears().length&&S.tab!=='in'){a.innerHTML=`<div class="card empty"><h2>결산 엑셀을 넣어 주세요</h2><p class="note">「OOOO년 사옥별 투자수익률 최종결산.xlsx」의 갑지 J열(임대 손익)을 읽어 화면을 만듭니다.<br>수치는 이 기기에만 저장되고 GitHub·외부로 나가지 않습니다.</p><button class="btn pri" data-tab="in">데이터 입력으로</button></div>`;return}
   if(!LOC.done)setTimeout(locateAll,0);a.innerHTML=S.tab==='ov'?ov():S.tab==='jd'?jd():S.tab==='dt'?dt():S.tab==='loc'?loc():inp();setTimeout(maps,0)}
@@ -300,32 +310,36 @@ function barList(R,val,fmt,o={}){const vs=R.map(val).filter(v=>v!=null),mx=Math.
   return `<div class="bars">${R.map(r=>{const v=val(r);const w=v==null?0:Math.abs(v)/mx*sc,l=v<0?z-w:z,col=o.color?o.color(r,v):v<0?'var(--r)':'linear-gradient(90deg,var(--ac),var(--ac2))';
     return `<div class="bar" data-go="${esc(r.name)}"><span>${esc(r.name.replace(/사옥$/,''))}</span><div class="tr">${neg?`<i class="zero" style="left:${z}%"></i>`:''}${o.base!=null?`<i class="base" style="left:${z+o.base/mx*sc}%"></i>`:''}<i class="fl" style="left:${l}%;width:${w}%;background:${col}"></i></div><b class="${v<0?'neg':''}">${v==null?'-':fmt(v)}</b></div>`}).join('')}</div>`}
 const sigCol=r=>({r:'var(--r)',y:'var(--y)',t:'var(--t)'}[r.k]||'linear-gradient(90deg,var(--ac),var(--ac2))');
-function ov(){const R=rows(),b=base(S.y),T=k=>R.reduce((s,r)=>s+(r[k]||0),0),V=T('v'),A=T('acq'),J=R.filter(r=>r.v).reduce((s,r)=>s+r.J,0),cnt=k=>R.filter(r=>r.k===k).length;
-  return `${head(`${S.y}년 사옥 수익률 <span class="mut" style="font-size:.9rem;font-weight:600">· ${S.basis==='star'?'★ 당사환산':'☆ 실현'}</span>`,`임대손익 = 갑지 J열 · 자산가치 = ${S.y==='2024'?'2024.9 감정평가액':S.y==='2026'?'2026 탁상감정가':'2024 감정평가액과 2026 탁상감정가의 평균'} · 단위 억원`)}
-  <div class="kpis"><div class="kpi"><small>보유 사옥</small><b>${R.length}</b><span>전산센터 ${R.filter(r=>IDC.has(r.name)).length}개 포함</span></div>
-    <div class="kpi"><small>자산가치 합계</small><b>${eok(V)}</b><span>최초 취득가 ${eok(A)}억</span></div>
-    <div class="kpi hl"><small>임대수익률 (J ÷ 자산가치)</small><b>${pc(V?J/V:null)}</b><span>임대손익 ${eok(J)}억</span></div>
-    <div class="kpi"><small>기준선</small><b>${b?b.v.toFixed(2)+'%':'-'}</b><span>${b?`운용 ${b.a==null?'미입력':b.a+'%'} vs 예금 ${b.d}%`:'운용수익률 입력 필요'}</span></div>
-    <div class="kpi r"><small>매각 후보</small><b>${cnt('r')}</b><span>관찰 ${cnt('y')} · 보유 ${cnt('g')} · 트리거 ${cnt('t')}</span></div></div>
+function ov(){const R=rows(),b=base(S.y),T=k=>R.reduce((s,r)=>s+(r[k]||0),0),V=T('v'),A=T('acq');
+  const Rv=R.filter(r=>r.v&&r.totR!=null),Vt=Rv.reduce((s,r)=>s+r.v,0),tot=Vt?Rv.reduce((s,r)=>s+r.totR*r.v,0)/Vt:null;
+  const ok=r=>r.totR!=null&&r.b?r.totR*100>=r.b.v:null,G=R.filter(r=>!IDC.has(r.name)),nOk=G.filter(r=>ok(r)===true).length,nNo=G.filter(r=>ok(r)===false).length;
+  const bTxt=bb=>bb?`운용 ${bb.a==null?'미입력':bb.a+'%'} · 예금 ${bb.d}% 중 큰 값`:'운용수익률 입력 필요';
+  const okTag=r=>IDC.has(r.name)?'<span class="mut">전산센터</span>':ok(r)==null?'-':ok(r)?`<b style="color:var(--ac)">충족</b>`:`<b style="color:var(--r)">미달</b>`;
+  return `${head(`${S.y}년 사옥 투자수익률 <span class="mut" style="font-size:.9rem;font-weight:600">· ${S.basis==='star'?'★ 당사환산':'☆ 실현'}</span>`,`투자수익률(임대+자본)이 기준선 이상이면 충족, 미만이면 미달 · 단위 억원`)}
+  <div class="kpis"><div class="kpi"><small>보유 사옥</small><b>${R.length}</b><span>자산가치 ${eok(V)}억 · 취득가 ${eok(A)}억</span></div>
+    <div class="kpi hl"><small>투자수익률 (전체)</small><b>${pc(tot)}</b><span>자산가치 가중 평균</span></div>
+    <div class="kpi"><small>${S.y} 기준선</small><b>${b?b.v.toFixed(2)+'%':'-'}</b><span>${bTxt(b)}</span></div>
+    <div class="kpi g"><small>기준 충족</small><b>${nOk}</b><span>투자수익률 ≥ 기준선</span></div>
+    <div class="kpi r"><small>기준 미달</small><b>${nNo}</b><span>전산센터 ${R.length-G.length}개 별도</span></div></div>
   <div class="grid2"><div class="card"><h3>전체 사옥 지도 <small>색 = ${S.y} 판정 · 누르면 상세</small></h3><div id="mapAll" class="map" style="height:460px"><div class="msg">지도 불러오는 중…</div></div><div class="legend"><span><i style="background:var(--r)"></i>매각 후보</span><span><i style="background:var(--y)"></i>관찰</span><span><i style="background:var(--ac)"></i>보유</span><span><i style="background:var(--t)"></i>전산센터</span></div></div>
-    <div class="card"><h3>임대수익률 vs 기준선 <small>노란 선 = 기준선</small></h3>${barList(R,r=>r.rentR==null?null:r.rentR*100,v=>v.toFixed(2)+'%',{base:b?b.v:null,color:sigCol})}</div></div>
-  <div class="card"><h3>3개년 비교 <small>임대수익률 / 자본수익률</small></h3><div class="tw"><table><thead><tr><th>사옥</th>${YRS.map(y=>`<th>${y} 임대</th><th>${y} 자본</th>`).join('')}<th>${S.y} 판정</th></tr></thead><tbody>
-  ${R.map(r=>`<tr class="click" data-go="${esc(r.name)}"><td><b>${esc(r.name)}</b></td>${YRS.map(y=>{const c=calc(y,r.name);return `<td class="${c&&c.rentR!=null&&b&&c.b&&c.rentR*100<c.b.v?'neg':''}">${c&&c.rentR!=null?pc(c.rentR)+(c.est?'*':''):'-'}</td><td class="mut">${c?pc(c.capR):'-'}</td>`}).join('')}<td>${sig(r)}</td></tr>`).join('')}</tbody></table></div>
-  <p class="note">* 해당 연도 결산 전이라 직전 연도 J열 사용. 빨간 숫자 = 그 해 기준선 미달.</p></div>`}
+    <div class="card"><h3>투자수익률 vs 기준선 <small>노란 선 = 기준선 ${b?b.v.toFixed(2)+'%':''}</small></h3>${barList(R,r=>r.totR==null?null:r.totR*100,v=>v.toFixed(2)+'%',{base:b?b.v:null,color:sigCol})}</div></div>
+  <div class="card"><h3>연도별 투자수익률 <small>임대 + 자본 · 빨간 숫자 = 그 해 기준선 미달</small></h3><div class="tw"><table><thead><tr><th>사옥</th>${YRS().map(y=>{const bb=base(y);return `<th>${y}<br><small class="mut">기준 ${bb?bb.v.toFixed(2)+'%':'-'}</small></th>`}).join('')}<th>${S.y} 기준 대비</th><th>${S.y} 결과</th></tr></thead><tbody>
+  ${R.map(r=>`<tr class="click" data-go="${esc(r.name)}"><td><b>${esc(r.name)}</b></td>${YRS().map(y=>{const c=calc(y,r.name);const no=c&&c.totR!=null&&c.b&&!IDC.has(r.name)&&c.totR*100<c.b.v;return `<td class="${no?'neg':''}">${c&&c.totR!=null?pc(c.totR)+(c.est?'*':''):'-'}</td>`}).join('')}<td class="${cls(r.totR!=null&&r.b?r.totR*100-r.b.v:null)}">${r.totR!=null&&r.b?pp(r.totR*100-r.b.v):'-'}</td><td>${okTag(r)}</td></tr>`).join('')}</tbody></table></div>
+  <p class="note">기준선(해당 연도) = max(전년도 자산운용수익률, 해당 연도 정기예금이자율). * 결산·수익 자료가 없어 직전 연도 J열 사용. 전산센터(부평·천안)는 별도 판단.</p></div>`}
 function jd(){const R=rows(),b=base(S.y);
-  return `${head(`${S.y}년 보유·매각 1차 판정`,`임대수익률(갑지 J열 ÷ 자산가치) vs 기준선 max(${+S.y-1}년 자산운용수익률, ${S.y}년 정기예금이자율) · 1차 수익률 → 2차 입지 → 3차 영업 측면`)}
+  return `${head(`${S.y}년 보유·매각 1차 판정`,`투자수익률(임대+자본) vs 기준선 max(${+S.y-1}년 자산운용수익률, ${S.y}년 정기예금이자율) · 1차 수익률 → 2차 입지 → 3차 영업 측면`)}
   <div class="kpis"><div class="kpi hl"><small>${S.y} 기준선</small><b>${b?b.v.toFixed(2)+'%':'-'}</b><span>${b?`${+S.y-1}년 운용 ${b.a==null?'미입력':b.a+'%'} · ${S.y}년 예금 ${b.d}% 중 큰 값`:'데이터 입력에서 운용수익률을 넣어 주세요'}</span></div>
   ${['r','y','g','t'].map(k=>`<div class="kpi ${k}"><small>${{r:'매각 후보',y:'관찰',g:'보유',t:'보유 트리거'}[k]}</small><b>${R.filter(r=>r.k===k).length}</b><span>${{r:'기준선 −0.5%p 미만',y:'기준선 −0.5%p 이내',g:'기준선 이상',t:'전산센터 등 별도 판단'}[k]}</span></div>`).join('')}</div>
   <div class="card"><h3>판정표 <small>억원</small></h3><div class="tw"><table><thead><tr><th>사옥</th><th>판정</th><th>최초 취득가</th><th>자산가치</th><th>가치 기준</th><th>보유</th><th>자본수익률</th><th>임대손익(J)</th><th>임대수익률</th><th>투자수익률</th><th>기준선 대비</th></tr></thead><tbody>
   ${R.map(r=>`<tr class="click" data-go="${esc(r.name)}"><td><b>${esc(r.name)}</b></td><td>${sig(r)}</td><td>${eok(r.acq)}</td><td>${eok(r.v)}</td><td class="mut">${esc(r.vsrc)}</td><td>${(+r.yrs).toFixed(r.yrs%1?2:0)}년</td><td class="${cls(r.capR)}">${pc(r.capR)}${r.capAvg?'<small class="mut"> 3년평균</small>':''}</td><td class="${cls(r.J)}">${eok(r.J)}${r.est?'*':''}</td><td><b>${pc(r.rentR)}</b></td><td class="${cls(r.totR)}">${pc(r.totR)}</td><td class="${cls(r.gp)}">${pp(r.gp)}</td></tr>`).join('')}
   <tr class="tot"><td>합계</td><td></td><td>${eok(R.reduce((s,r)=>s+r.acq,0))}</td><td>${eok(R.reduce((s,r)=>s+(r.v||0),0))}</td><td></td><td></td><td></td><td>${eok(R.reduce((s,r)=>s+r.J,0))}</td><td>${(()=>{const Q=R.filter(r=>r.v);return Q.length?pc(Q.reduce((s,r)=>s+r.J,0)/Q.reduce((s,r)=>s+r.v,0)):'-'})()}</td><td></td><td></td></tr></tbody></table></div>${estNote(R)}
-  <p class="note">자본수익률 = (자산가치 − 최초 취득가) ÷ 보유년수 ÷ 자산가치 (보유년수 = 취득일~2026.9.30, 2025는 −1년, 2024는 −2년). 투자수익률 = 임대 + 자본. 판정은 투자수익률(임대+자본)을 기준선과 비교. 임대손익은 「자본수익률 검토 자료」의 24·25·26년(수익) 값(없으면 결산 갑지 J열, 2026은 2025년 J열*). 2026 자산가치는 데이터 입력의 탁상감정가(토지+건물), 2025는 2024 감정평가액과 2026 탁상감정가의 평균. 전산센터(부평·천안)는 보유 트리거로 따로 봅니다.</p></div>`}
+  <p class="note">투자수익률 = 임대수익률 + 자본수익률, 기준선 이상이면 보유 · −0.5%p 이내 관찰 · 그 아래 매각 후보. 임대수익률 = 임대손익(검토 자료 YY년(수익), 없으면 결산 갑지 J열) ÷ 자산가치. 자본수익률 = (자산가치 − 최초 취득가) ÷ 보유년수 ÷ 자산가치 (보유년수 = 취득일~기준일, 이전 연도는 1년씩 차감). 자산가치 = 데이터 입력의 연도별 값(빈 연도는 앞뒤 평균). 전산센터(부평·천안)는 보유 트리거로 따로 봅니다.</p></div>`}
 function dt(){const R=rows();if(!S.sel||!R.find(r=>r.name===S.sel))S.sel=(R[0]||{}).name;const r=R.find(x=>x.name===S.sel);if(!r)return '';const d=det(r.name),L=locEval(r.name);
   return `<div class="det">${blist(R,x=>pc(x.rentR,1))}<div style="display:grid;gap:18px;min-width:0">
   <div style="display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap"><div><h2>${esc(r.name)}</h2><div class="sub">${esc((SEED[r.name]||[])[3]||'')} · 보유 ${(+r.yrs).toFixed(r.yrs%1?1:0)}년</div></div>${sig(r)}<span class="sp"></span><span class="chip">임대수익률 <b>${pc(r.rentR)}</b></span><span class="chip">자본수익률 <b>${pc(r.capR)}</b></span>${L.v?`<span class="chip">입지 <b>${L.v.t}</b></span>`:''}</div>
-  <div class="dgrid"><div class="card"><h3>자산가치 <small>억원</small></h3><div class="kv"><span>최초 취득가</span><b>${eok(r.acq)}</b><span>2024 감정평가</span><b>${eok(appr24(r.name))}</b><span>2026 탁상감정</span><b>${eok(tak26(r.name))}</b><span>${S.y} 자산가치</span><b>${eok(r.v)} <span class="mut">(${esc(r.vsrc)})</span></b><span>자본수익률${r.capAvg?'(24~26 평균)':'(연평균)'}</span><b class="${cls(r.capR)}">${pc(r.capR)}</b></div>${r.v!=null&&r.v<r.acq?'<p class="note" style="color:var(--r)">⚠ 자산가치가 최초 취득가보다 낮습니다.</p>':''}</div>
+  <div class="dgrid"><div class="card"><h3>자산가치 <small>억원</small></h3><div class="kv"><span>최초 취득가</span><b>${eok(r.acq)}</b>${YRS().map(y=>{const vv=value(y,r.name);return `<span>${y} 자산가치</span><b>${eok(vv.v)} <span class="mut">(${esc(vv.src)})</span></b>`}).join('')}<span>${S.y} 자본수익률(연평균)</span><b class="${cls(r.capR)}">${pc(r.capR)}</b></div>${r.v!=null&&r.v<r.acq?'<p class="note" style="color:var(--r)">⚠ 자산가치가 최초 취득가보다 낮습니다.</p>':''}</div>
     <div class="card"><h3>임대 <small>억원 · ${d?'임대수익률 시트':'갑지'}</small></h3><div class="kv"><span>임대손익 (J)</span><b class="${cls(r.J)}">${eok(r.J)}${r.est?'*':''}</b><span>임대수익률</span><b>${pc(r.rentR)}</b><span>기준선 대비</span><b class="${cls(r.gp)}">${pp(r.gp)}</b>${d?`<span>임대료 손익</span><b class="${cls(d.rentNet)}">${eok(d.rentNet)}</b><span>관리비 손익</span><b class="${cls(d.mgNet)}">${eok(d.mgNet)}</b>`:''}</div>${d&&d.mgNet<0?'<p class="note" style="color:var(--y)">관리비 적자: 관리비 수입보다 운영비 지출이 큽니다.</p>':''}</div>
-    <div class="card"><h3>연도별</h3><div class="tw"><table><thead><tr><th>연도</th><th>자산가치</th><th>임대손익</th><th>임대수익률</th><th>판정</th></tr></thead><tbody>${YRS.map(y=>{const c=calc(y,r.name);return c?`<tr><td>${y}</td><td>${eok(c.v)}</td><td>${eok(c.J)}${c.est?'*':''}</td><td><b>${pc(c.rentR)}</b></td><td>${sig(c)}</td></tr>`:''}).join('')}</tbody></table></div></div></div>
+    <div class="card"><h3>연도별</h3><div class="tw"><table><thead><tr><th>연도</th><th>자산가치</th><th>임대손익</th><th>임대수익률</th><th>판정</th></tr></thead><tbody>${YRS().map(y=>{const c=calc(y,r.name);return c?`<tr><td>${y}</td><td>${eok(c.v)}</td><td>${eok(c.J)}${c.est?'*':''}</td><td><b>${pc(c.rentR)}</b></td><td>${sig(c)}</td></tr>`:''}).join('')}</tbody></table></div></div></div>
   <div class="grid2"><div class="card"><h3>위치</h3><div id="mapOne" class="map"><div class="msg">지도 불러오는 중…</div></div></div><div class="card"><h3>입지 요약 <small>자세한 건 입지 탭</small></h3>${locCard(r.name,true)}</div></div></div></div>`}
 function blist(R,lab){return `<div class="blist">${R.map(x=>`<button class="${x.k} ${x.name===S.sel?'on':''}" data-sel="${esc(x.name)}"><i></i>${esc(x.name)}<span>${lab(x)}</span></button>`).join('')}</div>`}
 function locCard(nm,brief){const st=DB.cache['st:'+nm],nb=DB.cache['nb:'+nm],L=locEval(nm),ct=ctB(nm),comps=(ct&&ct.comps)||[];
@@ -349,19 +363,21 @@ function loc(){const R=rows();if(!S.sel||!R.find(r=>r.name===S.sel))S.sel=(R[0]|
   <div style="display:grid;gap:18px;min-width:0"><div style="display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap"><div><h2>${esc(nm)} 입지</h2><div class="sub">${esc((SEED[nm]||[])[3]||'')}${p.approx?' · 대략 위치(동 단위) — 정확히 하려면 위치 수정':p.auto?` · 위치: 카카오 "${esc(p.src||'')}" ${esc(p.addr||'')}`:p.manual?' · 직접 지정한 위치':''}</div></div><span class="sp"></span>${S.mv?'<span class="note" style="color:var(--ac)">지도에서 사옥 위치를 클릭하세요</span><button class="btn" data-mv="0">취소</button>':'<button class="btn" data-mv="1">위치 수정</button>'}<button class="btn" data-refresh="${esc(nm)}">다시 불러오기</button></div>
   <div class="grid2"><div class="card"><div id="mapLoc" class="map" style="height:560px"><div class="msg">지도 불러오는 중…</div></div><div class="legend"><span><i style="background:var(--ac)"></i>사옥</span><span>🚇 지하철</span><span>🚌 버스정류장</span>${INS.map(([c,col])=>`<span><i style="background:${col};border-radius:50%"></i>${c}</span>`).join('')}<label style="margin-left:auto;cursor:pointer"><input type="checkbox" data-cpall ${S.cpAll?'checked':''}> 20km 전체 보기</label></div></div>
   <div class="card">${locCard(nm,false)}</div></div></div></div>`}
-function inp(){const ys=['2023','2024','2025','2026'],N=[...new Set([...Object.values(DB.years).flatMap(y=>Object.keys(y.star||{}))])].sort((a,b)=>ordI(a)-ordI(b));
+function inp(){const YY=YRS(),ys=[String(+YY[0]-1),...YY],nx=String(+YY[YY.length-1]+1),N=[...new Set([...Object.values(DB.years).flatMap(y=>Object.keys(y.star||{}))])].sort((a,b)=>ordI(a)-ordI(b));
   return `${head('데이터 입력','수치는 이 기기(브라우저)에만 저장됩니다. GitHub에는 화면 코드만 있고 금액은 없습니다.')}
-  <div class="card"><div class="drop" id="drop"><h3>결산 엑셀 넣기</h3><p class="note">「OOOO년 사옥별 투자수익률 최종결산.xlsx」 — 갑지 J열(임대 손익)·취득가액·감정평가액을 읽습니다. 「자본수익률 검토 자료.xlsx」를 넣으면 2026 탁감(토지·건물)과 취득일이 채워집니다. 여러 연도를 한꺼번에 넣어도 되고, 같은 연도는 교체됩니다.</p><label class="btn pri">파일 선택<input type="file" id="file" accept=".xlsx,.xls" multiple hidden></label></div>
+  <div class="card"><div class="drop" id="drop"><h3>결산 엑셀 넣기</h3><p class="note">「OOOO년 사옥별 투자수익률 최종결산.xlsx」 — 갑지 J열(임대 손익)·취득가액·감정평가액을 읽습니다. 「자본수익률 검토 자료.xlsx」를 넣으면 연도별 평가액(YY.9 토지·건물), YY년(수익), 취득일이 채워집니다. 엑셀에 27년(수익)·감정평가액(27.9) 열을 추가해서 넣으면 2027년이 자동으로 생깁니다. 여러 연도를 한꺼번에 넣어도 되고, 같은 연도는 교체됩니다.</p><label class="btn pri">파일 선택<input type="file" id="file" accept=".xlsx,.xls" multiple hidden></label></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap">${fileYears().map(y=>`<span class="chip">${y} <b>${Object.keys(DB.years[y].star).length}개</b>${DB.years[y].real?' · ☆':''} · ${esc(DB.years[y].src)} <button class="btn" style="padding:2px 8px" data-del="${y}">삭제</button></span>`).join('')||'<span class="note">아직 넣은 연도가 없습니다.</span>'}</div></div>
   <div class="grid2"><div class="card"><h3>기준값 (%)</h3><div class="tw"><table><thead><tr><th>구분</th>${ys.map(y=>`<th>${y}</th>`).join('')}</tr></thead><tbody>
     <tr><td>당사 자산운용수익률</td>${ys.map(y=>`<td><input class="in num" data-cfg="aum.${y}" value="${esc(DB.cfg.aum[y]??'')}" placeholder="-"></td>`).join('')}</tr>
     <tr><td>정기예금이자율</td>${ys.map(y=>`<td><input class="in num" data-cfg="dep.${y}" value="${esc(DB.cfg.dep[y]??DEP[y]??'')}"></td>`).join('')}</tr></tbody></table></div><p class="note">기준선(해당 연도) = max(전년도 운용수익률, 해당 연도 정기예금이자율)</p>
-    <h3 style="margin-top:8px">현대해상 로고 <small>지도 표시용</small></h3><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="hm" style="--c:#3dff8a;transform:none;display:inline-flex"><b><img src="${esc(logoSrc())}" alt="" onerror="this.remove()">H</b><span>현대해상<br>수원사옥</span></span><label class="btn">로고 파일 올리기<input type="file" id="logo" accept="image/*" hidden></label>${DB.cfg.logo?'<button class="btn" id="logox">기본으로</button>':''}</div><p class="note">hi.co.kr 로고 이미지를 저장해서 올리면 이 기기에만 저장됩니다. 안 보이면 H로 표시됩니다.</p>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn pri" id="addy">+ ${nx}년 추가</button>${(DB.cfg.addYears||[]).length?`<button class="btn" id="dely">마지막 추가 연도 빼기</button>`:''}<span class="note">새 연도를 만들고 아래 표에 직접 입력할 수 있습니다.</span></div></div>
+  <div class="card"><h3>현대해상 로고 <small>지도 표시용</small></h3><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="hm" style="--c:#3dff8a;transform:none;display:inline-flex"><b><img src="${esc(logoSrc())}" alt="" onerror="this.remove()">H</b><span>현대해상<br>수원사옥</span></span><label class="btn">로고 파일 올리기<input type="file" id="logo" accept="image/*" hidden></label>${DB.cfg.logo?'<button class="btn" id="logox">기본으로</button>':''}</div><p class="note">hi.co.kr 로고 이미지를 저장해서 올리면 이 기기에만 저장됩니다. 안 보이면 H로 표시됩니다.</p>
     <h3 style="margin-top:8px">통계청 중계 주소</h3><input class="in" data-cfg="proxy" value="${esc(DB.cfg.proxy||'')}" placeholder="${esc((CT.cfg||{}).kosisProxy?'CTRL Tower 설정값 사용 중':'https://script.google.com/macros/s/…/exec')}"></div>
-  <div class="card"><h3>자산가치 (억원) <small>2026 탁상감정 = 토지 + 건물</small></h3><div class="tw"><table><thead><tr><th>사옥</th><th>2024 감정평가</th><th>2026 탁감 토지</th><th>2026 탁감 건물</th><th>2026 합계</th><th>2025 평균</th></tr></thead><tbody>
-    ${N.map(n=>{const t=DB.cfg.tak[n]||{},a=appr24(n),tk=tak26(n);return `<tr><td>${esc(n)}</td><td><input class="in num" data-appr="${esc(n)}" value="${esc(DB.cfg.appr[n]??'')}" placeholder="${a!=null?eok(a):'-'}"></td><td><input class="in num" data-tak="${esc(n)}|land" value="${esc(t.land??'')}"></td><td><input class="in num" data-tak="${esc(n)}|bldg" value="${esc(t.bldg??'')}"></td><td>${eok(tk)}</td><td>${a!=null&&tk!=null?eok((a+tk)/2):'-'}</td></tr>`}).join('')}</tbody></table></div><p class="note">2024 감정평가는 엑셀 값이 회색으로 들어가 있고, 바꿀 때만 입력하세요.</p></div></div>
-  <div class="card"><h3>임대손익 (수익, 원) <small>「자본수익률 검토 자료」 24·25·26년(수익) — 엑셀을 넣으면 자동, 여기서 직접 고쳐도 됩니다</small></h3><div class="tw"><table><thead><tr><th>사옥</th>${['2024','2025','2026'].map(y=>`<th>${y}</th>`).join('')}</tr></thead><tbody>
-    ${N.map(n=>`<tr><td>${esc(n)}</td>${['2024','2025','2026'].map(y=>{const x=((DB.cfg.inc||{})[y]||{})[n];return `<td><input class="in num" data-inc="${y}|${esc(n)}" value="${x!=null?Math.round(x*1e6).toLocaleString('ko-KR'):''}" placeholder="갑지 J"></td>`}).join('')}</tr>`).join('')}</tbody></table></div><p class="note">비워 두면 결산 갑지 J열을 씁니다(2026은 2025년 J열*).</p></div>
+</div>
+  <div class="card"><h3>자산가치 (억원) <small>회색 = 엑셀에서 읽은 값·자동 계산 · 칸에 숫자를 넣으면 그 값이 우선</small></h3><div class="tw"><table><thead><tr><th>사옥</th>${YY.map(y=>`<th>${y}</th>`).join('')}</tr></thead><tbody>
+    ${N.map(n=>`<tr><td>${esc(n)}</td>${YY.map(y=>{const m=((DB.cfg.vman||{})[y]||{})[n]??(y==='2024'?DB.cfg.appr[n]:null),vv=value(y,n);return `<td><input class="in num" data-vman="${y}|${esc(n)}" value="${esc(m??'')}" placeholder="${vv.v!=null?eok(vv.v):'-'}" title="${esc(vv.src)}"><div class="mut" style="font-size:.68rem;text-align:right">${m!=null&&m!==''?'직접 입력':esc(vv.src)}</div></td>`}).join('')}</tr>`).join('')}</tbody></table></div><p class="note">비어 있는 연도는 앞뒤 연도 평균(뒤 연도가 없으면 직전 연도 값)으로 자동 계산됩니다.</p></div>
+  <div class="card"><h3>임대손익 (수익, 원) <small>「자본수익률 검토 자료」 YY년(수익) — 엑셀을 넣으면 자동, 여기서 직접 고쳐도 됩니다</small></h3><div class="tw"><table><thead><tr><th>사옥</th>${YY.map(y=>`<th>${y}</th>`).join('')}</tr></thead><tbody>
+    ${N.map(n=>`<tr><td>${esc(n)}</td>${YY.map(y=>{const x=((DB.cfg.inc||{})[y]||{})[n];return `<td><input class="in num" data-inc="${y}|${esc(n)}" value="${x!=null?Math.round(x*1e6).toLocaleString('ko-KR'):''}" placeholder="갑지 J"></td>`}).join('')}</tr>`).join('')}</tbody></table></div><p class="note">비워 두면 그 해 결산 갑지 J열을 씁니다(결산이 없으면 직전 연도 J열*).</p></div>
   <div class="card"><h3>백업</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="exp">JSON으로 내보내기</button><label class="btn">JSON 불러오기<input type="file" id="imp" accept=".json" hidden></label></div><p class="note">다른 PC에서는 결산 엑셀을 다시 넣거나 여기서 내보낸 JSON을 불러오세요.</p></div>`}
 
 /* ---------- 지도 ---------- */
@@ -394,7 +410,7 @@ function maps(){const ids=['mapAll','mapOne','mapLoc'].filter(i=>$(i));if(!ids.l
   if($('mapOne'))one('mapOne',S.sel,false);if($('mapLoc'))one('mapLoc',S.sel,true)}
 
 /* ---------- 이벤트 ---------- */
-document.addEventListener('click',async e=>{const t=e.target.closest('[data-tab],[data-y],[data-b],[data-go],[data-sel],[data-del],[data-mv],[data-refresh],#exp,#logox');if(!t||t.disabled)return;if(t.id==='logox'){delete DB.cfg.logo;await save();render();return}
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-tab],[data-y],[data-b],[data-go],[data-sel],[data-del],[data-mv],[data-refresh],#exp,#logox,#addy,#dely');if(!t||t.disabled)return;if(t.id==='addy'){const Y=YRS(),nx=String(+Y[Y.length-1]+1);DB.cfg.addYears=[...(DB.cfg.addYears||[]),nx];await save();toast(nx+'년을 추가했습니다');render();return}if(t.id==='dely'){DB.cfg.addYears=(DB.cfg.addYears||[]).slice(0,-1);await save();render();return}if(t.id==='logox'){delete DB.cfg.logo;await save();render();return}
   if(t.dataset.tab)S.tab=t.dataset.tab;else if(t.dataset.y)S.y=t.dataset.y;else if(t.dataset.b)S.basis=t.dataset.b;
   else if(t.dataset.go){S.sel=t.dataset.go;S.tab='dt';scrollTo({top:0})}else if(t.dataset.sel){S.sel=t.dataset.sel;S.mv=false}
   else if(t.dataset.mv)S.mv=t.dataset.mv==='1';
@@ -411,12 +427,13 @@ document.addEventListener('change',async e=>{const t=e.target;
   if(t.dataset.cfg){const[k,y]=t.dataset.cfg.split('.');if(y){DB.cfg[k]=DB.cfg[k]||{};DB.cfg[k][y]=t.value.trim()}else DB.cfg[k]=t.value.trim();await save();render();return}
   if(t.dataset.cpall!=null){S.cpAll=t.checked;render();return}
   if(t.dataset.mkt!=null){DB.cfg.mkt=DB.cfg.mkt||{};DB.cfg.mkt[t.dataset.mkt]=t.value;await save();render();return}
+  if(t.dataset.vman){const[y,n]=t.dataset.vman.split('|'),x=t.value.trim();DB.cfg.vman=DB.cfg.vman||{};DB.cfg.vman[y]=DB.cfg.vman[y]||{};if(x==='')delete DB.cfg.vman[y][n];else DB.cfg.vman[y][n]=x;if(y==='2024'&&x==='')delete DB.cfg.appr[n];await save();render();return}
   if(t.dataset.inc){const[y,n]=t.dataset.inc.split('|'),x=num(t.value.replace(/,/g,''));DB.cfg.inc=DB.cfg.inc||{};DB.cfg.inc[y]=DB.cfg.inc[y]||{};if(x==null)delete DB.cfg.inc[y][n];else DB.cfg.inc[y][n]=x/1e6;await save();render();return}
   if(t.dataset.appr!=null){DB.cfg.appr[t.dataset.appr]=t.value.trim();await save();render();return}
   if(t.dataset.tak){const[n,f]=t.dataset.tak.split('|');DB.cfg.tak[n]=DB.cfg.tak[n]||{};DB.cfg.tak[n][f]=t.value.trim();await save();render();return}});
 ['dragover','dragleave','drop'].forEach(ev=>document.addEventListener(ev,e=>{const z=e.target.closest&&e.target.closest('#drop');if(!z)return;e.preventDefault();z.classList.toggle('over',ev==='dragover');if(ev==='drop')files([...e.dataTransfer.files])}));
 (async()=>{try{const d=await get('data');if(d&&d.years){DB=Object.assign(blank(),d);DB.cfg=Object.assign(blank().cfg,d.cfg||{});DB.cache=d.cache||{};
-  Object.keys(DB.cfg.tak).forEach(n=>{if(typeof DB.cfg.tak[n]!=='object')DB.cfg.tak[n]={land:DB.cfg.tak[n],bldg:''}})}}catch(e){}
+  Object.keys(DB.cfg.tak).forEach(n=>{if(typeof DB.cfg.tak[n]!=='object')DB.cfg.tak[n]={land:DB.cfg.tak[n],bldg:''}});DB.cfg.val=DB.cfg.val||{};Object.keys(DB.cfg.tak).forEach(n=>{const t=DB.cfg.tak[n];if(!t)return;DB.cfg.val['2026']=DB.cfg.val['2026']||{};if(!DB.cfg.val['2026'][n])DB.cfg.val['2026'][n]={land:t.land,bldg:t.bldg,lbl:'탁감'}});DB.cfg.tak={}}}catch(e){}
   if(!fileYears().length)S.tab='in';render()})();
 })();
 
