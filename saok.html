@@ -138,7 +138,7 @@ function calc(y,nm){let g=gap(y,nm),est=false,gy=y;if(!g&&y==='2026'){const p=an
   const val=value(y,nm),acq=g.acq,ad=(DB.cfg.acqDate||{})[nm],bd=DB.cfg.baseDate,yrs=ad&&bd?(new Date(bd)-new Date(ad))/864e5/365.25-(2026-+y):g.yrs+(est?(+y-+gy):0),J=g.rNet,v=val.v;
   const capR=v&&acq&&yrs?((v-acq)/yrs)/v:null,rentR=v?J/v:null,b=base(y);
   let k='',l='기준 미입력',gp=null;if(IDC.has(nm)){k='t';l='보유 트리거'}else if(rentR==null){l=val.src}else if(b){gp=rentR*100-b.v;k=gp>=0?'g':gp>=-.5?'y':'r';l=gp>=0?'보유':gp>=-.5?'관찰':'매각 후보'}
-  let totR=capR!=null&&rentR!=null?capR+rentR:null;if(y==='2026'&&rentR!=null&&!calc._in){calc._in=1;const cs=YRS.map(x=>x===y?capR:(calc(x,nm)||{}).capR).filter(x=>x!=null);calc._in=0;if(cs.length)totR=rentR+cs.reduce((a,b)=>a+b,0)/cs.length}
+  const totR=capR!=null&&rentR!=null?capR+rentR:null;
   return{name:nm,acq,yrs,J,v,vsrc:val.src,capR,rentR,totR,est,gy,k,l,gp,b,appr:g.appr}}
 const rows=y=>names().map(n=>calc(y||S.y,n)).filter(Boolean);
 const det=nm=>{const f=DB.years[S.y]||DB.years[(anyGap(nm)||{}).y];if(!f)return null;const d=S.basis==='real'&&f.dReal?f.dReal:f.dStar;return d?d[nm]:null};
@@ -315,7 +315,7 @@ function jd(){const R=rows(),b=base(S.y);
   <div class="card"><h3>판정표 <small>억원</small></h3><div class="tw"><table><thead><tr><th>사옥</th><th>판정</th><th>최초 취득가</th><th>자산가치</th><th>가치 기준</th><th>보유</th><th>자본수익률</th><th>임대손익(J)</th><th>임대수익률</th><th>투자수익률</th><th>기준선 대비</th></tr></thead><tbody>
   ${R.map(r=>`<tr class="click" data-go="${esc(r.name)}"><td><b>${esc(r.name)}</b></td><td>${sig(r)}</td><td>${eok(r.acq)}</td><td>${eok(r.v)}</td><td class="mut">${esc(r.vsrc)}</td><td>${(+r.yrs).toFixed(r.yrs%1?2:0)}년</td><td class="${cls(r.capR)}">${pc(r.capR)}</td><td class="${cls(r.J)}">${eok(r.J)}${r.est?'*':''}</td><td><b>${pc(r.rentR)}</b></td><td class="${cls(r.totR)}">${pc(r.totR)}</td><td class="${cls(r.gp)}">${pp(r.gp)}</td></tr>`).join('')}
   <tr class="tot"><td>합계</td><td></td><td>${eok(R.reduce((s,r)=>s+r.acq,0))}</td><td>${eok(R.reduce((s,r)=>s+(r.v||0),0))}</td><td></td><td></td><td></td><td>${eok(R.reduce((s,r)=>s+r.J,0))}</td><td>${(()=>{const Q=R.filter(r=>r.v);return Q.length?pc(Q.reduce((s,r)=>s+r.J,0)/Q.reduce((s,r)=>s+r.v,0)):'-'})()}</td><td></td><td></td></tr></tbody></table></div>${estNote(R)}
-  <p class="note">자본수익률 = (자산가치 − 최초 취득가) ÷ 보유년수 ÷ 자산가치 (보유년수 = 취득일~2026.9.30, 2025는 −1년, 2024는 −2년). 투자수익률 = 임대 + 자본 (2026은 자본수익률 3개년 평균 사용). 2026 자산가치는 데이터 입력의 탁상감정가(토지+건물), 2025는 2024 감정평가액과 2026 탁상감정가의 평균. 전산센터(부평·천안)는 보유 트리거로 따로 봅니다.</p></div>`}
+  <p class="note">자본수익률 = (자산가치 − 최초 취득가) ÷ 보유년수 ÷ 자산가치 (보유년수 = 취득일~2026.9.30, 2025는 −1년, 2024는 −2년). 투자수익률 = 임대 + 자본. 2026 임대손익은 결산 전이라 2025년 J열 값을 그대로 사용. 2026 자산가치는 데이터 입력의 탁상감정가(토지+건물), 2025는 2024 감정평가액과 2026 탁상감정가의 평균. 전산센터(부평·천안)는 보유 트리거로 따로 봅니다.</p></div>`}
 function dt(){const R=rows();if(!S.sel||!R.find(r=>r.name===S.sel))S.sel=(R[0]||{}).name;const r=R.find(x=>x.name===S.sel);if(!r)return '';const d=det(r.name),L=locEval(r.name);
   return `<div class="det">${blist(R,x=>pc(x.rentR,1))}<div style="display:grid;gap:18px;min-width:0">
   <div style="display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap"><div><h2>${esc(r.name)}</h2><div class="sub">${esc((SEED[r.name]||[])[3]||'')} · 보유 ${(+r.yrs).toFixed(r.yrs%1?1:0)}년</div></div>${sig(r)}<span class="sp"></span><span class="chip">임대수익률 <b>${pc(r.rentR)}</b></span><span class="chip">자본수익률 <b>${pc(r.capR)}</b></span>${L.v?`<span class="chip">입지 <b>${L.v.t}</b></span>`:''}</div>
