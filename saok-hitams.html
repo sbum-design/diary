@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>보유부동산 보유·매각 분석</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* 이 파일에는 사옥 수치가 들어 있지 않습니다. 수치는 결산 엑셀을 화면에서 올리면 이 기기(IndexedDB)에만 저장됩니다. */
+:root{--bg:#07090b;--panel:#0e1215;--panel2:#13181c;--line:#1f272d;--line2:#2a343b;--ink:#eef3f1;--ink2:#a9b6b1;--ink3:#6c7a75;--ac:#3dff8a;--ac2:#00e5ff;--acs:rgba(var(--acr),.12);--r:#ff4d5e;--y:#ffb020;--g:#2fe07a;--t:#8c8cff;--glow:0 0 24px rgba(var(--acr),.25);--acr:61,255,138;--ac2r:0,229,255;--acink:#04140a;--topbg:rgba(7,9,11,.82)}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard Variable","Malgun Gothic",system-ui,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;background:radial-gradient(1200px 600px at 85% -10%,rgba(var(--ac2r),.08),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgba(var(--acr),.07),transparent 60%),var(--bg)}
+button,input,select{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;padding:14px 28px;background:var(--topbg);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{border:0;background:none;color:var(--ink);cursor:pointer;padding:0;font-family:inherit;display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.05rem;letter-spacing:.02em}.brand i{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--ac),var(--ac2));box-shadow:var(--glow);display:grid;place-items:center;color:var(--acink);font-style:normal;font-size:.68rem;font-weight:900;letter-spacing:-.02em;line-height:1}
+.brand i{position:relative;overflow:hidden}.brand i img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:3px;box-sizing:border-box}
+.brand .bt{display:grid;line-height:1.15;text-align:left;white-space:nowrap}.brand .bt small{font-size:.66rem!important;letter-spacing:.02em}.tabs button{white-space:nowrap}.brand{white-space:nowrap}
+.brand small{font-weight:600;color:var(--ink3);font-size:.78rem;letter-spacing:0}
+.tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;margin-left:12px}
+.tabs button{border:0;background:none;color:var(--ink2);font-weight:650;font-size:.86rem;padding:8px 16px;border-radius:9px;cursor:pointer}.tabs button.on{background:var(--ac);color:var(--acink);box-shadow:var(--glow)}
+.sp{flex:1}
+.seg{display:inline-flex;gap:4px}.seg button{border:1px solid var(--line2);background:none;color:var(--ink2);font-size:.8rem;font-weight:600;padding:6px 12px;border-radius:99px;cursor:pointer}.seg button.on{border-color:var(--ac);color:var(--ac);background:var(--acs)}
+.sync{border:1px solid var(--line2);background:none;color:var(--ink3);font-size:.76rem;font-weight:650;padding:6px 11px;border-radius:99px;cursor:pointer;white-space:nowrap}.sync.ok{color:var(--ac);border-color:rgba(var(--acr),.45)}.sync.login,.sync.err{color:var(--y);border-color:var(--y)}
+.back{color:var(--ink3);text-decoration:none;font-size:.8rem;border:1px solid var(--line2);padding:6px 12px;border-radius:99px}.back:hover{color:var(--ac);border-color:var(--ac)}
+main{padding:24px 28px 60px;max-width:1560px;margin:0 auto;display:grid;gap:18px}
+h2{margin:0;font-size:1.35rem;font-weight:800}.sub{color:var(--ink3);font-size:.82rem;margin-top:4px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.kpi{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;gap:6px;position:relative;overflow:hidden}
+.kpi small{color:var(--ink3);font-size:.74rem;font-weight:600}.kpi b{font-size:1.6rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}.kpi span{color:var(--ink3);font-size:.74rem}
+.kpi.hl b{color:var(--ac);text-shadow:0 0 18px rgba(var(--acr),.35)}.kpi.r b{color:var(--r)}.kpi.y b{color:var(--y)}.kpi.g b{color:var(--g)}.kpi.t b{color:var(--t)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px}.grid2.g11{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:grid;gap:12px;min-width:0;align-content:start}
+.card h3{margin:0;font-size:.92rem;font-weight:700;display:flex;align-items:center;gap:8px}.card h3 small{color:var(--ink3);font-weight:500;font-size:.75rem}
+.note{color:var(--ink3);font-size:.75rem;line-height:1.65}
+.tw{overflow:auto;border-radius:12px;border:1px solid var(--line)}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:.83rem;font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:var(--panel2);color:var(--ink3);font-size:.72rem;font-weight:650;text-align:right;padding:9px 10px;border-bottom:1px solid var(--line2);white-space:nowrap}
+td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--panel)}th:first-child{background:var(--panel2)}
+tr.click{cursor:pointer}tr.click:hover td{background:rgba(var(--acr),.06)}tr.tot td{font-weight:800;border-top:1px solid var(--line2);background:var(--panel2)}
+.neg{color:var(--r)}.pos{color:var(--g)}.mut{color:var(--ink3)}
+.sig{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:.78rem}.sig i{width:9px;height:9px;border-radius:50%;background:var(--ink3)}.sig.r{color:var(--r)}.sig.r i{background:var(--r);box-shadow:0 0 10px var(--r)}.sig.y{color:var(--y)}.sig.y i{background:var(--y)}.sig.g{color:var(--g)}.sig.g i{background:var(--g)}.sig.t{color:var(--t)}.sig.t i{background:var(--t)}
+.bars{display:grid;gap:7px}.bar{display:grid;grid-template-columns:78px minmax(0,1fr) 64px;align-items:center;gap:10px;font-size:.8rem;cursor:pointer}.bar .tr{height:16px;border-radius:6px;background:var(--panel2);position:relative;overflow:hidden}.bar .fl{position:absolute;top:0;bottom:0;border-radius:6px}.bar .zero{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--mut,#889);z-index:2}.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.bar .base{position:absolute;top:-3px;bottom:-3px;width:2px;z-index:2;background:var(--y);box-shadow:0 0 8px var(--y)}
+svg text{font-family:inherit}
+.flow{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}.flow>i{align-self:center;color:var(--ink3);font-style:normal;font-size:1.2rem}.fstep{flex:1;min-width:150px;display:grid;gap:3px;text-align:left;border:1px solid var(--line2);background:var(--panel2);border-radius:14px;padding:12px 14px;cursor:pointer;color:var(--ink)}.fstep:hover{border-color:var(--ac)}.fstep small{color:var(--ac);font-weight:700;font-size:.74rem}.fstep b{font-size:1.5rem;font-weight:800}.fstep span{font-size:.8rem;font-weight:650}.fstep em{font-style:normal;color:var(--ink3);font-size:.7rem}select.in{padding:6px 8px;min-width:84px}
+.thg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}.thb{display:grid;gap:8px;justify-items:start;border:2px solid;border-radius:14px;padding:12px;font-weight:700;font-size:.82rem;cursor:pointer;text-align:left}.thb .sw{display:flex;gap:4px}.thb .sw i{width:22px;height:22px;border-radius:7px;border:1px solid rgba(128,128,128,.3)}
+[data-light="1"] body{background:var(--bg)}[data-light="1"] .kpi.hl b{text-shadow:none}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.74rem;color:var(--ink3)}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.det{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px}
+.blist{display:grid;gap:5px;align-content:start;max-height:calc(100vh - 150px);overflow:auto;position:sticky;top:84px}
+.blist button{display:flex;align-items:center;gap:8px;border:1px solid transparent;background:var(--panel);color:var(--ink);font-weight:600;font-size:.86rem;text-align:left;padding:9px 11px;border-radius:11px;cursor:pointer}.blist button.on{border-color:var(--ac);background:var(--acs)}.blist button i{width:8px;height:8px;border-radius:50%;background:var(--ink3);flex:none}.blist button span{margin-left:auto;font-size:.74rem;color:var(--ink3);font-variant-numeric:tabular-nums}
+.blist .r i{background:var(--r)}.blist .y i{background:var(--y)}.blist .g i{background:var(--g)}.blist .t i{background:var(--t)}
+.dgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:.85rem}.kv span{color:var(--ink3)}.kv b{text-align:right;font-variant-numeric:tabular-nums}
+#map,.map{height:360px;border-radius:14px;overflow:hidden;background:var(--panel2);position:relative}.map .msg,#map .msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink3);font-size:.82rem;text-align:center;padding:20px;line-height:1.7}
+.mk{transform:translate(-50%,-100%);white-space:nowrap;font:800 12px/1 "Pretendard Variable",sans-serif;padding:6px 10px;border-radius:99px;color:var(--acink);background:var(--ac);box-shadow:0 0 16px rgba(var(--acr),.6);border:2px solid #fff}
+.in{width:100%;background:var(--bg);border:1px solid var(--line2);border-radius:9px;padding:8px 10px;outline:0;font-size:.85rem}.in:focus{border-color:var(--ac)}.in.num{text-align:right;font-variant-numeric:tabular-nums}
+.btn{border:1px solid var(--line2);background:var(--panel2);color:var(--ink);font-weight:650;font-size:.82rem;padding:8px 14px;border-radius:10px;cursor:pointer}.btn:hover{border-color:var(--ac);color:var(--ac)}.btn.pri{background:var(--ac);color:var(--acink);border-color:var(--ac);box-shadow:var(--glow)}.btn.pri:hover{color:var(--acink)}
+.drop{border:2px dashed var(--line2);border-radius:18px;padding:40px 20px;text-align:center;display:grid;gap:12px;justify-items:center;color:var(--ink2)}.drop.over{border-color:var(--ac);background:var(--acs)}.drop h3{margin:0;color:var(--ink)}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:99px;padding:4px 10px;font-size:.75rem;color:var(--ink2)}.chip b{color:var(--ac)}
+.empty{padding:60px 20px;text-align:center;color:var(--ink3);display:grid;gap:14px;justify-items:center}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--ac);color:var(--ink);padding:10px 18px;border-radius:12px;font-size:.85rem;box-shadow:var(--glow);z-index:50;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
+@media (max-width:1100px){.grid2,.grid2.g11,.det,.dgrid{grid-template-columns:1fr}.blist{position:static;max-height:none;grid-auto-flow:column;overflow:auto}.top{flex-wrap:wrap;padding:12px 16px}main{padding:16px}}
+@media (max-width:760px){
+  .top{position:static;gap:10px;padding:10px 12px;backdrop-filter:none}
+  .brand{order:0}.sync{order:1;margin-left:auto;padding:5px 9px;font-size:.72rem}.back{order:1;padding:5px 10px;font-size:.74rem}.sp{display:none}
+  .tabs{order:2;width:100%;margin-left:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tabs::-webkit-scrollbar{display:none}.tabs button{padding:8px 12px;font-size:.82rem;flex:0 0 auto}
+  .seg{order:3}.seg button{padding:5px 10px;font-size:.76rem}
+  main{padding:12px 10px 40px;gap:12px}h2{font-size:1.12rem}.sub{font-size:.76rem}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kpi{padding:11px 12px;border-radius:13px}.kpi b{font-size:1.25rem}
+  .card{padding:12px;border-radius:14px}
+  table{font-size:.76rem}th,td{padding:7px 8px}
+  .flow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.flow>i{display:none}.fstep{min-width:0;padding:10px 11px}.fstep b{font-size:1.25rem}
+  #mapAll,#mapLoc,#mapOne,.map{height:340px!important}
+  main .mgrid{grid-template-columns:minmax(96px,1fr) auto 64px auto;gap:6px 8px;font-size:.76rem}main .mgrid .mav{display:none}main .card h3{flex-wrap:wrap;row-gap:4px}.card h3 small{flex-basis:100%;order:3}.mgrid .msp svg{width:64px;height:24px}
+  main .bar{grid-template-columns:58px minmax(0,1fr) 54px;gap:6px;font-size:.74rem}
+  main .help .tip{position:fixed;left:4vw;right:4vw;top:auto;bottom:14px;width:auto;max-width:none}
+  .thg{grid-template-columns:repeat(2,minmax(0,1fr))}
+  main .kv{font-size:.8rem}main .verdict{font-size:1rem}
+  .blist button{white-space:nowrap}
+  .det{gap:12px}
+}
+
+.mt{transform:translate(-50%,-50%);font:700 11px/1 "Pretendard Variable",sans-serif;padding:5px 8px;border-radius:7px;color:#fff;white-space:nowrap;border:1px solid rgba(255,255,255,.45);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.mb{transform:translate(-50%,-50%);font-size:13px;line-height:1;background:#fff;border-radius:50%;padding:3px;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.verdict{font-size:1.15rem;font-weight:800;padding:10px 14px;border-radius:12px;border:1px solid var(--line2)}.verdict.g{color:var(--g);border-color:var(--g);background:rgba(47,224,122,.08)}.verdict.y{color:var(--y);border-color:var(--y);background:rgba(255,176,32,.08)}.verdict.r{color:var(--r);border-color:var(--r);background:rgba(255,77,94,.08)}
+.kv b span.neg{color:var(--r)}.kv b span.pos{color:var(--g)}.kv b span.mut{color:var(--ink3)}
+.kv b.mrow{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.mgrid{display:grid;grid-template-columns:minmax(0,1fr) auto 112px auto auto;align-items:center;gap:8px 12px;font-size:.84rem;font-variant-numeric:tabular-nums}.mgrid .mh{font-size:.7rem;color:var(--ink3);font-weight:650;border-bottom:1px solid var(--line2);padding-bottom:6px;text-align:right}.mgrid .mh:first-child,.mgrid .ml{text-align:left}.mgrid .mh:nth-child(3){text-align:center}.mgrid .ml{color:var(--ink3)}.mgrid>b,.mgrid>span.mut{text-align:right}.mgrid b small{font-weight:500;color:var(--ink3);margin-left:2px;font-size:.72rem}.mgrid .msp{display:flex;justify-content:center}
+.help{position:relative;display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1.5px solid currentColor;font:800 11px/1 "Pretendard Variable",sans-serif;color:var(--ink3);cursor:help;vertical-align:2px;margin-left:4px;letter-spacing:0}.help:hover,.help:focus{color:var(--ac);outline:0}.help .tip{display:none;position:absolute;left:-8px;top:24px;z-index:40;width:340px;max-width:80vw;background:var(--panel2);border:1px solid var(--line2);border-radius:12px;padding:12px 14px;color:var(--ink2);font:500 .76rem/1.7 "Pretendard Variable",sans-serif;text-align:left;box-shadow:0 10px 30px rgba(0,0,0,.35);white-space:normal}.help .tip b{color:var(--ink)}.help:hover .tip,.help:focus .tip{display:block}
+.mc{width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5);transform:translate(-50%,-50%)}
+.hm{transform:translate(-50%,-100%);display:flex;align-items:center;gap:6px;background:#0b1013;border:2px solid var(--c);border-radius:12px;padding:4px 9px 4px 4px;box-shadow:0 0 16px var(--c);white-space:nowrap;position:relative}.hm:after{content:'';position:absolute;left:50%;bottom:-8px;margin-left:-6px;border:6px solid transparent;border-top-color:var(--c);border-bottom:0}
+.hm b{width:24px;height:24px;border-radius:7px;background:#002c5f;color:#fff;font:900 15px/24px "Pretendard Variable",sans-serif;text-align:center;font-style:italic;position:relative;overflow:hidden}.hm b img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:2px;box-sizing:border-box}.hm span{font:700 11px/1.25 "Pretendard Variable",sans-serif;color:#fff}
+.cm{transform:translate(-50%,-50%);display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.95);border:1.5px solid var(--c);border-radius:9px;padding:3px 7px 3px 3px;box-shadow:0 2px 6px rgba(0,0,0,.35);white-space:nowrap}
+.cm.cms{border-width:2.5px;box-shadow:0 0 0 3px rgba(255,255,255,.85),0 3px 10px rgba(0,0,0,.4)}.cm.cms span::after{content:' 🏢';}
+.kfbar{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;margin-bottom:10px}.kfl{font-size:.74rem;color:var(--ink3);font-weight:700;margin-right:2px}
+.kfc,.kfa{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink3);border-radius:99px;padding:6px 12px;font:650 .78rem/1 inherit;cursor:pointer;transition:.15s}
+.kfab{display:inline-flex;gap:6px}.iwb{background:#101624;color:#e8edf7;border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:10px 12px;min-width:250px;max-width:330px;font:500 12px/1.45 inherit;box-shadow:0 8px 24px rgba(0,0,0,.4)}.iwt{font-weight:800;font-size:13px;margin-bottom:6px}.iwr{display:grid;grid-template-columns:78px 1fr;gap:6px;padding:3px 0;border-top:1px solid rgba(255,255,255,.07)}.iwr span{color:#8a96ad}.iwr b{font-weight:600}.iwb .mut{color:#8a96ad}.iwx{width:400px;max-width:400px;min-width:0;padding:12px 14px}.iwad{font-size:12px;margin:-2px 0 8px;display:grid;gap:2px}.iwad i{font-style:normal;font-size:10.5px;background:rgba(120,160,255,.18);color:#9fb8ff;border-radius:4px;padding:1px 6px;margin-right:6px}.iwtabs{display:grid;grid-template-columns:repeat(3,1fr)}.iwtabs input{display:none}.iwtabs label{text-align:center;padding:7px 0;cursor:pointer;color:#8a96ad;font-weight:700;border-bottom:2px solid rgba(255,255,255,.1)}.iwtabs input:checked+label{color:#e8edf7;border-bottom-color:#4d8dff}.iwp{grid-column:1/-1;display:none;padding-top:8px}.iwtabs input:nth-of-type(1):checked~.p0,.iwtabs input:nth-of-type(2):checked~.p1,.iwtabs input:nth-of-type(3):checked~.p2{display:block}.iwh{font-weight:800;margin:8px 0 4px}.iwtb{width:100%;border-collapse:collapse;font-size:11.5px}.iwtb th{color:#8a96ad;font-weight:600;text-align:center;padding:4px;border-bottom:1px solid rgba(255,255,255,.15)}.iwtb td{text-align:center;padding:5px 4px;border-bottom:1px solid rgba(255,255,255,.07)}.iwsc{max-height:230px;overflow:auto}.iwx .iwr{grid-template-columns:96px 1fr;font-size:12px}.iwx .iwr b{font-size:12px}.iwtb td,.iwtb th{background:transparent!important;position:static!important}.mapwrap{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:14px;align-items:start}
+.mapside{display:flex;flex-direction:column;gap:10px;min-width:0}
+.mapside .kfbar{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:6px;margin:0}
+.mapside .kfl{margin:0 0 2px}.mapside .kfs{width:auto;height:1px;margin:2px 0}
+.mapside .kfc,.mapside .kfa{border-radius:8px;padding:7px 10px;justify-content:flex-start}.mapside .kfab .kfa{flex:1}
+.mapside .kfc::before{content:'';flex:none;width:14px;height:14px;border:1.5px solid var(--ink3);border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:.65rem;line-height:1}
+.mapside .kfc.on::before{content:'✓';background:var(--ac);border-color:var(--ac);color:var(--acink)}
+.mapside .kfc em{margin-left:auto}.mapside .kfc:not(.on) span{text-decoration:none}
+.mapside .kfa{justify-content:center}.mapside .kfn{order:0;margin:0;line-height:1.4}
+.mapside .legend{display:grid;grid-template-columns:1fr 1fr;gap:5px 8px;font-size:.7rem}.mapside .legend span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mapside .legend label{grid-column:1/-1}.mapside .legend label{margin-left:0!important;margin-top:4px}
+@media (max-width:900px){.mapwrap{grid-template-columns:1fr}.mapside .kfbar{flex-direction:row;flex-wrap:wrap}.mapside .legend{display:flex;flex-wrap:wrap}}
+.kfc em{font-style:normal;font-size:.7rem;background:var(--line);color:var(--ink2);border-radius:99px;padding:2px 7px}.kfc:not(.on){opacity:.55}.kfc:not(.on) span{text-decoration:line-through}
+.kfc.on{border-color:rgba(var(--acr),.55);color:var(--ink);background:rgba(var(--acr),.1)}.kfc.on em{background:var(--ac);color:var(--acink)}
+.kfa.on{border-color:var(--ac);color:var(--ac)}.kfs{width:1px;height:20px;background:var(--line2);margin:0 4px}.kfn{font-size:.7rem;color:var(--ink3);order:-1;margin-right:auto}
+.ki{display:inline-grid;place-items:center;font-style:normal;width:14px;height:14px}.ki.ks{font-size:.8rem}.ki.kb{border:1.5px solid currentColor;border-radius:4px;width:14px;height:11px}.ki.kd{width:8px;height:8px;border-radius:50%;background:currentColor}
+th.grp{text-align:center!important;border-bottom:1px solid var(--line2);color:var(--ac);font-weight:800}th.grp.ref,th.ref{color:var(--ink3)}
+.lpbox{border:1px solid var(--line2);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:var(--panel2)}.lphd{display:flex;justify-content:space-between;align-items:baseline;font-size:.82rem;margin-bottom:4px}.lphd span{color:var(--ink3)}.lphd span b{color:var(--ink)}.lpst{display:flex;gap:14px;flex-wrap:wrap;font-size:.76rem;color:var(--ink3);margin-top:4px}.lpst b{color:var(--ink)}
+.nwbox{margin-top:10px;border:1px solid var(--line2);border-radius:12px;padding:10px 12px;background:var(--panel2)}.nwhd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:.74rem}.nwsig{font-size:.8rem;margin:8px 0 6px}
+.nwlist{display:grid;gap:2px;max-height:330px;overflow:auto}.nwi{display:grid;grid-template-columns:62px 1fr auto;gap:8px;align-items:baseline;padding:6px 8px;border-radius:8px;text-decoration:none;color:var(--ink2);font-size:.78rem;border-left:3px solid transparent}.nwi:hover{background:var(--panel);color:var(--ink)}
+.nwi.p{border-left-color:var(--ac)}.nwi.n{border-left-color:var(--r)}.nwd{color:var(--ink3);font-variant-numeric:tabular-nums}.nws{color:var(--ink3);font-size:.68rem;white-space:nowrap}
+.ltab td{vertical-align:top}.ltab .lcrit{text-align:left;color:var(--ink3);font-size:.7rem;width:36%;min-width:140px;white-space:normal;line-height:1.45}.ltab .lval{text-align:left;white-space:normal}.ltab td:first-child{white-space:nowrap}
+.cdot{width:9px;height:9px;border-radius:50%;background:var(--c);border:1.5px solid #fff;opacity:.8;transform:translate(-50%,-50%);box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.cm b{min-width:22px;height:20px;padding:0 4px;border-radius:5px;background:var(--c);color:#fff;font:800 10px/20px "Pretendard Variable",sans-serif;text-align:center}.cm span{font:600 10px/1.2 "Pretendard Variable",sans-serif;color:#222}
+.card h4{margin:8px 0 0;font-size:.8rem;color:var(--ink3);font-weight:700;letter-spacing:.02em}
+
+.ysel{position:relative;display:inline-flex;align-items:center}.ysel select{appearance:none;-webkit-appearance:none;background:rgba(var(--acr),.12);color:var(--ink);border:1px solid rgba(var(--acr),.55);border-radius:999px;padding:7px 34px 7px 16px;font:800 .9rem "Pretendard Variable",sans-serif;cursor:pointer;outline:none;transition:.15s}.ysel select:hover,.ysel select:focus{background:rgba(var(--acr),.2);box-shadow:0 0 0 3px rgba(var(--acr),.18)}.ysel::after{content:'';position:absolute;right:14px;top:50%;width:7px;height:7px;border-right:2px solid var(--ac);border-bottom:2px solid var(--ac);transform:translateY(-70%) rotate(45deg);pointer-events:none}.ysel option{background:var(--bg2,#111827);color:var(--ink)}
+.htbar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line);margin:4px 0 6px}.htbar i{display:block;height:100%}.htlg{display:flex;gap:14px;flex-wrap:wrap;font-size:.75rem;color:var(--ink2,var(--ink3))}.htlg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
+.htk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:12px 0}.htk>div{background:rgba(var(--acr),.06);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}.htk small{font-size:.7rem;color:var(--ink3)}.htk b{font-size:1.15rem}.htk .mut{font-size:.66rem}.htsp{width:100%;height:22px}
+.htcost{display:grid;gap:5px;margin-top:6px}.htcost>div{display:grid;grid-template-columns:110px 1fr 130px;align-items:center;gap:8px;font-size:.78rem}.htcost i{display:block;height:8px;border-radius:4px;background:var(--ac)}.htcost b{font-weight:600;text-align:right}
+.hte{display:grid;gap:2px;font-size:.74rem;min-width:170px}.hte .btn{margin-top:3px;justify-self:start}.btn.sm{padding:3px 9px;font-size:.72rem}
+@media (max-width:760px){.htk{grid-template-columns:repeat(2,minmax(0,1fr))}.htcost>div{grid-template-columns:80px 1fr 100px}}
+/* ---- 보고서 ---- */
+#rpt{position:fixed;inset:0;z-index:9000;background:#5a6270;overflow:auto;color:#1b2430;font-family:"Pretendard Variable",Pretendard,sans-serif;--line:#e3e7ee;--ink3:#7b8794;--ac:#f28c28;--acr:242,140,40}
+#rpt .rbar{position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;padding:10px 16px;background:#1b2430;color:#fff}#rpt .rbar .rst{font-size:.75rem;color:#aab4c3}#rpt .rbar .sp{flex:1}
+#rpt .rpw{padding:16px 0 40px}
+.rpg{width:297mm;height:210mm;margin:0 auto 12px;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.35);position:relative;overflow:hidden;padding:12mm 14mm 14mm;box-sizing:border-box;display:flex;flex-direction:column;font-size:9pt;line-height:1.45}
+.rhd{display:flex;align-items:baseline;gap:8px;border-bottom:2px solid #1f4e79;padding-bottom:2.5mm}.rhd .rno{background:#1f4e79;color:#fff;font-weight:800;font-size:9pt;padding:1px 7px;border-radius:3px}.rhd b{font-size:15pt;font-weight:800;color:#1b2430}.rhd small{font-size:10pt;color:#f28c28;font-weight:700}.rhd .sp{flex:1}.rhd i{font-style:normal;font-size:8pt;color:#7b8794}
+.rld{margin:3mm 0 3.5mm;padding:2.5mm 4mm;background:#f4f7fb;border-left:4px solid #f28c28;font-size:10.5pt;font-weight:600}
+.rbd{flex:1;min-height:0}.rft{display:flex;justify-content:space-between;font-size:7.5pt;color:#9aa5b4;border-top:1px solid #e3e7ee;padding-top:2mm;margin-top:2mm}
+.rg2{display:grid;grid-template-columns:1fr 1fr;gap:8mm}.rg73{grid-template-columns:1.6fr 1fr}
+.rpg h5{margin:0 0 2mm;font-size:10pt;font-weight:800;color:#1f4e79}.rpg h5 .mut{font-weight:500;font-size:8pt;margin-left:4px}.rpg h5+*{margin-bottom:4mm}
+.rtb{width:100%;border-collapse:collapse;font-size:8.5pt}.rtb th{background:#1f4e79;color:#fff;font-weight:700;padding:1.6mm 1.5mm;border:1px solid #fff;text-align:center}.rtb td{padding:1.4mm 1.8mm;border-bottom:1px solid #e3e7ee;text-align:right;white-space:nowrap}.rtb td.l,.rtb th.l{text-align:left;white-space:normal}.rtb td.c{text-align:center}.rtb td:first-child{text-align:left}.rtb tfoot td{border-top:2px solid #1f4e79;font-weight:700;background:#f4f7fb}
+.rtb tbody th{background:#eef3f9;color:#1f4e79;text-align:left;width:22%}.rsm td{white-space:normal;font-size:8pt;padding:1.2mm 1.5mm}.rsm td.mut{font-size:7.5pt}
+.rkv{width:100%;border-collapse:collapse;font-size:9pt}.rkv th{width:38%;text-align:left;color:#4a5563;font-weight:600;padding:1.5mm 2mm;background:#f4f7fb;border-bottom:1px solid #fff}.rkv td{padding:1.5mm 2mm;border-bottom:1px solid #e3e7ee}
+.rpg .mut{color:#7b8794}.rpg .pos{color:#1a9850}.rpg .neg{color:#d62828}.rnt{font-size:7.5pt;color:#7b8794;margin:1.5mm 0 0}
+.rtg{display:inline-block;padding:.5mm 2.2mm;border-radius:10px;font-size:8pt;font-weight:700;background:#eef0f3;color:#4a5563;white-space:nowrap}.rtg.g{background:#e3f4e8;color:#1a7f43}.rtg.y{background:#fff3d6;color:#a86b00}.rtg.r{background:#fde4e4;color:#c01f1f}.rtg.t{background:#e6ecf7;color:#1f4e79}
+.rsv{width:100%;height:auto;display:block}.rlg{font-size:7.5pt;color:#4a5563;display:flex;gap:4px;align-items:center;margin:-1mm 0 3mm}.rlg i{width:9px;height:9px;display:inline-block;margin-left:6px}.rlg i.ln{height:0;border-top:2px dashed #d62828;width:14px}
+.rlp svg{max-height:52mm}
+.rdec{margin-top:3mm;padding:3mm 4mm;border:2px solid #1f4e79;border-radius:4px;display:grid;grid-template-columns:auto auto 1fr;gap:2mm 3mm;align-items:center}.rdec>b{font-size:10pt;color:#1f4e79}.rdec>span{color:#4a5563}.rdec>div{grid-column:1/-1;font-size:8.5pt;color:#4a5563}
+.rflow{display:flex;align-items:stretch;gap:3mm;margin-top:2mm}.rfs{flex:1;border:1.5px solid #1f4e79;border-radius:5px;padding:4mm;display:flex;flex-direction:column;gap:1.5mm}.rfs span{font-size:8pt;font-weight:800;color:#f28c28}.rfs b{font-size:13pt;color:#1f4e79}.rfs p{margin:0;font-weight:600}.rfs small{font-size:7.5pt;color:#7b8794;line-height:1.4}.rflow>i{align-self:center;font-style:normal;color:#9aa5b4}
+.rzn{padding:2mm 0;border-bottom:1px solid #e3e7ee;display:grid;grid-template-columns:30mm 1fr;gap:2mm}.rzn b{color:#1f4e79}
+.rtoc{margin:12mm 0 0 10mm;padding:0;list-style:none;display:grid;gap:9mm}.rtoc li{display:grid;grid-template-columns:55mm 1fr;align-items:baseline;border-bottom:1px solid #e3e7ee;padding-bottom:4mm}.rtoc b{font-size:15pt;color:#1f4e79}.rtoc span{color:#4a5563;font-size:10pt}
+.rul{margin:0;padding-left:5mm;display:grid;gap:1.5mm}
+.rcv{padding:0;background:#1b2430;color:#fff;justify-content:space-between}.rcvb{padding:45mm 22mm 0}.rcvb small{color:#f28c28;font-weight:700;font-size:11pt}.rcvb h1{font-size:34pt;line-height:1.2;margin:5mm 0 6mm;font-weight:800}.rcvb p{color:#c5cdd8;font-size:11pt;border-top:2px solid #f28c28;padding-top:4mm;display:inline-block}.rcvf{padding:0 22mm 18mm;display:flex;justify-content:space-between;color:#c5cdd8;font-size:10pt}.rcvf b{color:#fff}
+#rpt td,#rpt th{position:static!important;box-shadow:none!important}#rpt td{background:transparent;color:inherit}#rpt .rtb td:first-child{color:#1b2430}#rpt .pos{color:#1a9850}#rpt .neg{color:#d62828}#rpt .mut{color:#7b8794}.rkv td{text-align:left!important}.rsm td{text-align:left!important}.rsm td.c{text-align:center!important}.rsm th:nth-child(1){width:13%}.rsm th:nth-child(2){width:28%}.rsm th:nth-child(4){width:8%}
+body.rpton{overflow:hidden}
+@page{size:A4 landscape;margin:0}
+@media print{body.rpton>*:not(#rpt){display:none!important}body.rpton{overflow:visible;background:#fff}#rpt{position:static;overflow:visible;background:#fff}#rpt .rbar{display:none}#rpt .rpw{padding:0}.rpg{margin:0;box-shadow:none;page-break-after:always;break-after:page}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<div class="top">
+  <button class="brand" data-tab="ov" title="총괄 화면으로"><i id="bico">H/S</i><span class="bt"><small>보유부동산 + HI-TAMS</small>보유·매각 분석</span></button>
+  <div class="tabs" id="tabs"></div>
+  <span class="sp"></span>
+  <div id="yrs"></div>
+  <div class="seg" id="basis"></div>
+  <button class="sync" id="rptBtn" title="보고서 미리보기 (A4 가로 · 인쇄/PDF)">📄 보고서</button>
+  <button class="sync" id="sync" title="">☁</button>
+  <a class="back" href="./">← CTRL Tower</a>
+</div>
+<main id="app"></main>
+<div class="toast" id="toast"></div>
+<script>
+(()=>{
+'use strict';
+const NAVER_MAP_ID='6vl4027oti';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* 이름·대략 위치(동 단위)·시군구 코드만. 금액은 이 파일에 없음 */
+const SEED={'수원사옥':[37.2576,127.0300,'41113','경기 수원시 권선구'],'인천사옥':[37.4489,126.7052,'28200','인천 남동구'],'대전사옥':[36.3510,127.3850,'30170','대전 서구'],'대구사옥':[35.8550,128.5720,'27290','대구 달서구'],'제주사옥':[33.4890,126.4980,'50110','제주 제주시'],'울산사옥':[35.5380,129.3330,'31140','울산 남구'],'광화문사옥':[37.5717,126.9768,'11110','서울 종로구'],'강서사옥':[37.5250,126.8962,'11560','서울 영등포구'],'명동사옥':[37.5637,126.9849,'11140','서울 중구'],'광주사옥':[35.1520,126.8530,'29140','광주 서구'],'부평사옥':[37.4897,126.7232,'28237','인천 부평구'],'부산사옥':[35.1170,129.0390,'26170','부산 동구'],'천안사옥':[36.7950,127.0950,'44200','충남 아산시'],'안산사옥':[37.3190,126.8250,'41273','경기 안산시 단원구'],'전주사옥':[35.8242,127.1480,'52111','전북 전주시']};
+const IDC=new Set(['부평사옥','천안사옥']);
+const EXCL=new Set(['전주사옥']); /* 분석 대상에서 뺀 사옥 */
+const ORDER=['수원','인천','대전','대구','제주','울산','광화문','강서','명동','광주','부평','부산','천안','안산','전주'].map(x=>x+'사옥');
+const ordI=n=>{const i=ORDER.indexOf(n);return i<0?99:i};
+const DEP={2023:2.9,2024:3.5,2025:3.1,2026:3.1};
+const AUMD={2023:3.22,2024:2.81,2025:2.66}; /* 당사 자산운용수익률 기본값(입력하면 입력값 우선) */
+const aumOf=y=>{const x=num(DB.cfg.aum[y]);return x!=null?x:(AUMD[y]??null)};
+
+const SIDO={'11':['서울'],'26':['부산'],'27':['대구'],'28':['인천'],'29':['광주'],'30':['대전'],'31':['울산'],'41':['경기'],'44':['충남','충청남도'],'50':['제주'],'52':['전북','전라북도']};
+const SGG_GRDP={'11':['201','DT_201012_D040027'],'26':['202','DT_F10107'],'27':['203','DT_2020Y22GRDP1'],'28':['204','DT_2020Y23GRDP1'],'29':['205','DT_2020Y24GRDP1'],'30':['206','DT_2020Y25GRDP1'],'44':['213','DT_2020Y34GRDP1']};
+
+/* ---------- 저장: 이 기기 IndexedDB ---------- */
+const idb=()=>new Promise((ok,no)=>{const q=indexedDB.open('ctrl-saok',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+const get=async k=>{const d=await idb();return new Promise(ok=>{const r=d.transaction('k').objectStore('k').get(k);r.onsuccess=()=>ok(r.result||null);r.onerror=()=>ok(null)})};
+const put=async(k,v)=>{const d=await idb();return new Promise(ok=>{const t=d.transaction('k','readwrite');t.objectStore('k').put(v,k);t.oncomplete=()=>ok(true)})};
+const blank=()=>({years:{},cfg:{aum:{},dep:{},tak:{},appr:{},pos:{},proxy:''},cache:{}});
+let DB=blank();
+/* ---------- 기기 간 동기화: CTRL Tower와 같은 구글 로그인으로 내 구글 드라이브(앱 전용 공간)에 saok-data.json 저장 ----------
+   GitHub(공개 저장소)에는 수치가 올라가지 않음. 구글 드라이브 앱 전용 공간은 본인 계정에서만 보임 */
+const SY={st:'',id:null,last:'',timer:null};
+const gTok=()=>{try{const a=JSON.parse(localStorage.getItem('diarybook-auth')||'null');return a&&a.t&&a.exp>Date.now()?a.t:null}catch(e){return null}};
+const payload=()=>JSON.stringify({years:DB.years,cfg:DB.cfg});
+async function gApi(u,o={}){const t=gTok();if(!t)throw new Error('auth');const r=await fetch(u,Object.assign({},o,{headers:Object.assign({Authorization:'Bearer '+t},o.headers||{})}));if(r.status===401)throw new Error('auth');if(!r.ok)throw new Error('http '+r.status);return r}
+async function syFind(){if(SY.id)return SY.id;const j=await(await gApi("https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q="+encodeURIComponent("name='saok-data.json'")+"&fields=files(id,modifiedTime)&pageSize=5")).json();SY.id=(j.files&&j.files[0]&&j.files[0].id)||null;return SY.id}
+async function syPull(){if(!gTok()){SY.st='login';chromeSync();return false}SY.st='busy';chromeSync();
+  try{const id=await syFind();if(!id){SY.st='ok';chromeSync();if(fileYears().length){DB.ts=DB.ts||Date.now();await put('data',DB);syPush(true)}return false}
+    const rem=await(await gApi(`https://www.googleapis.com/drive/v3/files/${id}?alt=media`)).json();
+    if(rem&&rem.years&&(+rem.ts||0)>(+DB.ts||0)){DB.years=rem.years;DB.cfg=Object.assign(blank().cfg,rem.cfg||{});DB.ts=rem.ts;SY.last=payload();await put('data',DB);SY.st='ok';chromeSync();return true}
+    SY.last=payload();if((+DB.ts||0)>(+rem.ts||0))syPush(true);SY.st='ok';chromeSync();return false}
+  catch(e){SY.st=String(e.message)==='auth'?'login':'err';chromeSync();return false}}
+async function syPush(now){clearTimeout(SY.timer);const go=async()=>{if(!gTok()){SY.st='login';chromeSync();return}const body=JSON.stringify({ts:DB.ts||Date.now(),years:DB.years,cfg:DB.cfg});SY.st='busy';chromeSync();
+    try{const id=await syFind();if(id){await gApi(`https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=media`,{method:'PATCH',headers:{'Content-Type':'application/json'},body})}
+      else{const fd=new FormData();fd.append('metadata',new Blob([JSON.stringify({name:'saok-data.json',parents:['appDataFolder']})],{type:'application/json'}));fd.append('file',new Blob([body],{type:'application/json'}));SY.id=(await(await gApi('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',body:fd})).json()).id}
+      SY.last=payload();SY.st='ok'}catch(e){SY.st=String(e.message)==='auth'?'login':'err'}chromeSync()};if(now)return go();SY.timer=setTimeout(go,1500)}
+const save=async()=>{const p=payload();if(p!==SY.last){DB.ts=Date.now();await put('data',DB);SY.last=p;syPush()}else await put('data',DB)};
+function chromeSync(){const e=$('sync');if(!e)return;const m={ok:['☁ 동기화됨','구글 드라이브에 저장됨 — 다른 기기에서도 같은 데이터'],busy:['☁ 동기화 중…',''],login:['☁ 로그인 필요','CTRL Tower를 한 번 열어 구글 로그인을 갱신한 뒤 눌러 주세요'],err:['☁ 동기화 실패','다시 시도하려면 누르세요'],'':['☁','']}[SY.st]||['☁',''];e.textContent=m[0];e.title=m[1];e.className='sync '+SY.st}
+
+/* CTRL Tower(같은 주소)에서 핀 위치·동종타사·중계 주소를 읽기 전용으로 가져옴 */
+const CT=(()=>{try{return(JSON.parse(localStorage.getItem('diarybook-site-v1')||'{}').docs)||{}}catch(e){return{}}})();
+const ctB=nm=>Object.keys(CT).filter(k=>k.startsWith('sa-')&&CT[k]).map(k=>CT[k]).find(b=>b.name===nm)||null;
+const proxy=()=>(DB.cfg.proxy||(CT.cfg||{}).kosisProxy||'').trim();
+const pos=nm=>{const p=DB.cfg.pos[nm];if(p)return p;const c=ctB(nm);if(c&&c.lat!=null&&!c.approx)return{lat:c.lat,lng:c.lng};const s=SEED[nm]||[36.4,127.8];return{lat:s[0],lng:s[1],approx:1}};
+
+
+/* ---------- 테마 (이 기기에만 저장) ---------- */
+const THEMES=[
+ ['neon','네온 (기본)',0,{bg:'#07090b',panel:'#0e1215',panel2:'#13181c',line:'#1f272d',line2:'#2a343b',ink:'#eef3f1',ink2:'#a9b6b1',ink3:'#6c7a75',ac:'#3dff8a',ac2:'#00e5ff',acink:'#04140a'}],
+ ['hi','현대해상 네이비',0,{bg:'#06101f',panel:'#0b1a30',panel2:'#10223d',line:'#1b2f4d',line2:'#26406a',ink:'#eef3fb',ink2:'#a8b6cc',ink3:'#6d7f9b',ac:'#ff7a1a',ac2:'#ffb000',acink:'#2a1200'}],
+ ['cyber','사이버 블루',0,{bg:'#05070f',panel:'#0b0f1c',panel2:'#101628',line:'#1b2238',line2:'#273152',ink:'#eef1fb',ink2:'#a7b0cc',ink3:'#6a7393',ac:'#4da3ff',ac2:'#8a6bff',acink:'#020b1a'}],
+ ['sunset','선셋',0,{bg:'#0d0709',panel:'#160d11',panel2:'#1d1216',line:'#2c1c22',line2:'#3c2830',ink:'#fbeff0',ink2:'#c9aab0',ink3:'#8b6c73',ac:'#ff8a3d',ac2:'#ff3d7f',acink:'#1f0a00'}],
+ ['violet','바이올렛',0,{bg:'#09060f',panel:'#120d1c',panel2:'#181224',line:'#261d38',line2:'#352950',ink:'#f3eefb',ink2:'#b7a9cc',ink3:'#7a6c93',ac:'#b388ff',ac2:'#ff6ec7',acink:'#14061f'}],
+ ['gold','블랙 골드',0,{bg:'#080706',panel:'#11100d',panel2:'#171511',line:'#26231c',line2:'#363126',ink:'#f6f2e8',ink2:'#bdb29a',ink3:'#80775f',ac:'#ffcc33',ac2:'#ff9933',acink:'#1c1400'}],
+ ['mono','모노',0,{bg:'#0a0a0a',panel:'#121212',panel2:'#181818',line:'#262626',line2:'#333333',ink:'#f2f2f2',ink2:'#b0b0b0',ink3:'#777777',ac:'#e8e8e8',ac2:'#9a9a9a',acink:'#111111'}],
+ ['white','화이트',1,{bg:'#f3f5f7',panel:'#ffffff',panel2:'#f7f9fa',line:'#e3e8ec',line2:'#d3dae0',ink:'#14191d',ink2:'#4a5560',ink3:'#86919b',ac:'#0b9e63',ac2:'#0a8fc2',acink:'#ffffff'}],
+ ['paper','페이퍼',1,{bg:'#f2ede3',panel:'#fbf8f2',panel2:'#f5f0e6',line:'#e3dacb',line2:'#d4c8b4',ink:'#2a2318',ink2:'#5e5444',ink3:'#958a76',ac:'#b5651d',ac2:'#7a8f3a',acink:'#ffffff'}],
+ ['sky','스카이',1,{bg:'#eaf1f9',panel:'#ffffff',panel2:'#f4f8fc',line:'#d9e4f0',line2:'#c3d3e5',ink:'#0f2238',ink2:'#3f5670',ink3:'#7f93aa',ac:'#1d5fbf',ac2:'#1aa5c8',acink:'#ffffff'}]];
+const hexR=h=>{const n=parseInt(h.slice(1),16);return`${n>>16&255},${n>>8&255},${n&255}`};
+function applyTheme(k){const t=THEMES.find(x=>x[0]===k)||THEMES[0],c=t[3],R=document.documentElement.style;
+  Object.entries(c).forEach(([a,v])=>R.setProperty('--'+a,v));R.setProperty('--acr',hexR(c.ac));R.setProperty('--ac2r',hexR(c.ac2));
+  R.setProperty('--topbg',`rgba(${hexR(c.bg)},.85)`);R.setProperty('--acs',`rgba(${hexR(c.ac)},${t[2]?.1:.12})`);R.setProperty('--glow',t[2]?`0 2px 10px rgba(${hexR(c.ac)},.25)`:`0 0 24px rgba(${hexR(c.ac)},.25)`);
+  document.documentElement.dataset.light=t[2]?'1':'';}
+const curTheme=()=>{try{return localStorage.getItem('saok-theme')||'neon'}catch(e){return'neon'}};
+applyTheme(curTheme());
+function themeCard(){const cur=curTheme();return `<div class="card"><h3>테마 <small>이 기기에만 저장</small></h3><div class="thg">${THEMES.map(([k,n,l,c])=>`<button class="thb ${k===cur?'on':''}" data-theme="${k}" style="background:${c.bg};color:${c.ink};border-color:${k===cur?c.ac:c.line2}"><span class="sw"><i style="background:${c.panel2}"></i><i style="background:${c.ac}"></i><i style="background:${c.ac2}"></i></span>${n}</button>`).join('')}</div></div>`}
+const S={kf:(()=>{try{return Object.assign({사옥:true,지점:true,대리점:true},JSON.parse(localStorage.getItem('saok-kf')||'{}'))}catch(e){return{사옥:true,지점:true,대리점:true}}})(),tab:'ov',y:'2025',basis:'star',sel:null,mv:false};
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)};
+const num=v=>{const n=parseFloat(String(v==null?'':v).replace(/,/g,''));return isFinite(n)?n:null};
+const eok=n=>{if(n==null||isNaN(n))return '-';const v=n/100,d=Math.abs(v)<10?1:0;return v.toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d})};
+const pc=(r,d=2)=>r==null||!isFinite(r)?'-':(r*100).toFixed(d)+'%';
+const pp=d=>d==null||!isFinite(d)?'-':(d>0?'+':'')+d.toFixed(2)+'%p';
+const cls=n=>n==null?'':n<0?'neg':'pos';
+const fileYears=()=>Object.keys(DB.years).sort();
+/* 연도 목록: 결산 엑셀·검토 자료(수익·평가액)·직접 추가한 연도를 모두 모음 → 2027 등 새 연도는 자료만 넣으면 자동으로 생김 */
+const YRS=()=>[...new Set(['2024','2025','2026',...fileYears(),...Object.keys(DB.cfg.inc||{}),...Object.keys(DB.cfg.val||{}),...(DB.cfg.addYears||[])])].filter(y=>/^20\d\d$/.test(y)&&+y>=2024).sort();
+
+/* ---------- 계산 ----------
+   임대손익 = 해당 연도 갑지 J열(임대 손익). 2026 결산 전이면 직전 연도 J열을 임시 사용
+   자산가치(분모): 2024 = 2024.9 감정평가액 / 2026 = 탁상감정가(토지+건물) / 2025 = 두 값의 평균
+   자본수익률 = (자산가치 − 최초 취득가) ÷ 보유년수 ÷ 자산가치
+   임대수익률 = 임대손익 ÷ 자산가치  → 기준선 max(전년도 자산운용수익률, 해당 연도 정기예금이자율)과 비교 */
+const gap=(y,nm)=>{const f=DB.years[y];if(!f)return null;const s=S.basis==='real'&&f.real?f.real:f.star;return s&&s[nm]?s[nm]:null};
+const anyGap=nm=>{for(const y of fileYears().slice().reverse()){const g=gap(y,nm);if(g)return{y,g}}return null};
+const appr24=nm=>{const o=num(DB.cfg.appr[nm]);if(o!=null)return o*100;for(const y of fileYears()){const f=DB.years[y],x=(f.star||{})[nm];if(x&&x.appr)return x.appr}return null};
+/* 연도별 자산가치 원본: ① 직접 입력 ② 검토 자료 평가액(YY.9, 토지+건물) ③ 2024는 결산 갑지 감정평가액 */
+function rawVal(y,nm){const m=num(((DB.cfg.vman||{})[y]||{})[nm]);if(m!=null)return{v:m*100,src:'직접 입력'};
+  if(y==='2024'&&num(DB.cfg.appr[nm])!=null)return{v:num(DB.cfg.appr[nm])*100,src:'직접 입력'};
+  const t=((DB.cfg.val||{})[y]||{})[nm];if(t){const a=num(t.land),b=num(t.bldg);if(a!=null||b!=null)return{v:((a||0)+(b||0))*100,src:`${y} ${t.lbl||'평가액'}`}}
+  if(y==='2024'){const a=appr24(nm);if(a!=null)return{v:a,src:'2024 감정'}}return null}
+function value(y,nm){const r0=rawVal(y,nm);if(r0)return r0;const ys=YRS(),i=ys.indexOf(y);let p=null,n=null;
+  for(let k=i-1;k>=0&&!p;k--){const x=rawVal(ys[k],nm);if(x)p={y:ys[k],...x}}for(let k=i+1;k<ys.length&&!n;k++){const x=rawVal(ys[k],nm);if(x)n={y:ys[k],...x}}
+  if(p&&n)return{v:(p.v+n.v)/2,src:`평균(${p.y.slice(2)}·${n.y.slice(2)})`};if(p)return{v:p.v,src:`${p.y} 값 준용`};return{v:null,src:'자산가치 미입력'}}
+const tak26=nm=>{const x=rawVal('2026',nm);return x?x.v:null};
+const names=()=>{const set=new Set();Object.values(DB.years).forEach(f=>Object.keys(f.star||{}).forEach(n=>set.add(n)));
+  const last=fileYears().slice(-1)[0],cur=last?Object.keys(DB.years[last].star||{}):[];return[...set].filter(n=>!EXCL.has(n)).filter(n=>S.y==='2024'?!!gap('2024',n):cur.includes(n)||!!gap(S.y,n)).sort((a,b)=>ordI(a)-ordI(b))};
+function base(y){const a=aumOf(+y-1),d=num(DB.cfg.dep[y]!=null&&DB.cfg.dep[y]!==''?DB.cfg.dep[y]:DEP[y]);if(a==null&&d==null)return null;return{v:Math.max(a==null?-1e9:a,d==null?-1e9:d),a,d}}
+/* 한 해 수익률을 세 가지 산식으로 계산
+   현행: 자본 = (가치 − 취득가) ÷ 보유년수 ÷ 당해 가치, 소득 = J ÷ 당해 가치
+   CAGR: 자본 = (당해 가치 ÷ 취득가)^(1/보유년수) − 1, 소득 = J ÷ 당해 가치 */
+const METH={cur:'현행(보유기간 평균)',cagr:'CAGR(연복리)'};
+const meth=()=>METH[DB.cfg.method]?DB.cfg.method:'cur';
+const bufP=()=>{const x=num(DB.cfg.buf);return x==null?0.5:Math.max(0,x)};
+function calc1(y,nm){let g=gap(y,nm),est=false,gy=y;const inc=((DB.cfg.inc||{})[y]||{})[nm];if(!g&&+y>+(fileYears()[0]||9999)){const p=anyGap(nm);if(p){g=p.g;est=inc==null;gy=p.y}}if(!g)return null;
+  const J=inc!=null?inc:g.rNet;const val=value(y,nm),acq=g.acq,ad=(DB.cfg.acqDate||{})[nm],bd=DB.cfg.baseDate,yrs=ad&&bd?(new Date(bd)-new Date(ad))/864e5/365.25-(+bd.slice(0,4)-+y):g.yrs+(y!==gy?(+y-+gy):0),v=val.v;
+  const pv=value(String(+y-1),nm).v;const T=(cap,rent)=>({cap,rent,tot:cap!=null&&rent!=null?cap+rent:null});
+  const cur=T(v&&acq&&yrs?((v-acq)/yrs)/v:null,v?J/v:null),cagr=T(v&&acq&&yrs>0?Math.pow(v/acq,1/yrs)-1:null,v?J/v:null);
+  const gs=((DB.years[gy]||{}).star||{})[nm],Jstar=inc!=null?inc:(gs&&gs.rNet!=null?gs.rNet:J);
+  return{name:nm,acq,yrs,J,Jstar,v,pv,vsrc:val.src,cur,cagr,est,gy,b:base(y),appr:g.appr}}
+function calc(y,nm){const c=calc1(y,nm);if(!c)return null;const m=meth(),buf=bufP(),Ys=[String(+y-2),String(+y-1),y].filter(yy=>YRS().includes(yy)),C={};Ys.forEach(yy=>C[yy]=yy===y?c:calc1(yy,nm));
+  const judge=mm=>{const L=Ys.map(yy=>{const x=C[yy],bb=base(yy);return x&&x[mm].tot!=null&&bb?{y:yy,t:x[mm].tot,b:bb.v}:null}).filter(Boolean);
+    const avgT=L.length?L.reduce((s,x)=>s+x.t,0)/L.length:null,avgB=L.length?L.reduce((s,x)=>s+x.b,0)/L.length:null;
+    let k='',l='기준 미입력',gp=null;if(IDC.has(nm)){k='t';l='보유 트리거'}else if(c.v==null){l=c.vsrc}else if(avgT!=null){gp=avgT*100-avgB;k=gp>=0?'g':gp>=-buf?'y':'r';l=gp>=0?'보유':gp>=-buf?'관찰':'매각 후보'}return{L,avgT,avgB,k,l,gp}};
+  const by={cur:judge('cur'),cagr:judge('cagr')},J0=by[m],L=J0.L,avgT=J0.avgT,avgB=J0.avgB,k=J0.k,l=J0.l,gp=J0.gp;
+  return Object.assign(c,{by,capR:c[m].cap,rentR:c[m].rent,totR:c[m].tot,cap1:c.cur.cap,capAvg:false,avgT,avgB,nY:L.length,avgL:L,gp,k,l})}
+const rows=y=>names().map(n=>calc(y||S.y,n)).filter(Boolean);
+const det=nm=>{const f=DB.years[S.y]||DB.years[(anyGap(nm)||{}).y];if(!f)return null;const d=S.basis==='real'&&f.dReal?f.dReal:f.dStar;return d?d[nm]:null};
+
+/* ---------- 엑셀 읽기 (최종결산 양식: 갑지 J열 = 임대 손익) ---------- */
+let XLSXp=null;const loadX=()=>XLSXp||(XLSXp=new Promise((ok,no)=>{if(window.XLSX)return ok();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';s.onload=ok;s.onerror=()=>no(new Error('xlsx'));document.head.appendChild(s)}));
+const nOf=v=>typeof v==='number'?v:num(v);
+function readGap(ws){const A=XLSX.utils.sheet_to_json(ws,{header:1,defval:null});const title=String((A[0]||[])[0]||'');const out={};
+  A.forEach(r=>{const n=String(r[0]||'').trim();if(!/사옥$/.test(n)||r.length<13)return;const v=r.map(nOf);
+    out[n]={yrs:v[1],acq:v[2],appr:v[3],rInc:v[7],rExp:v[8],rNet:v[9]}});return{title,out}}
+function readDet(ws){const A=XLSX.utils.sheet_to_json(ws,{header:1,defval:null});const title=String((A[0]||[])[0]||'');const out={};
+  A.forEach(r=>{const n=String(r[0]||'').trim();if(!/사옥$/.test(n))return;const v=r.map(nOf);if(v[13]==null&&v[12]==null)return;
+    out[n]={acq:v[1],rentInc:v[2],rentExp:v[3],rentNet:v[4],mgInc:v[6],mgExp:v[7],mgNet:v[8]}});return{title,out}}
+function importValSheet(wb){for(const sn of wb.SheetNames){const A=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:null,raw:true});
+    const isV=v=>/\(?\s*(\d\d)\.9\s*\)?/.test(String(v||''))&&/감정|평가|탁감|\(\d\d\.9\)/.test(String(v||''));
+    const hr=A.findIndex(r=>r&&r.some(isV));if(hr<0)continue;const H=A[hr]||[],UP=A[hr-1]||[];
+    /* 평가액 열: "감정평가액(YY.9)" — 바로 위 칸에 '평균'이라고 적힌 열은 계산값이라 건너뜀(앞뒤 평균으로 자동 계산) */
+    const VC=[];H.forEach((v,i)=>{const m=String(v||'').match(/(\d\d)\.9/);if(!m||!isV(v))return;const up=String(UP[i]||'').trim();if(/평균/.test(up))return;VC.push({y:'20'+m[1],i,lbl:/탁감/.test(up+String(v))?'탁감':'감정평가'})});
+    let base=null;H.forEach(v=>{if(typeof v==='number'&&v>40000&&v<60000)base=v});
+    const xd=n=>new Date(Math.round((n-25569)*864e5)).toISOString().slice(0,10);let n=0;DB.cfg.val=DB.cfg.val||{};
+    let stop=false;A.slice(hr+1).forEach(r=>{if(stop)return;if(n&&(r||[]).some(v=>typeof v==='string'&&/^(계|합\s*계)$/.test(v.trim()))){stop=true;return}const nm=String((r||[]).find(v=>typeof v==='string'&&/사옥$/.test(v.trim()))||'').trim();if(!nm)return;const i=r.indexOf(r.find(v=>typeof v==='string'&&v.trim()===nm));
+      let got=0;VC.forEach(c=>{const land=r[c.i],bldg=r[c.i+1];if(typeof land!=='number'||typeof bldg!=='number')return;DB.cfg.val[c.y]=DB.cfg.val[c.y]||{};DB.cfg.val[c.y][nm]={land:+(land/1e8).toFixed(4),bldg:+(bldg/1e8).toFixed(4),lbl:c.lbl};got++});if(!got)return;
+      if(typeof r[i+1]==='number'&&r[i+1]>20000){DB.cfg.acqDate=DB.cfg.acqDate||{};DB.cfg.acqDate[nm]=xd(r[i+1])}n++});
+    const ir=A.findIndex(r=>r&&r.some(v=>/\d\d년\s*\(수익\)/.test(String(v||''))));
+    if(ir>=0){const IH=A[ir];const col={};IH.forEach((v,i)=>{const m=String(v||'').match(/(\d\d)년\s*\(수익\)/);if(m)col['20'+m[1]]=i});DB.cfg.inc=DB.cfg.inc||{};
+      A.slice(ir+1).forEach(r=>{const nm=String((r||[]).find(v=>typeof v==='string'&&/사옥$/.test(v.trim()))||'').trim();if(!nm)return;
+        Object.entries(col).forEach(([y,i])=>{if(typeof r[i]==='number'){DB.cfg.inc[y]=DB.cfg.inc[y]||{};DB.cfg.inc[y][nm]=r[i]/1e6}})})}
+    if(n){if(base)DB.cfg.baseDate=xd(base);return n}}return 0}
+/* 결산 엑셀 부속 시트: 당사환산 연간 수익(=당사 사용분을 임대 기준가로 빌렸을 때의 비용), 당사 사용면적, 평당 임대기준가, 장부가액 */
+function readExt(wb){const E={conv:{},area:{},ref:{},book:{}},A=sn=>XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:null,raw:true}),nmOf=v=>String(v||'').replace(/\s/g,'');
+  const sh=re=>wb.SheetNames.find(n=>re.test(n));
+  let n=sh(/수익내역\(당사환산\)/);if(n){const R=A(n),h=R.findIndex(r=>r&&r.includes('사옥명')&&r.includes('합계'));if(h>=0){const H=R[h],ci=H.indexOf('사옥명'),ct=H.indexOf('합계');R.slice(h+1).forEach(r=>{const k=nmOf(r&&r[ci]);if(/사옥$/.test(k)&&typeof r[ct]==='number')E.conv[k]=(E.conv[k]||0)+r[ct]/1e6})}}
+  n=sh(/사용면적/);if(n){const R=A(n),h=R.findIndex(r=>r&&r.includes('사옥명'));if(h>=0){const H=R[h],ci=H.indexOf('사옥명'),ca=H.findIndex(v=>/당사면적\(평\)/.test(String(v||'')));if(ca>=0)R.slice(h+1).forEach(r=>{const k=nmOf(r&&r[ci]);if(/사옥$/.test(k)&&typeof r[ca]==='number')E.area[k]=r[ca]})}}
+  n=sh(/임대기준가/);if(n){A(n).forEach(r=>{const k=nmOf(r&&r[0]);if(/사옥$/.test(k)&&typeof r[1]==='number')E.ref[k]={dep:r[1],mng:typeof r[2]==='number'?r[2]:null}})}
+  n=sh(/★자본수익률★/)||sh(/^1\) 자본수익률$/);if(n){let cur='';A(n).forEach(r=>{if(!r)return;const a=nmOf(r[0]);if(/사옥$/.test(a))cur=a;if(cur&&/^합계$/.test(nmOf(r[1]))&&typeof r[3]==='number')E.book[cur]=r[3];if(cur&&typeof r[2]==='number'){const t=nmOf(r[1]);E.acqL=E.acqL||{};E.acqB=E.acqB||{};if(t==='토지')E.acqL[cur]=r[2];if(t==='건물')E.acqB[cur]=r[2]}})}
+  return E}
+const ext=(y,k,nm)=>{const f=DB.years[y];if(f&&f.ext&&f.ext[k]&&f.ext[k][nm]!=null)return{v:f.ext[k][nm],y};for(const yy of fileYears().slice().reverse()){const g=DB.years[yy];if(g&&g.ext&&g.ext[k]&&g.ext[k][nm]!=null)return{v:g.ext[k][nm],y:yy}}return null};
+/* 보유 vs 매각 연간 수익 (백만원)
+   보유 = 임대손익 J(★ 당사환산 포함)
+   매각 = (자산가치 − 법인세 − 매각비용) × 전년도 자산운용수익률
+   ※ 매각 후 당사 임차비용(당사환산 연간액)은 보유 쪽 J★에 환산임대료로 이미 들어 있으므로 한쪽에서만 반영(양쪽 반영 시 이중 계산)
+   법인세 = (자산가치 − 세무상 장부가액) × 법인세율 */
+const taxRate=()=>{const x=num(DB.cfg.taxRate);return x==null?27.5:x},sellCostP=()=>{const x=num(DB.cfg.sellCost);return x==null?1.0:x};
+function sellCalc(r,y){y=y||S.y;const v=r.v;if(!v)return null;const tb0=num((DB.cfg.taxBook||{})[r.name]),aL=ext(y,'acqL',r.name),aB=ext(y,'acqB',r.name),est=aL&&aB&&r.yrs?aL.v+aB.v*Math.max(0,1-r.yrs/40):null,tb=tb0!=null?tb0*100:est!=null?est:r.acq,tbSrc=tb0!=null?'입력':est!=null?'추정(토지+건물 40년 상각)':'임시(취득가)';
+  const tax=Math.max(0,v-tb)*taxRate()/100,cost=v*sellCostP()/100,net=v-tax-cost,ar=aumOf(+y-1),inv=ar!=null?net*ar/100:null;
+  const cv=ext(y,'conv',r.name),rent=cv?cv.v:null,sell=inv,hold=r.Jstar,holdCash=r.Jstar!=null&&rent!=null?r.Jstar-rent:null,sellCash=inv!=null&&rent!=null?inv-rent:null;
+  return{v,tb,tbSrc,tax,cost,net,ar,inv,rent,rentY:cv&&cv.y,sell,hold,holdCash,sellCash,diff:sell!=null&&hold!=null?hold-sell:null}}
+async function importFile(f){await loadX();const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const nm=wb.SheetNames;let year=null,star=null,real=null,dStar=null,dReal=null;
+  if(!nm.some(s=>/갑지/.test(s))){const n=importValSheet(wb);if(n){await save();return{val:n}}}
+  for(const s of nm.filter(s=>/갑지/.test(s))){const g=readGap(wb.Sheets[s]);const m=g.title.match(/(20\d\d)년/);if(m)year=year||m[1];if(/잠재/.test(g.title)||!Object.keys(g.out).length)continue;
+    if(/★/.test(s)&&!star)star=g.out;else if(/☆/.test(s)&&!real&&/미포함/.test(g.title))real=g.out;else if(!/[★☆]/.test(s)&&!star)star=g.out}
+  for(const s of nm.filter(s=>/임대수익률/.test(s)&&!/요약|상세/.test(s))){const g=readDet(wb.Sheets[s]);if(/잠재/.test(g.title)||!Object.keys(g.out).length)continue;if(/★/.test(s)&&!dStar)dStar=g.out;else if(/☆/.test(s)&&!dReal&&/미포함/.test(g.title))dReal=g.out}
+  if(!year){const m=f.name.match(/(20\d\d)/);if(m)year=m[1]}if(!year||!star)throw new Error('갑지를 찾지 못했습니다');
+  DB.years[year]={star,real,dStar,dReal,ext:readExt(wb),src:f.name,at:Date.now()};await save();return{year,n:Object.keys(star).length,real:!!real}}
+
+/* ---------- 통계청(중계 경유): 인구(광역·구, 5년 증감) · GRDP(시도·시군구) ---------- */
+const KQ=(q)=>{const px=proxy();return `${px}${px.includes('?')?'&':'?'}${q}`};
+const unitTo조=(v,u)=>{u=String(u||'');if(/백만원/.test(u))return v/1e6;if(/십억원/.test(u))return v/1e3;if(/억원/.test(u))return v/1e4;if(/조원/.test(u))return v;return v/1e6};
+function pickG(rows,match){const nm=r=>[r.C1_NM,r.C2_NM,r.C3_NM,r.C4_NM].filter(Boolean);let R=rows.filter(r=>nm(r).some(match));if(!R.length)return null;
+  R=R.filter(r=>!/실질|연쇄|증감|증가|성장|구성|기여|비중|디플|지수|1인당|요소/.test(r.ITM_NM||''));const act=r=>nm(r).filter(x=>!match(x));
+  let t=R.filter(r=>act(r).length===0||act(r).some(x=>/지역내\s?총생산|총부가가치|^계$|합계|전산업|GRDP/.test(x)));if(t.length)R=t;t=R.filter(r=>act(r).some(x=>/지역내\s?총생산/.test(x)));if(t.length)R=t;t=R.filter(r=>/명목|당해/.test(r.ITM_NM||''));if(t.length)R=t;
+  const by={};R.forEach(r=>{const k=String(r.PRD_DE);if(!by[k])by[k]=r});const ks=Object.keys(by).sort();if(!ks.length)return null;const n=r=>unitTo조(+String(r.DT).replace(/,/g,''),r.UNIT_NM);
+  return{v:n(by[ks[ks.length-1]]),pv:ks.length>1?n(by[ks[ks.length-2]]):null,prd:ks[ks.length-1]}}
+const ST={busy:{},err:{}};
+async function loadStats(nm){const rc=(SEED[nm]||[])[2];if(!rc||ST.busy[nm]||ST.err[nm])return;const c=DB.cache['st:'+nm];if(c&&Date.now()-c.at<20*864e5)return;
+  if(!proxy()){ST.err[nm]='noproxy';return}ST.busy[nm]=1;const sd=rc.slice(0,2),out={at:Date.now()};
+  try{const j=await(await fetch(KQ(`orgId=101&tblId=DT_1B040A3&itmId=T20&objL1=${encodeURIComponent(sd+'+'+rc)}&prdSe=M&newEstPrdCnt=61`))).json();
+    const pk=code=>{const r=j.filter(x=>x.C1===code).sort((a,b)=>String(a.PRD_DE).localeCompare(String(b.PRD_DE)));if(!r.length)return null;const L=r[r.length-1],pd=String(L.PRD_DE),o=r.find(x=>String(x.PRD_DE)===String(+pd.slice(0,4)-5)+pd.slice(4)),n=x=>+String(x.DT).replace(/,/g,'');return{nm:L.C1_NM,pop:n(L),p5:o?n(o):null,prd:pd}};
+    if(Array.isArray(j)){out.sgg=pk(rc);out.sido=pk(sd)}}catch(e){ST.err[nm]='net'}
+  const al=SIDO[sd]||[],mS=x=>al.some(a=>String(x).replace(/\s/g,'').startsWith(a)),sn=(out.sgg||{}).nm||'',mG=x=>!!sn&&String(x).replace(/\s/g,'')===sn.replace(/\s/g,'');
+  const q=(o,t)=>KQ(`orgId=${o}&tblId=${t}&itmId=ALL&objL1=ALL&objL2=ALL&objL3=&prdSe=Y&newEstPrdCnt=2`);
+  try{const j=await(await fetch(q('101','DT_1C91'))).json();if(Array.isArray(j))out.gSido=pickG(j,mS)}catch(e){}
+  const t=SGG_GRDP[sd];if(t&&sn){try{const j=await(await fetch(q(t[0],t[1]))).json();if(Array.isArray(j))out.gSgg=pickG(j,mG)}catch(e){}}
+  if(out.sgg){DB.cache['st:'+nm]=out;await save();delete ST.err[nm]}else ST.err[nm]=ST.err[nm]||'nodata';delete ST.busy[nm];render()}
+
+/* ---------- 교통·동종타사: OpenStreetMap(Overpass) 주변 검색 ---------- */
+const OV={busy:{},err:{}};
+const dist=(a,b)=>{const R=6371e3,t=x=>x*Math.PI/180,dl=t(b.lat-a.lat),dn=t(b.lng-a.lng),h=Math.sin(dl/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+async function loadNear(nm){const p=pos(nm),key='nb:'+nm,c=DB.cache[key];if(c&&c.lat===p.lat&&c.lng===p.lng&&(c.bus||[]).length&&Date.now()-c.at<60*864e5)return;if(OV.busy[nm])return;OV.busy[nm]=1;
+  const q=`[out:json][timeout:25];(node(around:1200,${p.lat},${p.lng})[railway=station];node(around:1200,${p.lat},${p.lng})[station=subway];node(around:450,${p.lat},${p.lng})[highway=bus_stop];);out center 300;`;
+  if(proxy()){try{const t=await(await fetch(KQ(`ep=transit&lat=${p.lat}&lng=${p.lng}&rc=${(SEED[nm]||[])[2]||''}`))).json();if(!t||(!(t.sub||[]).length&&!(t.bus||[]).length&&!t.busSrc))throw new Error('empty');
+      const seen=new Set(),subU=(t.sub||[]).filter(e=>{const k=e.n.replace(/역$/,'');if(seen.has(k))return false;seen.add(k);return true}).slice(0,4);
+      let bus=(t.bus||[]).slice(0,40),bSrc=t.busSrc,bErr=t.busErr||[];
+      if(!bus.length){const bq=`[out:json][timeout:20];node(around:450,${p.lat},${p.lng})[highway=bus_stop];out 200;`;for(const mu of ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter']){try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);const oj=await(await fetch(mu,{method:'POST',body:'data='+encodeURIComponent(bq),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ctl.signal})).json();clearTimeout(tm);const B=(oj.elements||[]).map(e=>({n:(e.tags&&(e.tags['name:ko']||e.tags.name))||'',lat:e.lat,lng:e.lon})).filter(e=>e.lat);B.forEach(e=>e.d=dist(p,e));if(B.length){bus=B.sort((a,b)=>a.d-b.d).slice(0,40);bSrc='osm';bErr=[];break}}catch(e){}}if(!bus.length)bErr=bErr.concat(['브라우저 OpenStreetMap 0건/차단'])}
+      DB.cache[key]={v:2,at:Date.now(),lat:p.lat,lng:p.lng,sub:subU.map(e=>({n:/역$/.test(e.n)?e.n:e.n+'역',d:e.d,lat:e.lat,lng:e.lng,line:e.line||''})),bus,busSrc:bSrc,busErr:bErr,ins:[]};await save();delete OV.err[nm]}catch(e){OV.err[nm]='net'}delete OV.busy[nm];render();return}
+  try{let j=null;if(proxy()){j=await(await fetch(KQ('ep=overpass&q='+encodeURIComponent(q)))).json()}else{const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}});j=await r.json()}
+    if(!j||!Array.isArray(j.elements))throw new Error('응답 없음');
+    const el=(j.elements||[]).map(e=>({name:(e.tags&&(e.tags['name:ko']||e.tags.name))||'',lat:e.lat||(e.center||{}).lat,lng:e.lon||(e.center||{}).lon,t:e.tags||{}})).filter(e=>e.lat);
+    el.forEach(e=>e.d=dist(p,e));
+    const sub=el.filter(e=>e.t.railway==='station'||e.t.station==='subway').filter(e=>e.name).sort((a,b)=>a.d-b.d);const seen=new Set(),subU=sub.filter(e=>{const k=e.name.replace(/역$/,'');if(seen.has(k))return false;seen.add(k);return true}).slice(0,4);
+    const bus=el.filter(e=>e.t.highway==='bus_stop').sort((a,b)=>a.d-b.d);
+    const ins=el.filter(e=>!e.t.highway&&!e.t.railway&&/화재|손해보험|생명|보험/.test(e.name)&&!/현대해상/.test(e.name)).sort((a,b)=>a.d-b.d);const si=new Set(),insU=ins.filter(e=>{if(si.has(e.name))return false;si.add(e.name);return true}).slice(0,15);
+    DB.cache[key]={at:Date.now(),lat:p.lat,lng:p.lng,sub:subU.map(e=>({n:e.name,d:e.d,lat:e.lat,lng:e.lng,line:e.t.line||e.t['subway:line']||''})),bus:bus.slice(0,40).map(e=>({n:e.name,d:e.d,lat:e.lat,lng:e.lng})),ins:insU.map(e=>({n:e.name,d:e.d,lat:e.lat,lng:e.lng}))};await save();delete OV.err[nm]}
+  catch(e){OV.err[nm]='net'}delete OV.busy[nm];render()}
+
+
+/* ---------- 상권: 한국부동산원 상업용부동산 임대동향(KOSIS, 분기) ----------
+   오피스 공실률 DT_40801_N120201_06 · 중대형 상가 공실률 DT_40801_N220201_06 · 중대형 상가 임대료 DT_40801_N2203_06 (2024~ 표본) */
+const MKT_T={off:'DT_40801_N120201_06',ret:'DT_40801_N220201_06',rent:'DT_40801_N2203_06',orent:'DT_40801_N1203_06'};
+const MKT_C={'수원사옥':['수원역','인계동','수원'],'인천사옥':['구월간석','구월','인천터미널'],'대전사옥':['둔산동','둔산'],'대구사옥':['두류','성서','동성로'],'제주사옥':['노형','제주노형','연동','신제주','제주도청'],'울산사옥':['삼산동','삼산','달동'],'광화문사옥':['광화문'],'강서사옥':['영등포','당산역','영등포역'],'명동사옥':['명동'],'광주사옥':['상무지구','상무'],'부평사옥':['부평'],'부산사옥':['부산역','초량'],'천안사옥':['천안신부동','신부동','천안역','두정동','불당'],'안산사옥':['안산고잔','고잔','안산중앙','중앙동']};
+const MK={busy:{},err:{}};
+const nrm=x=>String(x||'').replace(/\s|·/g,'');
+async function loadMkt(k){const c=DB.cache['mkt:'+k];if(c&&Date.now()-c.at<20*864e5)return c;if(MK.busy[k]||MK.err[k]||!proxy())return null;MK.busy[k]=1;
+  try{let j=null,last='';for(const v of ['objL1=ALL&objL2=&objL3=','objL1=ALL&objL2=ALL&objL3=','objL1=ALL&objL2=ALL&objL3=ALL']){for(const pr of ['Q','H','Y']){
+      const r=await(await fetch(KQ(`orgId=408&tblId=${MKT_T[k]}&itmId=ALL&${v}&prdSe=${pr}&newEstPrdCnt=${pr==='Q'?9:pr==='H'?5:3}`))).json();if(Array.isArray(r)&&r.length){j=r;break}last=(r&&(r.errMsg||r.err))||'응답 없음'}if(j)break}
+    if(!j)throw new Error(last);
+    const want=/rent/.test(k)?(n=>/임대료/.test(n)&&!/변동|지수|증감/.test(n)):(n=>/공실률/.test(n));
+    const extraOk=r=>[r.C2_NM,r.C3_NM].every(x=>!x||/전체|^계$|합계|평균/.test(x));
+    const map={};j.filter(r=>want(r.ITM_NM||'')&&extraOk(r)).forEach(r=>{const n=nrm(r.C1_NM);if(!n)return;(map[n]=map[n]||{nm:r.C1_NM,u:r.UNIT_NM,s:{}}).s[String(r.PRD_DE)]=+String(r.DT).replace(/,/g,'')});
+    Object.values(map).forEach(m=>{m.s=Object.keys(m.s).sort().map(p=>[p,m.s[p]]).filter(x=>isFinite(x[1]))});
+    DB.cache['mkt:'+k]={at:Date.now(),map};await save()}catch(e){MK.err[k]=String(e.message||e)}
+  delete MK.busy[k];render();return DB.cache['mkt:'+k]||null}
+const mktNames=()=>{const m=(DB.cache['mkt:ret']||DB.cache['mkt:off']||{}).map||{};return Object.values(m).map(x=>x.nm).sort((a,b)=>a.localeCompare(b,'ko'))};
+function mktPick(nm){const forced=(DB.cfg.mkt||{})[nm];const cands=forced?[forced]:(MKT_C[nm]||[]);const all=Object.assign({},(DB.cache['mkt:off']||{}).map,(DB.cache['mkt:ret']||{}).map);
+  for(const c of cands){const n=nrm(c);if(all[n])return all[n].nm}for(const c of cands){const n=nrm(c),hit=Object.keys(all).find(k=>k.includes(n));if(hit)return all[hit].nm}return null}
+const prdL=p=>{p=String(p);const m=p.match(/^(\d{4})(\d{2})$/);return m?`${m[1]}.${+m[2]}Q`:p};
+function mktSeries(k,name){const m=((DB.cache['mkt:'+k]||{}).map||{})[nrm(name)];return m&&m.s.length?m:null}
+function mktEval(nm){['off','ret','rent','orent'].forEach(k=>{if(!DB.cache['mkt:'+k]&&!MK.busy[k]&&!MK.err[k])setTimeout(()=>loadMkt(k),0)});
+  const area=mktPick(nm);if(!area)return{area:null};const sd=(SEED[nm]||['','',''])[2].slice(0,2),sdn=(SIDO[sd]||[''])[0];
+  const one=k=>{const s=mktSeries(k,area);if(!s)return null;const a=s.s,L=a[a.length-1],Y1=a.length>4?a[a.length-5]:a[0],avg=[sdn,sdn+'도',sdn+'특별시',sdn+'광역시',sdn+'특별자치도',...((SIDO[sd]||[]).slice(1))].map(n=>mktSeries(k,n)).find(Boolean);return{u:s.u,last:L,y1:Y1,ser:a,avg:avg?avg.s[avg.s.length-1]:null}};
+  const off=one('off'),ret=one('ret'),rent=one('rent'),orent=one('orent');let good=0,bad=0;const why=[];
+  const vac=ret||off;if(vac){if(vac.avg){const d=vac.last[1]-vac.avg[1];if(d<=-1){good++;why.push('공실률이 시도 평균보다 낮음')}else if(d>=2){bad++;why.push('공실률이 시도 평균보다 높음')}}
+    const ch=vac.last[1]-vac.y1[1];if(ch<=-1){good++;why.push('공실률 1년간 하락')}else if(ch>=1.5){bad++;why.push('공실률 1년간 상승')}}
+  if(rent){const r=(rent.last[1]/rent.y1[1]-1)*100;if(r>=1){good++;why.push('임대료 상승')}else if(r<=-1){bad++;why.push('임대료 하락')}}
+  const v=!vac&&!rent?null:bad>=2||(bad>=1&&good===0&&vac&&vac.last[1]>=15)?{k:'r',t:'나쁨'}:good>=2&&bad===0?{k:'g',t:'좋음'}:{k:'y',t:'보통'};
+  return{area,off,ret,rent,orent,v,why}}
+function spark(ser){if(!ser||ser.length<2)return '';const v=ser.map(x=>x[1]),mn=Math.min(...v),mx=Math.max(...v),W=110,H=30,sc=mx-mn||1;const P=v.map((y,i)=>[4+i/(v.length-1)*(W-8),H-5-(y-mn)/sc*(H-10)]);
+  const pts=P.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),L=P[P.length-1];
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><line x1="4" x2="${W-4}" y1="${H-5}" y2="${H-5}" stroke="var(--line2)"/><polyline points="4,${H-5} ${pts} ${W-4},${H-5}" fill="rgba(var(--acr),.12)" stroke="none"/><polyline points="${pts}" fill="none" stroke="var(--ac)" stroke-width="1.8" stroke-linejoin="round"/><circle cx="${L[0]}" cy="${L[1]}" r="2.6" fill="var(--ac)"/></svg>`}
+function mktCard(nm){const M=mktEval(nm),busy=Object.keys(MK.busy).length,errs=Object.values(MK.err);
+  if(!proxy())return '<p class="note">통계청 중계 주소가 필요합니다.</p>';
+  if(!M.area){const N=mktNames();return busy?'<p class="note">상권 자료 불러오는 중…</p>':errs.length&&!N.length?`<p class="note">상권 자료를 불러오지 못했습니다 (${esc(errs[0])}). 중계 스크립트를 최신으로 배포했는지 확인해 주세요.</p>`:`<p class="note">이 사옥에 맞는 상권을 자동으로 찾지 못했습니다. 가장 가까운 상권을 골라 주세요.</p><select class="in" data-mkt="${esc(nm)}"><option value="">상권 선택</option>${N.map(n=>`<option>${esc(n)}</option>`).join('')}</select>`}
+  const N=mktNames(),L=(M.ret||M.off||M.rent).last[0];
+  const ch=(x,isRent)=>isRent?(x.last[1]/x.y1[1]-1)*100:x.last[1]-x.y1[1];
+  const row=(lab,x,unit,isRent)=>{if(!x)return '';const c=ch(x,isRent),good=isRent?c>=0:c<=0;return `<span class="ml">${lab}</span><b>${isRent?Math.round(x.last[1]).toLocaleString('ko-KR'):x.last[1].toFixed(1)}<small>${unit}</small></b><span class="msp">${spark(x.ser,isRent?'':'%')}</span><b class="${good?'pos':'neg'}">${c>0?'+':''}${c.toFixed(1)}${isRent?'%':'%p'}</b><span class="mut mav">${!isRent&&x.avg?x.avg[1].toFixed(1)+'%':'-'}</span>`};
+  return `${M.v?`<div class="verdict ${M.v.k}">상권 ${M.v.t}</div>`:''}<div class="mgrid"><span class="mh">지표</span><span class="mh">현재</span><span class="mh">최근 2년 추이</span><span class="mh">1년 증감</span><span class="mh mav">시도 평균</span>${row('중대형 상가 공실률',M.ret,'%')}${row('오피스 공실률',M.off,'%')}${row('중대형 상가 임대료',M.rent,(M.rent&&/천원/.test(M.rent.u||'')?'천원/㎡':''),true)}${row('오피스 임대료',M.orent,(M.orent&&/천원/.test(M.orent.u||'')?'천원/㎡':''),true)}</div>
+  <p class="note">상권: <b>${esc(M.area)}</b> · ${prdL(L)} 기준 · 증감은 1년 전 대비 · 그래프는 최근 2년 분기 추이 · 출처 한국부동산원 상업용부동산 임대동향(KOSIS)${M.why.length?'<br>근거: '+M.why.join(', '):''}</p>
+  <select class="in" data-mkt="${esc(nm)}" style="max-width:260px"><option value="">상권 자동 선택</option>${N.map(n=>`<option ${(DB.cfg.mkt||{})[nm]===n?'selected':''}>${esc(n)}</option>`).join('')}</select>`}
+
+
+/* ---------- 동종타사(손해보험사) 위치: 카카오 로컬 검색(중계 경유) — 사옥 반경 20km ---------- */
+const INS=[['삼성화재','#1e6fff'],['DB손해보험','#00a651'],['KB손해보험','#ffbc00'],['메리츠화재','#e60012'],['한화손해보험','#ff6b00'],['롯데손해보험','#d6006f'],['흥국화재','#7a3cff']];
+const CP={busy:{},err:{}};
+/* 지점(직영: 지점·지사·사옥·본부·지역단·센터 등) vs 대리점(대리점·에이전시·GA 등) */
+/* 구분: 대리점(이름·업종에 대리점·GA 등) / 사옥(이름에 사옥·본사·본관 — 회사 소유 건물로 추정, 당사는 우리 사옥 150m 이내) / 지점(그 외 = 임차사무실로 추정) */
+const cpKind=x=>{const t=(x.n||'')+' '+(x.c||'');if(/대리점|에이전시|에이젼시|GA\b|지에이|설계사|보험샵|보험플러스/i.test(t))return '대리점';
+  if(x.co===SS_CO&&!x.fixed)return '지점'; /* 삼성화재 사옥은 고정 목록(SS_SEED) */
+  if(x.co===OWN)return '지점'; /* 당사 사옥은 별도 핀 → 현대해상 검색 결과는 모두 임차사무실로 */
+  if(/사옥|본사|본관|빌딩$|빌딩\s|타워$/.test(x.n||'')||(!/보험/.test(x.c||'')&&/빌딩|건물|오피스/.test(x.c||'')))return '사옥';return '지점'};
+/* 보험 업종이거나, 회사 이름이 붙은 건물(빌딩·사옥 — 카카오 업종이 '빌딩'으로 잡히는 경우) */
+/* 삼성화재 보유 사옥 (삼성화재 보유부동산 '26.12.1 기준 주소 → 좌표) — 카카오 검색 결과 대신 이 목록으로 사옥 표시 */
+const SS_CO='삼성화재',SS_SEED=[['삼성빌딩','서울 중구 을지로 19',37.566214,126.979942],['부산초량사옥','부산 동구 중앙대로 184',35.113758,129.039606],['수원사옥','경기 수원시 팔달구 권광로 205',37.265742,127.033111],['수유사옥','서울 강북구 도봉로 314',37.636124,127.024022],['대구범어사옥','대구 수성구 동대구로 401',35.865861,128.626555],['부천사옥','경기 부천시 원미구 신흥로 197',37.500998,126.776224],['서초사옥','서울 서초구 강남대로 355',37.494373,127.02894],['일산사옥','경기 고양시 일산동구 중앙로 1161',37.65068,126.778183],['청량리사옥','서울 동대문구 왕산로 168',37.578905,127.042136],['광주상무사옥','광주 서구 시청로 30',35.15112,126.851997],['영등포사옥','서울 영등포구 양평로 76',37.535865,126.898416],['천안사옥','충남 아산시 배방읍 장재리 1754',36.797976,127.105509]].map(([n,a,lat,lng])=>({n,a,lat,lng,co:SS_CO,kind:'사옥',fixed:1}));
+const ssLogo=()=>DB.cfg.logoSS||'';
+const nearSS=x=>x._ss!==undefined?x._ss:(x._ss=SS_SEED.some(q=>dist(q,x)<150));
+const ssNear=nm=>{const p=pos(nm);return SS_SEED.map(q=>Object.assign({},q,{d:dist(p,q)})).filter(q=>isSeoul(nm)?/^서울/.test(q.a):q.d<=20000)};
+const cpOk=d=>/보험/.test(d.c||'')||!/주차|자동차|정비|세차|음식|카페|의료|병원|약국|편의점|ATM|은행|숙박|학원|교통/.test(d.c||'');
+const KIND_L={사옥:'사옥',지점:'임차사무실',대리점:'대리점'};
+const kShowCnt=x=>!(x.co===SS_CO&&nearSS(x));
+const ownAtSaok=x=>x._os!==undefined?x._os:(x._os=Object.keys(SEED).some(n=>dist(pos(n),x)<150));
+const kShow=x=>{if(x.co===OWN){if(ownAtSaok(x))return false;const k=cpKind(x);return !!S.kf[k]||['사옥','지점','대리점'].every(q=>!S.kf[q])}if(x.co===SS_CO&&!x.fixed&&nearSS(x))return false;return !!S.kf[x.co===SS_CO?cpKind(x):(x.kind||cpKind(x))]}; /* 당사: 임차사무실/대리점 필터를 따르고, '모두 숨기기'일 때만 그대로 표시 */
+/* 서울 사옥(광화문·강서·명동)은 반경이 아니라 서울 전역의 당사·타사 지점을 모두 표시 */
+/* 회사명 판별: 생명보험(삼성생명 등) 섞이지 않게 회사별 이름 패턴 */
+const CO_RE={'삼성화재':/삼성화재/,'DB손해보험':/DB손해보험|DB손보|동부화재/i,'KB손해보험':/KB손해보험|KB손보|LIG손해보험/i,'메리츠화재':/메리츠화재/,'한화손해보험':/한화손해보험|한화손보/,'롯데손해보험':/롯데손해보험|롯데손보/,'흥국화재':/흥국화재/,'현대해상':/현대해상/};
+const coRe=co=>CO_RE[co]||new RegExp(co);
+const isSeoul=nm=>String((SEED[nm]||[])[2]||'').startsWith('11');
+const SEOUL_RECT='126.76,37.41,127.19,37.72',OWN='현대해상';
+async function loadSeoul(){const c=DB.cache['cpS'];if(c&&c.v===4&&Date.now()-c.at<30*864e5)return c.list;const out=[];
+  const RS=await Promise.all([...INS.map(x=>x[0]),OWN].flatMap(co=>[co+' 지점',co+' 사옥',co+' 빌딩'].map(q=>fetch(KQ(`ep=kakaoarea&query=${encodeURIComponent(q)}&rect=${SEOUL_RECT}`)).then(x=>x.json()).then(j=>({co,j})))));
+  for(const {co,j} of RS){if(j.error)throw new Error(j.error);const short=co.replace(/손해보험|화재/,'');
+    (j.docs||[]).filter(d=>cpOk(d)&&coRe(co).test(d.n.replace(/\s/g,''))&&(co===OWN||!/현대해상/.test(d.n))).forEach(d=>{if(!out.some(o=>o.n===d.n&&Math.abs(o.lat-d.lat)<1e-4))out.push(Object.assign(d,{co}))})}
+  out.forEach(x=>x.kind=cpKind(x));DB.cache['cpS']={v:4,at:Date.now(),list:out};return out}
+async function loadComp(nm){const p=pos(nm),key='cp:'+nm,c=DB.cache[key];if(isSeoul(nm)&&!(c&&c.seoul&&c.v===6)&&!CP.busy[nm]&&!CP.err[nm]&&proxy()){CP.busy[nm]=1;try{const L=(await loadSeoul()).map(x=>Object.assign({},x,{d:dist(p,x)})).sort((a,b)=>a.d-b.d);DB.cache[key]={v:6,seoul:1,at:Date.now(),lat:p.lat,lng:p.lng,list:L};await save();delete CP.err[nm]}catch(e){CP.err[nm]=String(e.message||e)}delete CP.busy[nm];render();return}
+  if(c&&c.v===6&&c.lat===p.lat&&c.lng===p.lng&&Date.now()-c.at<60*864e5)return;if(CP.busy[nm]||CP.err[nm])return;if(!proxy()){CP.err[nm]='noproxy';return}CP.busy[nm]=1;
+  const out=[];try{const Q=[...INS.map(x=>x[0]),OWN].flatMap(co=>[[co,co],[co,co+' 지점'],[co,co+' 사옥'],[co,co+' 빌딩']]),RS=await Promise.all(Q.map(([co,q])=>fetch(KQ(`ep=kakao&query=${encodeURIComponent(q)}&x=${p.lng}&y=${p.lat}&radius=20000`)).then(x=>x.json()).then(j=>({co,j}))));
+    for(const {co,j} of RS){
+      if(j.error){throw new Error(j.error)}const short=co.replace(/손해보험|화재/,'');
+      (j.docs||[]).filter(d=>cpOk(d)&&coRe(co).test(d.n.replace(/\s/g,''))&&(co===OWN||!/현대해상/.test(d.n))&&!(co===OWN&&dist(p,d)<150)).forEach(d=>{if(!out.some(o=>o.n===d.n&&Math.abs(o.lat-d.lat)<1e-4))out.push(Object.assign(d,{co}))})}
+    out.forEach(x=>x.kind=cpKind(x));DB.cache[key]={v:6,at:Date.now(),lat:p.lat,lng:p.lng,list:out.sort((a,b)=>a.d-b.d)};await save();delete CP.err[nm]}
+  catch(e){CP.err[nm]=String(e.message||e)}delete CP.busy[nm];render()}
+const BRG=['북','북동','동','남동','남','남서','서','북서'];
+function compSummary(nm){const c=DB.cache['cp:'+nm];if(!c)return null;const L=c.list.map(x=>Object.assign(x,{kind:cpKind(x)})).sort((a,b)=>(a.kind==='대리점'?1:0)-(b.kind==='대리점'?1:0)||a.d-b.d),p=pos(nm),B=L.filter(x=>x.kind!=='대리점'&&x.co!==OWN),A=L.filter(x=>x.kind==='대리점'&&x.co!==OWN),own=L.filter(x=>x.co===OWN&&x.kind!=='대리점'),near=r=>B.filter(x=>x.d<=r).length,nearA=r=>A.filter(x=>x.d<=r).length;
+  const W=B.filter(x=>x.d<=10000);let cen=null;if(W.length>=3){const la=W.reduce((s,x)=>s+x.lat,0)/W.length,lo=W.reduce((s,x)=>s+x.lng,0)/W.length,d=dist(p,{lat:la,lng:lo}),b=(Math.atan2((lo-p.lng)*Math.cos(p.lat*Math.PI/180),la-p.lat)*180/Math.PI+360)%360;cen={d,dir:BRG[Math.round(b/45)%8]}}
+  const by=INS.map(([co,col])=>{const xs=B.filter(x=>x.co===co).sort((a,b)=>a.d-b.d),ys=A.filter(x=>x.co===co);return{co,col,n:xs.length,ns:xs.filter(x=>x.kind==='사옥').length,na:ys.length,near:xs[0]||null}}).filter(x=>x.n||x.na);return{L,own,seoul:!!c.seoul,n1:near(1000),n3:near(3000),n10:near(10000),a1:nearA(1000),a3:nearA(3000),a10:nearA(10000),cen,by}}
+
+/* ---------- 사옥 정확한 위치: 카카오 검색 "현대해상 OO사옥" (직접 수정한 위치가 있으면 그것 우선) ---------- */
+const LOC={busy:false,done:false,err:''};
+async function locateAll(){if(LOC.busy||LOC.done||!proxy())return;LOC.busy=true;let changed=0;
+  for(const nm of ORDER){if(!SEED[nm]||(DB.cfg.pos[nm]&&(DB.cfg.pos[nm].manual||DB.cfg.pos[nm].auto)))continue;const sd=SEED[nm],sh=nm.replace(/사옥$/,'');
+    for(const q of [`현대해상 ${sh}사옥`,`현대해상화재보험 ${sh}사옥`,`현대해상 ${sh}`]){try{const j=await(await fetch(KQ(`ep=kakao&query=${encodeURIComponent(q)}&x=${sd[1]}&y=${sd[0]}&radius=20000`))).json();
+        if(j.error){LOC.err=j.error;break}const hit=(j.docs||[]).find(d=>/현대해상/.test(d.n)&&/사옥|빌딩|본사|센터/.test(d.n+d.c))||(j.docs||[]).find(d=>/현대해상/.test(d.n));
+        if(hit){DB.cfg.pos[nm]={lat:hit.lat,lng:hit.lng,auto:1,src:hit.n,addr:hit.a};delete DB.cache['nb:'+nm];delete DB.cache['cp:'+nm];changed++;break}}catch(e){LOC.err='net';break}}
+    if(LOC.err)break}
+  LOC.busy=false;LOC.done=true;if(changed){await save();toast(`사옥 ${changed}곳 위치를 카카오 지도 기준으로 맞췄습니다`)}render()}
+/* ---------- 입지 평가 ---------- */
+/* ---------- 2차 추가 요소: 토지(브이월드) · 거래 유동성(국토부 실거래) · 수동 입력 요소 ---------- */
+const LD={busy:{},err:{}},RT={busy:{},err:{}},BD={busy:{},err:{}};
+/* 건물·소유: 건축물대장 표제부 + 토지소유정보(소유구분만 — 소유자 성명은 공개 API에 없음) */
+async function loadBld(nm){const ld=DB.cache['ld:'+nm];if(!ld||!ld.pnu)return;const c=DB.cache['bd:'+nm];if(c&&c.pnu===ld.pnu&&c.flr&&Date.now()-c.at<((c.bld||[]).length?60:1)*864e5)return;if(BD.busy[nm]||BD.err[nm]||!proxy())return;BD.busy[nm]=1;const p=pos(nm);
+  try{const j=await(await fetch(KQ(`ep=bld&pnu=${ld.pnu}&lat=${p.lat}&lng=${p.lng}`))).json();if(j.error)throw new Error(j.error);DB.cache['bd:'+nm]={pnu:ld.pnu,at:Date.now(),jibun:j.jibun,road:j.road,bnm:j.bnm,bld:Array.isArray(j.bld)?j.bld:[],flr:Array.isArray(j.flr)?j.flr:[],own:Array.isArray(j.own)?j.own:[],ownRaw:j.ownRaw||[],errs:Array.isArray(j.errs)?j.errs:['응답 형식 오류 — 중계 스크립트 새 버전 배포 확인']};await save();delete BD.err[nm]}catch(e){BD.err[nm]=String(e.message||e)}delete BD.busy[nm];render()}
+const PY=v=>v*0.3025,fA=v=>v?`${Math.round(v).toLocaleString('ko-KR')}㎡ <span class="mut">(${Math.round(PY(v)).toLocaleString('ko-KR')}평)</span>`:'-',fD=d=>d&&String(d).length>=8?`${String(d).slice(0,4)}.${String(d).slice(4,6)}.${String(d).slice(6,8)}`:(d||'-');
+function bldMain(bd){const L=(bd&&bd.bld)||[];if(!L.length)return null;const M=L.filter(b=>/주/.test(b.main||'주')).sort((a,b)=>b.tot-a.tot);return{m:M[0]||L[0],n:L.length}}
+function bldRows(nm){const bd=DB.cache['bd:'+nm],ld=DB.cache['ld:'+nm],B=bldMain(bd),o=(bd&&bd.own||[])[0],ch=ld&&ld.ch,R=[];
+  const age=B&&B.m.apr?new Date().getFullYear()-+String(B.m.apr).slice(0,4):null;
+  if(bd&&(bd.road||bd.jibun))R.push(['주소',`${esc(bd.road||'')}${bd.road&&bd.jibun?'<br>':''}<span class="mut">${esc(bd.jibun||'')}</span>`]);
+  if(B){const m=B.m;R.push(['건물',`${esc(m.nm||bd.bnm||'-')}${B.n>1?` <span class="mut">외 ${B.n-1}동</span>`:''}`],['층수',`지상 ${m.up}층 · 지하 ${m.dn}층${m.h?` <span class="mut">(높이 ${m.h}m)</span>`:''}`],['주용도',`${esc(m.use||'-')}${m.etc&&m.etc!==m.use?` <span class="mut">${esc(m.etc)}</span>`:''}`],['연면적',fA(m.tot)],['대지면적',fA(m.plat||(ch&&ch.area))],['건폐율 · 용적률',`${m.bc?m.bc.toFixed(1)+'%':'-'} · ${m.vl?m.vl.toFixed(1)+'%':'-'}`],['사용승인',`${fD(m.apr)}${age!=null?` <span class="mut">(${age}년차)</span>`:''}`],['구조',esc(m.st||'-')],['승강기 · 주차',`${m.elv||0}대 · ${m.park||0}대`])}
+  else if(ch&&ch.area)R.push(['대지면적',fA(ch.area)]);
+  if(ch)R.push(['용도지역',esc([ch.zone,ch.zone2].filter(Boolean).join(' · ')||'-')],['공시지가',ch.price?`${ch.price.toLocaleString('ko-KR')}원/㎡ <span class="mut">(${ch.year})</span>`:'-']);
+  if(o)R.push(['토지 소유',`${esc(o.se||'-')}${o.cnt>1?` · 공유 ${o.cnt}인`:''}${o.cause?` <span class="mut">· ${esc(o.cause)} ${fD(String(o.de||'').replace(/-/g,''))}</span>`:''}`]);
+  return R}
+function bldCard(nm){const bd=DB.cache['bd:'+nm],R=bldRows(nm);
+  return `<h4>건물 · 소유 <small class="mut" style="font-weight:500">건축물대장 · 토지소유정보</small></h4>${R.length?`<div class="kv">${R.map(([a,b])=>`<span>${a}</span><b style="font-weight:600">${b}</b>`).join('')}</div>`:BD.busy[nm]?'<p class="note">건축물대장 불러오는 중…</p>':BD.err[nm]?`<p class="note">건축물대장 조회 실패 (${esc(BD.err[nm])}) — 중계 스크립트를 새 버전으로 배포했는지 확인</p>`:'<p class="note">토지 정보를 먼저 불러오는 중…</p>'}
+  ${bd&&bd.errs&&bd.errs.length?`<p class="note neg">${esc(bd.errs.join(' / '))}${bd.errs.some(e=>/활용신청/.test(e))?' — 공공데이터포털에서 「국토교통부_건축HUB_건축물대장정보 서비스」 활용신청':''}</p>`:''}
+  ${bd&&(bd.flr||[]).length?`<details style="margin-top:6px"><summary class="note" style="cursor:pointer">층별현황 (${bd.flr.length}개 층)</summary><div class="tw" style="max-height:300px;margin-top:6px"><table><thead><tr><th>구분</th><th>층명</th><th>구조</th><th>용도</th><th>면적(㎡)</th></tr></thead><tbody>${bd.flr.map(f=>`<tr><td>${esc(f.gb||'')}</td><td>${esc(f.nm||'')}</td><td style="text-align:left">${esc(f.st||'')}</td><td style="text-align:left">${esc(f.use||'-')}</td><td>${(f.ar||0).toLocaleString('ko-KR',{maximumFractionDigits:2})}</td></tr>`).join('')}</tbody></table></div></details>`:''}
+  <p class="note">지도에서 사옥 핀을 누르면 토지·건물·층별 정보를 탭으로 볼 수 있습니다. 소유자 이름은 공개 API에 없어 당사 사옥은 '현대해상화재보험(주)'로 표시하며, 타 필지는 등기부등본으로 확인.</p>`}
+/* 스마트국토정보처럼: 주소 + 토지 / 건물 / 층별 탭 */
+function ownTxt(nm,o){return o&&o.se==='법인'&&SEED[nm]?'현대해상화재보험(주) <span class="mut">· 당사 보유자산</span>':'<span class="mut">비공개(등기부 확인)</span>'}
+function propTabs(nm,X){const bd=X?X.bd||{}:DB.cache['bd:'+nm]||{},ld=X?X.ld||{}:DB.cache['ld:'+nm]||{},ch=ld.ch||{},B=bldMain(bd),m=B&&B.m,F=bd.flr||[],O=bd.own||[],id='iw'+Math.random().toString(36).slice(2,8);
+  const tb=(h,rows)=>`<table class="iwtb"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${h.length}" class="mut">자료 없음</td></tr>`}</tbody></table>`;
+  const land=`<div class="iwh">토지정보</div>${tb(['지목','면적(㎡)','평'],[[esc((O[0]||{}).jm||ch.use||'-'),(ch.area||(O[0]||{}).ar||0).toLocaleString('ko-KR'),Math.round(PY(ch.area||(O[0]||{}).ar||0)).toLocaleString('ko-KR')]])}
+    <div class="iwr"><span>용도지역</span><b>${esc([ch.zone,ch.zone2].filter(x=>x&&!/지정되지/.test(x)).join(' · ')||'-')}</b></div><div class="iwr"><span>공시지가</span><b>${ch.price?ch.price.toLocaleString('ko-KR')+'원/㎡ <span class="mut">('+ch.year+')</span>':'-'}</b></div>
+    <div class="iwh">소유자정보</div>${tb(['소유구분','소유자','변동일자','변동사유'],O.slice(0,5).map(o=>[esc(o.se||'-')+(o.cnt>1?` <span class="mut">공유 ${o.cnt}인</span>`:''),(X?(o.se==='법인'?'<span class="mut">법인 (명칭은 등기부 확인)</span>':'<span class="mut">비공개</span>'):ownTxt(nm,o)),esc(o.de||'-'),esc(o.cause||'-')]))}`;
+  const bld=m?`<div class="iwh">건물목록 <span class="mut">${(bd.bld||[]).length}동</span></div>${tb(['대장종류','건물명칭','동'],(bd.bld||[]).map(b=>[esc((b.kind||'일반')+'('+(b.main||'주건축물')+')'),esc((b.nm||'').trim()||'-'),esc((b.dong||'').trim()||'-')]))}
+    ${[['층수',`지상 ${m.up}층 · 지하 ${m.dn}층`],['주용도',esc(m.use||'-')],['연면적',fA(m.tot)],['건축면적',fA(m.arch)],['대지면적',fA(m.plat)],['건폐율 · 용적률',`${m.bc?m.bc.toFixed(2)+'%':'-'} · ${m.vl?m.vl.toFixed(2)+'%':'-'}`],['사용승인',`${fD(m.apr)}${m.apr?` <span class="mut">(${new Date().getFullYear()-+String(m.apr).slice(0,4)}년차)</span>`:''}`],['구조',esc(m.st||'-')],['승강기 · 주차',`${m.elv||0}대 · ${m.park||0}대`]].map(([a,b])=>`<div class="iwr"><span>${a}</span><b>${b}</b></div>`).join('')}`:`<p class="mut">${(X?X.busy:BD.busy[nm])?'건축물대장 불러오는 중…':esc((bd.errs||[]).join(' / ')||'건축물대장 자료 없음')}</p>`;
+  const flr=`<div class="iwh">층별현황 <span class="mut">${F.length}개 층</span></div><div class="iwsc">${tb(['구분','층명','구조','용도','면적(㎡)'],F.map(f=>[esc(f.gb||''),esc(f.nm||''),esc(f.st||''),esc(f.use||'-'),(f.ar||0).toLocaleString('ko-KR',{maximumFractionDigits:2})]))}</div>`;
+  return `<div class="iwb iwx" onmousedown="event.stopPropagation()" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()" ondblclick="event.stopPropagation()" onwheel="event.stopPropagation()">
+    <div class="iwt">${esc(nm)}</div>${X&&X.sub?`<div class="iwad" style="margin-top:-4px">${X.sub}</div>`:''}<div class="iwad">${bd.road?`<div><i>도로명</i>${esc(bd.road)}</div>`:''}<div><i>지번</i>${esc(bd.jibun||ld.addr||'-')}</div></div>
+    <div class="iwtabs">${[['토지',land],['건물',bld],['층별',flr]].map(([t,h],i)=>`<input type="radio" name="${id}" id="${id}${i}" ${i?'':'checked'}><label for="${id}${i}">${t}</label>`).join('')}
+    ${[land,bld,flr].map((h,i)=>`<div class="iwp p${i}">${h}</div>`).join('')}</div></div>`}
+const PP={};
+async function loadProp(x){const k=x.lat.toFixed(6)+','+x.lng.toFixed(6);if(PP[k]&&PP[k].bd)return PP[k];const E=PP[k]={busy:1};
+  try{E.ld=await(await fetch(KQ(`ep=land&lat=${x.lat}&lng=${x.lng}`))).json();if(E.ld&&E.ld.pnu){E.bd=await(await fetch(KQ(`ep=bld&pnu=${E.ld.pnu}&lat=${x.lat}&lng=${x.lng}`))).json()}else E.bd={errs:['필지 조회 실패']}}catch(e){E.bd={errs:['조회 실패']}}E.busy=0;return E}
+function iwHtml(t,rows){return `<div class="iwb"><div class="iwt">${t}</div>${rows.map(([a,b])=>`<div class="iwr"><span>${a}</span><b>${b}</b></div>`).join('')}</div>`}
+
+async function loadLand(nm){const c=DB.cache['ld:'+nm];if(c&&c.hist&&Date.now()-c.at<60*864e5)return;if(LD.busy[nm]||LD.err[nm])return;if(!proxy()){LD.err[nm]='noproxy';return}LD.busy[nm]=1;const p=pos(nm);
+  try{const j=await(await fetch(KQ(`ep=land&lat=${p.lat}&lng=${p.lng}`))).json();if(j.error)throw new Error(j.error);DB.cache['ld:'+nm]=Object.assign({at:Date.now()},j,{hist:Array.isArray(j.hist)?j.hist:[]});await save();delete LD.err[nm]}catch(e){LD.err[nm]=String(e.message||e)}delete LD.busy[nm];render()}
+async function loadRtms(nm){const c=DB.cache['rt:'+nm];if(c&&Date.now()-c.at<7*864e5)return;if(RT.busy[nm]||RT.err[nm])return;if(!proxy()){RT.err[nm]='noproxy';return}
+  const ld=DB.cache['ld:'+nm],lawd=(ld&&ld.lawd)||(SEED[nm]||[])[2];if(!lawd){RT.err[nm]='nocode';return}RT.busy[nm]=1;
+  try{const d=new Date(),yms=[];for(let i=1;i<=12;i++){const t=new Date(d.getFullYear(),d.getMonth()-i,1);yms.push(`${t.getFullYear()}${String(t.getMonth()+1).padStart(2,'0')}`)}
+    const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),25000);let j;try{j=await(await fetch(KQ(`ep=rtmsN&lawd=${lawd}&yms=${yms.join(',')}`),{signal:ac.signal})).json()}catch(e){throw new Error(e.name==='AbortError'?'응답 없음(25초)':'연결 실패')}finally{clearTimeout(tm)}
+    if(j.error)throw new Error(j.error==='nokey'?'nokey':(j.detail&&j.detail[0])||j.error);const out=(j.items||[]).filter(x=>!/O/.test(x.cancel||''));
+    const n=out.length,sum=out.reduce((s,x)=>s+(x.amt||0),0),pp=out.filter(x=>x.amt&&x.bar).map(x=>x.amt*1e4/x.bar).sort((a,b)=>a-b),med=pp.length?pp[Math.floor(pp.length/2)]:null;
+    const umd=(ld&&ld.addr||'').split(' ').find(w=>/[동읍면가]$/.test(w))||'',near=out.filter(x=>umd&&x.umd===umd);
+    DB.cache['rt:'+nm]={at:Date.now(),lawd,n,sum,med,umd,nNear:near.length,top:out.sort((a,b)=>b.amt-a.amt).slice(0,5)};await save();delete RT.err[nm]}catch(e){RT.err[nm]=String(e.message||e)}delete RT.busy[nm];render()}
+/* 공시지가 추세: 연평균 상승률(CAGR) */
+function lpTrend(h){if(!h||h.length<2)return null;const L=h[h.length-1],at=n=>h.find(x=>x.y===L.y-n),cg=(a,n)=>a?(Math.pow(L.p/a.p,1/n)-1)*100:null,p1=at(1);
+  return{last:L,yoy:p1?(L.p/p1.p-1)*100:null,c5:cg(at(5),5),c10:cg(at(10),10),first:h[0]}}
+function lpChart(h){const W=420,H=150,P={l:46,r:12,t:14,b:24},xs=h.map(x=>x.y),ys=h.map(x=>x.p),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys)*.95,y1=Math.max(...ys)*1.03;
+  const X=y=>P.l+(x1===x0?0:(y-x0)/(x1-x0))*(W-P.l-P.r),Y=v=>H-P.b-(v-y0)/(y1-y0||1)*(H-P.t-P.b),pts=h.map(d=>`${X(d.y).toFixed(1)},${Y(d.p).toFixed(1)}`).join(' ');
+  const f=v=>v>=1e6?(v/1e6).toFixed(v>=1e7?0:1)+'백만':Math.round(v/1e3)+'천',tk=[y0,(y0+y1)/2,y1],step=Math.max(1,Math.ceil((x1-x0)/6)),yl=[];for(let y=x1;y>=x0;y-=step)yl.push(y);
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${tk.map(v=>`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${P.l-6}" y="${Y(v)+3}" text-anchor="end" font-size="10" fill="var(--ink3)">${f(v)}</text>`).join('')}
+    ${yl.map(y=>`<text x="${X(y)}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--ink3)">${y}</text>`).join('')}<polyline points="${P.l},${H-P.b} ${pts} ${W-P.r},${H-P.b}" fill="rgba(var(--acr),.1)" stroke="none"/><polyline points="${pts}" fill="none" stroke="var(--ac)" stroke-width="2" stroke-linejoin="round"/>
+    ${h.map(d=>`<circle cx="${X(d.y)}" cy="${Y(d.p)}" r="${d===h[h.length-1]?3.5:2}" fill="var(--ac)"><title>${d.y}년 ${d.p.toLocaleString('ko-KR')}원/㎡</title></circle>`).join('')}</svg>`}
+/* 사옥별 주변 개발계획 — 공개 보도·지자체 자료 조사('26.12). 직접 입력하면 그 값이 우선 */
+const DEV_SEED={
+ '수원사옥':{g:'상',t:'GTX-C 수원역 착공(26.9, 31년 개통 목표) · 수원시청역 반경 500m 역세권 복합개발 대상 · 권선1구역 재건축 진행'},
+ '인천사옥':{g:'상',t:'GTX-B 인천시청역 정차(민자구간 25.8 착공, 30~31년 개통 목표)'},
+ '대전사옥':{g:'중',t:'도시철도 2호선(트램) 공사 중, 개통 30년 하반기로 지연 · 둔산 노후계획도시 재건축 선도지구 선정(26.7)'},
+ '대구사옥':{g:'상',t:'대구시 신청사 두류정수장 부지(감삼역~두류공원) 건립 추진, 30년 준공 목표 · 주변 토지거래허가구역(~30.2)'},
+ '제주사옥':{g:'중',t:'제주 고도지구 전면 완화 추진(26년 도시관리계획·조례 정비 → 27년 시행 목표) · 노형오거리 공중보행로·우회도로 계획'},
+ '울산사옥':{g:'중',t:'도시철도 1호선 트램(태화강역~공업탑~신복) 재검토 후 재추진, 완공 30년으로 연기'},
+ '광화문사옥':{g:'상',t:'수송동 일대 종로구청 신청사·코리안리 신사옥·대림빌딩 재건축 등 대형 개발 · 세운지구 녹지생태도심'},
+ '강서사옥':{g:'상',t:'당산역 42층 복합랜드마크(30년) · 영등포 도심역세권 재개발·영등포역 공공주택복합(48층) · 경부선 지하화 추진'},
+ '명동사옥':{g:'상',t:'세운지구 재개발·녹지생태도심(종묘~퇴계로) · 서소문 일대 업무지구 재개발(30년)'},
+ '광주사옥':{g:'중',t:'도시철도 2호선 1단계(광주청사~광주역) 개통 28.12로 연기 · 광천상무선 재검토 중'},
+ '부평사옥':{g:'상',t:'GTX-B 부평역 환승(30~31년) · 경인선 지하화 추진 · 1113공병단 부지 개발·캠프마켓 공원화'},
+ '부산사옥':{g:'상',t:'북항 2단계 재개발(부산역·부산진역CY 포함, ~30년) · 경부선 부산진역~부산역 지하화(27~36년)'},
+ '천안사옥':{g:'상',t:'KTX 천안아산역 광역복합환승센터 승인 · 역세권 R&D 집적지구(27년) · AI 특화 시범도시(26~30년)'},
+ '안산사옥':{g:'상',t:'신안산선·KTX 26.12 개통 예정 · 안산선 지하화 통합개발(초지~고잔~중앙, 29~34년)'}
+};
+/* 개발계획 뉴스 조사: 버튼을 누르면 중계 스크립트가 구글 뉴스(최근 1년)를 검색 → 날짜순 목록 + 진행/지연 신호 */
+const DEV_Q={'수원사옥':['수원시청역 개발','권선동 재개발','수원역 GTX-C'],'인천사옥':['인천시청역 GTX-B','구월동 개발'],'대전사옥':['둔산동 개발','대전 트램 2호선','둔산 재건축'],
+ '대구사옥':['대구 신청사 두류','감삼동 개발','달서구 개발'],'제주사옥':['노형동 개발','신제주 개발','노형 고도지구'],'울산사옥':['삼산동 개발','울산 트램 1호선'],
+ '광화문사옥':['광화문 재개발','수송동 개발','세운지구'],'강서사옥':['영등포 재개발','당산역 개발','경부선 지하화 영등포'],'명동사옥':['명동 개발','서소문 재개발','세운지구'],
+ '광주사옥':['상무지구 개발','광주 도시철도 2호선'],'부평사옥':['부평역 GTX-B','부평 개발','경인선 지하화'],'부산사옥':['부산역 북항 재개발','초량 개발','부산 경부선 지하화'],
+ '천안사옥':['천안아산역 개발','배방 개발'],'안산사옥':['안산 고잔 개발','안산선 지하화','신안산선']};
+const NW={busy:{},err:{}},NW_POS=/착공|개통|승인|확정|지정|선정|고시|통과|준공|본격/,NW_NEG=/연기|지연|취소|보류|무산|재검토|백지화|중단|좌초|유찰/;
+async function loadNews(nm){if(NW.busy[nm])return;if(!proxy()){NW.err[nm]='noproxy';render();return}NW.busy[nm]=1;delete NW.err[nm];render();
+  try{const qs=(DB.cfg.devQ&&DB.cfg.devQ[nm])||DEV_Q[nm]||[nm.replace(/사옥$/,'')+' 개발'];const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000);
+    const j=await(await fetch(KQ(`ep=news&qs=${encodeURIComponent(qs.join('|'))}`),{signal:ac.signal})).json();clearTimeout(tm);if(j.error)throw new Error(j.error);
+    const it=(j.items||[]).map(x=>Object.assign(x,{s:NW_POS.test(x.t)?'p':NW_NEG.test(x.t)?'n':''}));DB.cache['nw:'+nm]={at:Date.now(),qs,items:it};await save()}
+  catch(e){NW.err[nm]=e.name==='AbortError'?'응답 없음(30초)':String(e.message||e)}delete NW.busy[nm];render()}
+function newsBox(nm){const c=DB.cache['nw:'+nm];const btn=`<button class="btn" data-news="${esc(nm)}" ${NW.busy[nm]?'disabled':''}>${NW.busy[nm]?'⏳ 조사 중…':'🔎 개발계획 뉴스 조사'}</button>`;
+  if(!c)return `<div class="nwbox"><div class="nwhd">${btn}<span class="mut">최근 1년 뉴스를 찾아 날짜순으로 보여 줍니다${NW.err[nm]?` · ⚠️ ${esc(NW.err[nm])}`:''}</span></div></div>`;
+  const six=Date.now()-183*864e5,rec=c.items.filter(x=>new Date(x.date)>=six),np=rec.filter(x=>x.s==='p').length,nn=rec.filter(x=>x.s==='n').length;
+  return `<div class="nwbox"><div class="nwhd">${btn}<span class="mut">${new Date(c.at).toLocaleDateString('ko-KR')} 조사 · 검색어 ${c.qs.map(esc).join(', ')}</span></div>
+    <div class="nwsig">최근 6개월 <b>${rec.length}건</b> · <span class="pos">진행 신호 ${np}</span> · <span class="neg">지연·취소 신호 ${nn}</span>${NW.err[nm]?` · ⚠️ ${esc(NW.err[nm])}`:''}</div>
+    <div class="nwlist">${c.items.slice(0,15).map(x=>`<a href="${esc(x.link)}" target="_blank" rel="noopener" class="nwi ${x.s}"><span class="nwd">${esc(x.date.slice(2).replace(/-/g,'.'))}</span><span class="nwt">${esc(x.t)}</span><span class="nws">${esc(x.src||'')}</span></a>`).join('')||'<p class="note">검색 결과가 없습니다.</p>'}</div>
+    <p class="note">초록 = 착공·개통·승인 등 진행 신호, 빨강 = 연기·취소·재검토 신호(제목 기준 자동 표시). 내용을 보고 위 개발계획 등급·메모를 고쳐 주세요.</p></div>`}
+const LF=[['dev','개발계획','토지이음·지자체 고시·국가철도망 계획 등'],['liq','거래 유동성','실거래 건수(자동) 또는 밸류맵·디스코 확인']];
+const lfGet=(nm,k)=>((DB.cfg.lf||{})[nm]||{})[k]||{};
+/* 직접 입력 요소의 자동 값: 거래 유동성 = 실거래 건수, 대체 임차 가능성 = 상권 오피스 공실률(높을수록 옮길 곳이 많음), 개발계획 = 조사 자료(DEV_SEED) */
+function lfAuto(nm,k){if(k==='liq'){const rt=DB.cache['rt:'+nm];return rt?{g:rt.n>=30?'상':rt.n>=10?'중':'하',t:`최근 12개월 시군구 상업·업무용 매매 ${rt.n}건`}:null}
+  if(k==='alt'){const M=mktEval(nm),o=M&&M.off;if(!o)return null;const v=o.last[1];return{g:v>=10?'상':v>=5?'중':'하',t:`${M.area} 오피스 공실률 ${v.toFixed(1)}% (높을수록 옮길 사무실 많음)`}}
+  if(k==='dev'){const d=DEV_SEED[nm],c=DB.cache['nw:'+nm];let np=0,nn=0,top=null;if(c){const six=Date.now()-183*864e5,rec=c.items.filter(x=>new Date(x.date)>=six);np=rec.filter(x=>x.s==='p').length;nn=rec.filter(x=>x.s==='n').length;top=rec.find(x=>x.s)||rec[0]}
+    const lv=['하','중','상'];let g=d?d.g:null;if(c){if(!g)g=np>=2&&np>nn?'상':np+nn>=1?'중':'하';else if(nn>=2&&nn>np)g=lv[Math.max(0,lv.indexOf(g)-1)];else if(np>=2&&np>nn&&g==='중')g='상'}
+    if(!g)return null;const nt=c?` · 최근 6개월 뉴스 진행 ${np}·지연 ${nn}${top?` (예: ${top.t.slice(0,40)})`:''}`:'';return{g,t:(d?d.t:'공개 계획 조사 자료 없음')+nt}}return null}
+/* 입지 평가: 항목별 기준 → 실제 값 → 등급(상2·중1·하0) → 100점 환산. 자료가 없는 항목은 점수에서 제외하고 표에 "자료 없음"으로 표시 */
+function locEval(nm){const st=DB.cache['st:'+nm],nb=DB.cache['nb:'+nm],R=[];
+  const row=(k,crit,res,busy,err)=>R.push(Object.assign({k,crit},res?res:{st:busy?'불러오는 중':err?('조회 실패'+(typeof err==='string'&&err.length>4?' · '+err:'')):'자료 없음'}));
+  const s0=nb&&nb.sub[0];row('지하철','가장 가까운 역 350m 이내 상 · 800m 이내 중 · 그 밖 하',nb?{v:s0?`${s0.n} ${Math.round(s0.d)}m`:'1.2km 안 역 없음',g:!s0?'하':s0.d<=350?'상':s0.d<=800?'중':'하'}:null,OV.busy[nm],OV.err[nm]);
+  const b4=nb?nb.bus.filter(b=>b.d<=200).sort((a,b)=>a.d-b.d):[],b0=nb?[...nb.bus].sort((a,b)=>a.d-b.d)[0]:null;row('버스','가장 가까운 정류장 100m 이내 상 · 200m 이내 중 · 그 밖 하',nb&&(nb.bus.length||/tago|seoul|gbis/.test(nb.busSrc||''))?{v:b0?`${b0.n||'정류장'} ${Math.round(b0.d)}m (200m 안 ${b4.length}곳)`:'450m 안 없음',g:!b0?'하':b0.d<=100?'상':b0.d<=200?'중':'하'}:null,OV.busy[nm],OV.err[nm]||(nb?((nb.busErr||[]).some(e=>/활용신청|등록되지/.test(e))?'공공데이터포털 활용신청 필요':'bus'):''));
+  const cs=compSummary(nm);row('동종타사','3km 안 타사 지점(대리점 제외) 4곳↑ 상 · 1곳↑ 중 · 없으면 하',cs?{v:`3km 안 지점 ${cs.n3}곳 (1km ${cs.n1}곳)`,g:cs.n3>=4?'상':cs.n3>=1?'중':'하'}:null,CP.busy[nm],CP.err[nm]);
+  const pr=st&&st.sgg&&st.sgg.p5?(st.sgg.pop/st.sgg.p5-1)*100:null;row('인구','시군구 5년 증감 0%↑ 상 · −5%까지 중 · 그 밖 하',st&&st.sgg?{v:`${st.sgg.nm} ${st.sgg.pop.toLocaleString('ko-KR')}명${pr!=null?` (5년 ${pr>0?'+':''}${pr.toFixed(1)}%)`:''}`,g:pr==null?'중':pr>=0?'상':pr>=-5?'중':'하'}:null,ST.busy[nm],ST.err[nm]);
+  const per=st&&st.gSido&&st.sido?st.gSido.v*1e12/st.sido.pop/1e6:null;row('소득','시도 1인당 GRDP 5천만원↑ 상 · 3,800만원↑ 중 · 그 밖 하',per!=null?{v:`1인당 ${(per*100).toLocaleString('ko-KR',{maximumFractionDigits:0})}만원`,g:per>=50?'상':per>=38?'중':'하'}:null,ST.busy[nm],ST.err[nm]);
+  const M=mktEval(nm);row('상권','상권 판단 좋음 상 · 보통 중 · 나쁨 하',M.v?{v:`${M.area} 상권 ${M.v.t}`,g:M.v.k==='g'?'상':M.v.k==='r'?'하':'중'}:null,Object.keys(MK.busy).length,!M.area);
+  const ldc=DB.cache['ld:'+nm],tr=ldc&&lpTrend(ldc.hist);row('지가 추세','공시지가 5년 연평균 4%↑ 상 · 1%↑ 중 · 그 밖 하',tr&&tr.c5!=null?{v:`${tr.last.y}년 ${tr.last.p.toLocaleString('ko-KR')}원/㎡ (5년 연평균 ${tr.c5>0?'+':''}${tr.c5.toFixed(1)}%)`,g:tr.c5>=4?'상':tr.c5>=1?'중':'하'}:null,LD.busy[nm],LD.err[nm]);
+  LF.forEach(([k,lab])=>{const m=lfGet(nm,k),a=lfAuto(nm,k),crit=k==='liq'?'시군구 12개월 상업·업무용 매매 30건↑ 상 · 10건↑ 중 · 그 밖 하':'착공·확정 사업 상 · 지연·재검토 중 · 없음 하';
+    row(lab,crit,m.g?{v:(m.memo||'직접 판단'),g:m.g,man:1}:a?{v:a.t,g:a.g}:null,k==='liq'&&RT.busy[nm],k==='liq'&&RT.err[nm])});
+  const F=R.filter(x=>x.g);const sc=F.length?Math.round(F.reduce((s,f)=>s+(f.g==='상'?2:f.g==='중'?1:0),0)/(F.length*2)*100):null;
+  const v=!F.length?null:sc>=65?{k:'g',t:'입지 좋음'}:sc<40?{k:'r',t:'입지 나쁨'}:{k:'y',t:'입지 보통'};if(v)v.sc=sc;return{F,v,sc,R}}
+
+/* ---------- 화면 ---------- */
+const TABS=[['ov','총괄'],['jd','1차 수익률'],['loc','2차 입지'],['imp','3차 개선'],['fin','4차 최종 결정'],['dt','사옥 상세'],['in','입력·설정']];
+function chrome(){const bi=$('bico'),ls=logoSrc();if(bi&&bi.dataset.src!==ls){bi.dataset.src=ls;bi.innerHTML=`<img src="${esc(ls)}" alt="" onerror="this.remove()">H/S`}$('tabs').innerHTML=TABS.map(([k,l])=>`<button class="${S.tab===k?'on':''}" data-tab="${k}">${l}</button>`).join('');
+  $('yrs').innerHTML=`<label class="ysel"><select id="ysel" title="기준 연도">${[...YRS()].reverse().map(y=>`<option value="${y}" ${S.y===y?'selected':''}>${y}년</option>`).join('')}</select></label>`;
+  const hasReal=fileYears().some(y=>DB.years[y].real);$('basis').innerHTML=fileYears().length?`<button class="${S.basis==='star'?'on':''}" data-b="star" title="갑지 ★ (당사환산 포함)">★ 당사환산</button><button class="${S.basis==='real'?'on':''}" data-b="real" ${hasReal?'':'disabled'} title="갑지 ☆ (실현, 당사환산 미포함) — 없는 연도는 ★ 사용">☆ 실현</button>`:''}
+function fixOwn(){for(const k in DB.cache){if(!/^cp(:|S$)/.test(k))continue;const L=DB.cache[k]&&DB.cache[k].list;if(!L||L._own3)continue;L.forEach(x=>{if(x.co===OWN||x.co===SS_CO)x.kind=cpKind(x)});Object.defineProperty(L,'_own3',{value:1})}}
+function render(){fixOwn();if(RP.on&&!RP.t)RP.t=setTimeout(()=>{RP.t=0;rptRender()},400);chrome();const a=$('app');if(!fileYears().length&&S.tab!=='in'){a.innerHTML=`<div class="card empty"><h2>결산 엑셀을 넣어 주세요</h2><p class="note">「OOOO년 사옥별 투자수익률 최종결산.xlsx」의 갑지 J열(임대 손익)을 읽어 화면을 만듭니다.<br>수치는 이 기기에만 저장되고 GitHub·외부로 나가지 않습니다.</p><button class="btn pri" data-tab="in">데이터 입력으로</button></div>`;return}
+  if(!LOC.done)setTimeout(locateAll,0);a.innerHTML=S.tab==='ov'?ov():S.tab==='jd'?jd():S.tab==='dt'?dt():S.tab==='loc'?loc():S.tab==='imp'?imp():S.tab==='fin'?fin():inp();keepMaps();setTimeout(maps,0)}
+/* 다시 그릴 때 기존 지도 요소를 같은 작업 안에서 즉시 되돌려 붙임 → 지도가 화면에서 빠졌다 붙는 깜빡임(타일 재로딩) 방지 */
+function mapKey(id){if(id==='mapAll')return 'all';const nm=S.sel;if(!nm)return '';const p=pos(nm);return nm+'|'+(id==='mapLoc')+'|'+p.lat+','+p.lng}
+function keepMaps(){for(const id in MAPC){const E=MAPC[id],ph=$(id);if(ph&&E&&ph!==E.el&&E.key===mapKey(id))ph.replaceWith(E.el)}}
+const head=(t,sub)=>`<div><h2>${t}</h2><div class="sub">${sub}</div></div>`;
+const help=html=>`<span class="help" tabindex="0">?<span class="tip">${html}</span></span>`;
+const HELP_LOC=`<b>입지 판단 방법</b><br>아래 표의 항목마다 기준에 따라 상(2점)·중(1점)·하(0점)를 매기고, 자료가 있는 항목만 합산해 100점으로 환산합니다.<br><b>종합</b>: 65점 이상 입지 좋음, 40점 미만 입지 나쁨, 그 외 보통<br>개발계획·거래 유동성은 직접 고르면 그 값이 우선합니다.`;
+const HELP_MKT=`<b>상권 판단 방법</b><br>자료: 한국부동산원 상업용부동산 임대동향(KOSIS, 분기)<br>상권: 사옥나쁨 미리 정한 가까운 상권을 자동 선택(아래에서 직접 바꿀 수 있음)<br>· 공실률이 시도 평균보다 1%p 이상 낮으면 +, 2%p 이상 높으면 −<br>· 공실률이 1년 전보다 1%p 이상 내리면 +, 1.5%p 이상 오르면 −<br>· 임대료가 1년 전보다 1% 이상 오르면 +, 1% 이상 내리면 −<br><b>종합</b>: +가 2개 이상이고 −가 없으면 좋음, −가 2개 이상(또는 −만 있고 공실률 15% 이상)이면 나쁨, 그 외 보통<br>공실률은 중대형 상가 기준(없으면 오피스)`;
+const sig=r=>`<span class="sig ${r.k}"><i></i>${esc(r.l)}</span>`;
+const estNote=R=>R.some(r=>r.est)?`<p class="note" style="color:var(--y)">※ ${S.y}년 결산 전이라 임대손익은 ${R.find(r=>r.est).gy}년 갑지 J열을 임시로 사용했습니다.</p>`:'';
+function barList(R,val,fmt,o={}){const vs=R.map(val).filter(v=>v!=null),lo=Math.min(0,...vs),hi=Math.max(0,...vs,o.base||0),rg=Math.max(hi-lo,1e-9),neg=lo<0,z=-lo/rg*100,sc=100*(hi-lo?1:1),mx=rg;
+  return `<div class="bars">${R.map(r=>{const v=val(r);const w=v==null?0:Math.abs(v)/mx*sc,l=v<0?z-w:z,col=o.color?o.color(r,v):v<0?'var(--r)':'linear-gradient(90deg,var(--ac),var(--ac2))';
+    return `<div class="bar" data-go="${esc(r.name)}"><span>${esc(r.name.replace(/사옥$/,''))}</span><div class="tr">${neg?`<i class="zero" style="left:${z}%"></i>`:''}${o.base!=null?`<i class="base" style="left:${z+o.base/mx*sc}%"></i>`:''}<i class="fl" style="left:${l}%;width:${w}%;background:${col}"></i></div><b class="${v<0?'neg':''}">${v==null?'-':fmt(v)}</b></div>`}).join('')}</div>`}
+const sigCol=r=>({r:'var(--r)',y:'var(--y)',t:'var(--t)'}[r.k]||'linear-gradient(90deg,var(--ac),var(--ac2))');
+function ov(){const R=rows(),b=base(S.y),T=k=>R.reduce((s,r)=>s+(r[k]||0),0),V=T('v'),A=T('acq');
+  const Rv=R.filter(r=>r.v&&r.totR!=null),Vt=Rv.reduce((s,r)=>s+r.v,0),tot=Vt?Rv.reduce((s,r)=>s+r.totR*r.v,0)/Vt:null;
+  const ok=r=>r.k==='g'?true:r.k==='y'||r.k==='r'?false:null,G=R.filter(r=>!IDC.has(r.name)),nOk=G.filter(r=>ok(r)===true).length,nNo=G.filter(r=>ok(r)===false).length;
+  const bTxt=bb=>bb?`운용 ${bb.a==null?'미입력':bb.a+'%'} · 예금 ${bb.d}% 중 큰 값`:'운용수익률 입력 필요';
+  const okTag=r=>IDC.has(r.name)?'<span class="mut">전산센터</span>':ok(r)==null?'-':ok(r)?`<b style="color:var(--ac)">충족</b>`:`<b style="color:var(--r)">미달</b>`;
+  return `${head(`${S.y}년 사옥 투자수익률 <span class="mut" style="font-size:.9rem;font-weight:600">· ${S.basis==='star'?'★ 당사환산':'☆ 실현'}</span>`,`투자수익률(임대+자본)이 기준선 이상이면 충족, 미만이면 미달 · 단위 억원`)}
+  <div class="kpis"><div class="kpi"><small>보유 사옥</small><b>${R.length}</b><span>자산가치 ${eok(V)}억 · 취득가 ${eok(A)}억</span></div>
+    <div class="kpi hl"><small>투자수익률 (전체)</small><b>${pc(tot)}</b><span>자산가치 가중 평균</span></div>
+    <div class="kpi"><small>${S.y} 기준선</small><b>${b?b.v.toFixed(2)+'%':'-'}</b><span>${bTxt(b)}</span></div>
+    <div class="kpi g"><small>기준 충족</small><b>${nOk}</b><span>투자수익률 ≥ 기준선</span></div>
+    <div class="kpi r"><small>기준 미달</small><b>${nNo}</b><span>전산센터 ${R.length-G.length}개 별도</span></div></div>
+  ${flowCard(R)}
+  <div class="grid2"><div class="card"><h3>전체 사옥 지도 <small>색 = ${S.y} 판정 · 누르면 상세</small></h3><div id="mapAll" class="map" style="height:460px"><div class="msg">지도 불러오는 중…</div></div><div class="legend"><span><i style="background:var(--r)"></i>매각 후보</span><span><i style="background:var(--ac)"></i>보유</span><span><i style="background:var(--t)"></i>전산센터</span></div></div>
+    <div class="card"><h3>투자수익률 vs 기준선 <small>노란 선 = 기준선 ${b?b.v.toFixed(2)+'%':''}</small></h3>${barList(R,r=>r.totR==null?null:r.totR*100,v=>v.toFixed(2)+'%',{base:b?b.v:null,color:sigCol})}</div></div>
+  <div class="card"><h3>연도별 투자수익률 <small>임대 + 자본 · 빨간 숫자 = 그 해 기준선 미달</small></h3><div class="tw"><table><thead><tr><th>사옥</th>${YRS().map(y=>{const bb=base(y);return `<th>${y}<br><small class="mut">기준 ${bb?bb.v.toFixed(2)+'%':'-'}</small></th>`}).join('')}<th>${S.y} 기준 대비</th><th>${S.y} 결과</th></tr></thead><tbody>
+  ${R.map(r=>`<tr class="click" data-go="${esc(r.name)}"><td><b>${esc(r.name)}</b></td>${YRS().map(y=>{const c=calc(y,r.name);const no=c&&c.totR!=null&&c.b&&!IDC.has(r.name)&&c.totR*100<c.b.v;return `<td class="${no?'neg':''}">${c&&c.totR!=null?pc(c.totR)+(c.est?'*':''):'-'}</td>`}).join('')}<td class="${cls(r.totR!=null&&r.b?r.totR*100-r.b.v:null)}">${r.totR!=null&&r.b?pp(r.totR*100-r.b.v):'-'}</td><td>${okTag(r)}</td></tr>`).join('')}</tbody></table></div>
+  <p class="note">기준선(해당 연도) = max(전년도 자산운용수익률, 해당 연도 정기예금이자율). * 결산·수익 자료가 없어 직전 연도 J열 사용. 전산센터(부평·천안)는 별도 판단.</p></div>`}
+function jd(){const R=rows(),b=base(S.y),m=meth(),buf=bufP(),Y3=[String(+S.y-2),String(+S.y-1),S.y].filter(y=>YRS().includes(y));
+  const gs=y=>{const x=base(y);return x?x.v.toFixed(2)+'%':'-'};
+  return `${head(`1차 · ${S.y}년 수익률 판단`,`${Y3.length}개년(${Y3.map(y=>y.slice(2)).join('·')}) 평균 투자수익률 vs 평균 기준선 · 기준선 = max(전년도 자산운용수익률, 당해 정기예금이자율) · 1차는 매각 결정이 아닌 스크리닝`)}
+  <div class="card"><div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center"><b style="font-size:.86rem">판정 산식</b><div class="seg">${Object.entries(METH).map(([k,t])=>`<button data-meth="${k}" class="${k===m?'on':''}">${t}</button>`).join('')}</div>
+    <b style="font-size:.86rem;margin-left:8px">관찰 범위</b><span>기준선 −<input class="in num" data-cfg="buf" value="${esc(DB.cfg.buf??'0.5')}" style="width:60px">%p 이내</span>${help(`<b>판정 산식</b><br>· 현행: 자본 = (가치 − 취득가) ÷ 보유년수 ÷ 당해 가치 · 소득 = J ÷ 당해 가치<br>· CAGR: 자본 = (당해 가치 ÷ 취득가)^(1/보유년수) − 1 · 소득 = J ÷ 당해 가치<br><b>판정</b>: 최근 3개년(없으면 있는 연도) 평균 투자수익률 − 평균 기준선 ≥ 0 보유, −관찰 범위 이내 관찰, 그 아래 매각 후보. 관찰·매각 후보는 2차 입지로.`)}</div></div>
+  <div class="kpis"><div class="kpi hl"><small>${S.y} 기준선</small><b>${b?b.v.toFixed(2)+'%':'-'}</b><span>${b?`${+S.y-1}년 운용 ${b.a==null?'미입력':b.a+'%'} · ${S.y}년 예금 ${b.d}% 중 큰 값`:'입력·설정에서 운용수익률을 넣어 주세요'}</span></div>
+  ${['r','y','g','t'].map(k=>`<div class="kpi ${k}"><small>${{r:'매각 후보',y:'관찰',g:'보유',t:'보유 트리거'}[k]}</small><b>${R.filter(r=>r.k===k).length}</b><span>${{r:`평균 기준선 −${buf}%p 미만`,y:`평균 기준선 −${buf}%p 이내`,g:'평균 기준선 이상',t:'전산센터 등 별도 판단'}[k]}</span></div>`).join('')}</div>
+  <div class="card"><h3>판정표 · ${METH[m]} <small>연도별 투자수익률(아래 작은 글씨 = 소득 + 자본) · 금액 억원</small></h3><div class="tw"><table><thead><tr><th>사옥</th><th>판정</th>${Y3.map(y=>`<th>${y}<br><small class="mut">기준 ${gs(y)}</small></th>`).join('')}<th>평균<br><small class="mut">투자수익률</small></th><th>평균<br><small class="mut">기준선</small></th><th>차이</th><th>자산가치</th><th>임대손익</th></tr></thead><tbody>
+  ${R.map(r=>`<tr class="click" data-go="${esc(r.name)}"><td><b>${esc(r.name)}</b></td><td>${sig(r)}</td>${Y3.map(y=>{const x=(r.avgL||[]).find(q=>q.y===y),c1=x&&calc1(y,r.name),q=c1&&c1[m];return `<td class="${x&&x.t*100<x.b?'neg':''}" title="${q?`소득 ${pc(q.rent)} + 자본 ${pc(q.cap)}`:''}">${x?pc(x.t):'-'}${q?`<div class="mut" style="font-size:.66rem;font-weight:500">${pc(q.rent)} + ${pc(q.cap)}</div>`:''}</td>`}).join('')}<td><b>${pc(r.avgT)}</b></td><td class="mut">${r.avgB!=null?r.avgB.toFixed(2)+'%':'-'}</td><td class="${cls(r.gp)}">${pp(r.gp)}</td><td>${eok(r.v)}</td><td>${eok(r.J)}${r.est?'*':''}</td></tr>`).join('')}</tbody></table></div>${estNote(R)}
+  <p class="note">빨간 숫자 = 그 해 기준선 미달. 전산센터(부평·천안)는 보유 트리거로 따로 봅니다.</p></div>
+  ${sellCard(R)}`}
+function sellCard(R){const T=R.filter(r=>!IDC.has(r.name)),ar=aumOf(+S.y-1);
+  return `<div class="card"><h3>보유 vs 매각 연간 수익 · ${S.y}년 <small>백만원 · 당사 사용분은 임대 기준가 환산</small></h3>
+  <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:8px;font-size:.84rem"><span>법인세율 <input class="in num" data-cfg="taxRate" value="${esc(DB.cfg.taxRate??'27.5')}" style="width:60px">%</span><span>매각비용 <input class="in num" data-cfg="sellCost" value="${esc(DB.cfg.sellCost??'1.0')}" style="width:56px">%</span><span>운용수익률(${+S.y-1}년) <b>${ar!=null?ar+'%':'미입력'}</b></span>${help(`<b>보유 시 연간 수익</b> = 임대손익(★ 갑지 J, 당사 사용분 환산임대료 포함)<br><b>매각 시 연간 수익</b> = (자산가치 − 법인세 − 매각비용) × 전년도 자산운용수익률<br>· 매각 후 내야 할 당사 임차비용은 보유 쪽에 환산임대료로 이미 들어 있어 매각 쪽에서 다시 빼지 않음 (양쪽에 넣으면 같은 금액이 두 번 반영). 현금 기준으로 보면 보유 = J★ − 임차비용, 매각 = 운용수익 − 임차비용이고 차이는 같음<br>· 법인세 = (자산가치 − 세무상 장부가액) × 법인세율 (기본 27.5% = 법인세 25% + 지방소득세, 2026 귀속부터)<br>· 당사 사용분 임차비용 = 결산 엑셀 「수익내역(당사환산)」 연간 합계 (사용면적 × 임대 기준가, 보증금이자·임대료·관리비)<br>· 세무상 장부가액: 비워 두면 <b>토지 취득가 + 건물 취득가 × (1 − 보유년수 ÷ 40년)</b>으로 추정 (세법 기준내용연수 철근콘크리트 40년, 정액법). 과거 자산재평가 등으로 세무상 금액이 다를 수 있어 세무팀 확인 후 입력 권장`)}</div>
+  <div class="tw"><table><thead><tr><th>사옥</th><th>자산가치</th><th>세무상 장부가<br><small class="mut">억원 입력</small></th><th>법인세</th><th>매각비용</th><th>순매각대금</th><th>매각 시 수익<br><small class="mut">운용수익</small></th><th>보유 시 수익<br><small class="mut">J★</small></th><th>보유 − 매각</th><th>참고: 당사 임차비용<br><small class="mut">J★에 포함</small></th></tr></thead><tbody>
+  ${T.map(r=>{const x=sellCalc(r);if(!x)return '';const f=v=>v==null?'-':Math.round(v).toLocaleString('ko-KR');return `<tr><td><b>${esc(r.name)}</b></td><td>${f(x.v)}</td><td><input class="in num" data-tb="${esc(r.name)}" value="${esc((DB.cfg.taxBook||{})[r.name]??'')}" placeholder="${eok(x.tb)}" style="width:70px"><div class="mut" style="font-size:.66rem">${x.tbSrc}</div></td><td>${f(x.tax)}</td><td>${f(x.cost)}</td><td>${f(x.net)}</td><td><b>${f(x.sell)}</b></td><td><b>${f(x.hold)}</b></td><td class="${cls(x.diff)}"><b>${x.diff==null?'-':(x.diff>0?'+':'')+f(x.diff)}</b><div style="font-size:.68rem">${x.diff==null?'':x.diff>=0?'보유 유리':'매각 유리'}</div></td><td class="mut">${f(x.rent)}${x.rentY&&x.rentY!==S.y?`<div style="font-size:.66rem">${x.rentY}년 결산</div>`:''}</td></tr>`}).join('')}</tbody></table></div>
+  <p class="note">J★ = 외부 임대수익 + 당사 사용분 환산임대료 − 운영비(★ 갑지 J열). 당사 임차비용이 비어 있으면 결산 엑셀을 다시 넣어 주세요(「수익내역(당사환산)」 시트). 전산센터는 제외.</p></div>`}
+
+/* ---------- 판단 흐름: 1차 수익률 → 2차 입지 → 3차 개선 → 4차 영업·최종 ---------- */
+const SG=k=>{DB.cfg[k]=DB.cfg[k]||{};return DB.cfg[k]};
+const s1ok=r=>r.k==='g'?true:r.k==='y'||r.k==='r'?false:null;
+function s2(nm){const m=(SG('st2')[nm]||{}).g;if(m)return{g:m,src:'직접 판단'};const v=locEval(nm).v;if(!v)return{g:'',src:'자료 없음'};return{g:v.k==='g'?'좋음':v.k==='r'?'나쁨':'보통',src:'자동'}}
+function s3(r){const o=SG('st3')[r.name]||{},cut=num(o.cut)||0,rev=num(o.rev)||0,add=cut+rev;const after=r.v&&r.avgT!=null?r.avgT+add/r.v:null;
+  const need=r.avgB!=null&&r.avgT!=null&&r.v?Math.max(0,(r.avgB/100-r.avgT)*r.v):null;return{cut,rev,add,after,ok:after!=null&&r.avgB!=null?after*100>=r.avgB:null,need,memo:o.memo||''}}
+function flow(r){if(IDC.has(r.name))return{done:1,sug:'보유',why:'전산센터(보유 트리거)',k:'t'};
+  const a=s1ok(r);if(a==null)return{sug:'-',why:'기준 미입력',k:''};if(a)return{done:1,sug:'보유',why:'1차 수익률 충족',k:'g'};
+  const L=s2(r.name),c=s3(r);if(c.ok)return{sug:'보유(개선)',why:`3차 개선 후 ${pc(c.after)} 충족${L.g==='나쁨'?' · 입지 나쁨 주의':''}`,k:'g'};
+  const o=SG('st4')[r.name]||{};if(o.need==='예'&&o.alt==='없음')return{sug:'보유(영업 거점)',why:'영업 거점 필요 · 옮길 곳 없음',k:'y'};
+  if(o.need==='예'&&o.alt!=='있음')return{sug:'검토 중',why:'영업 거점 필요 · 대체지 확인 필요',k:'y'};
+  return{sug:'매각 추진',why:`수익률 미달${L.g?` · 입지 ${L.g}`:''}${c.add?' · 개선해도 미달':''}`,k:'r'}}
+const fdec=r=>{const d=(SG('st4')[r.name]||{}).dec;return d||flow(r).sug};
+const stag=(t,k)=>`<span class="sig ${k||''}"><i></i>${esc(t)}</span>`;
+const stIn=(st,nm,f,v,ph,w)=>`<input class="in${w?'':' num'}" data-st="${st}|${esc(nm)}|${f}" value="${esc(v??'')}" placeholder="${esc(ph||'')}"${w?` style="min-width:${w}px"`:''}>`;
+const stSel=(st,nm,f,v,opts)=>`<select class="in" data-st="${st}|${esc(nm)}|${f}">${opts.map(o=>`<option value="${esc(o[0])}" ${String(v||'')===o[0]?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`;
+function flowCard(R){const G=R.filter(r=>!IDC.has(r.name)),f1=G.filter(r=>s1ok(r)===false),f3=f1.filter(r=>!s3(r).ok),f4=R.filter(r=>/매각/.test(fdec(r)));
+  const step=(n,t,c,sub,tab)=>`<button class="fstep" data-tab="${tab}"><small>${n}</small><b>${c}</b><span>${t}</span><em>${sub}</em></button>`;
+  return `<div class="card"><h3>판단 흐름 <small>${S.y}년 기준 · 단계를 누르면 해당 화면으로</small></h3><div class="flow">
+    ${step('1차 수익률','기준 미달',f1.length,`${G.length}개 중 · 전산센터 ${R.length-G.length}개 별도`,'jd')}<i>→</i>
+    ${step('2차 입지','입지 나쁨',f1.filter(r=>s2(r.name).g==='나쁨').length,`미달 ${f1.length}개의 입지 확인`,'loc')}<i>→</i>
+    ${step('3차 개선','개선해도 미달',f3.length,`비용절감·수익개선 반영`,'imp')}<i>→</i>
+    ${step('4차 최종','매각 추진',f4.length,`영업 거점·이전지 확인 후`,'fin')}</div>
+  <div class="tw"><table><thead><tr><th>사옥</th><th>1차 수익률</th><th>2차 입지</th><th>3차 개선 후</th><th>4차 영업 거점</th><th>최종</th></tr></thead><tbody>
+  ${R.map(r=>{const a=IDC.has(r.name)?null:s1ok(r),L=s2(r.name),c=s3(r),o=SG('st4')[r.name]||{},F=flow(r),d=fdec(r),dk=/매각/.test(d)?'r':/검토|보류/.test(d)?'y':'g';
+    return `<tr class="click" data-go="${esc(r.name)}"><td><b>${esc(r.name)}</b></td><td>${IDC.has(r.name)?'<span class="mut">전산센터</span>':a==null?'-':`${pc(r.totR)} ${a?stag('충족','g'):stag('미달','r')}`}</td><td>${a===false?(L.g?stag(L.g,L.g==='좋음'?'g':L.g==='나쁨'?'r':'y'):'<span class="mut">미확인</span>'):'<span class="mut">-</span>'}</td><td>${a===false?(c.add?`${pc(c.after)} ${c.ok?stag('충족','g'):stag('미달','r')}`:'<span class="mut">미입력</span>'):'<span class="mut">-</span>'}</td><td>${a===false&&!c.ok?(o.need?`${esc(o.need==='예'?'거점 필요':'불필요')}${o.alt?' · 대체지 '+esc(o.alt):''}`:'<span class="mut">미확인</span>'):'<span class="mut">-</span>'}</td><td>${stag(d,dk)}${(SG('st4')[r.name]||{}).dec?'':`<small class="mut"> 제안</small>`}</td></tr>`}).join('')}</tbody></table></div></div>`}
+function stage2Card(R){const T=R.filter(r=>!IDC.has(r.name)&&(S.allS||s1ok(r)===false));
+  return `<div class="card"><h3>2차 · 입지 판단 <small>1차 미달 사옥 ${R.filter(r=>!IDC.has(r.name)&&s1ok(r)===false).length}개 · 아래 지도·통계를 보고 판단을 고르세요(비우면 자동 평가)</small><span class="sp"></span><button class="btn" data-newsall ${Object.keys(NW.busy).length?'disabled':''}>${Object.keys(NW.busy).length?'⏳ 뉴스 조사 중…':'🔎 전 사옥 개발계획 뉴스 조사'}</button><label class="note" style="cursor:pointer"><input type="checkbox" data-alls ${S.allS?'checked':''}> 전체 사옥 보기</label></h3>
+  <div class="tw"><table><thead><tr><th>사옥</th><th>평균 투자수익률</th><th>자동 평가</th><th>입지 판단</th><th style="text-align:left">근거 메모</th></tr></thead><tbody>
+  ${T.map(r=>{const v=locEval(r.name).v,o=SG('st2')[r.name]||{};return `<tr><td><b class="click" data-sel="${esc(r.name)}" style="cursor:pointer">${esc(r.name)}</b></td><td>${pc(r.avgT)}</td><td>${v?stag(v.t.replace(/ \(.*\)/,'')+' '+v.sc+'점',v.k):'<span class="mut">사옥을 눌러 자료 불러오기</span>'}</td><td>${stSel('st2',r.name,'g',o.g,[['','자동'],['좋음','좋음'],['보통','보통'],['나쁨','나쁨']])}</td><td style="text-align:left">${stIn('st2',r.name,'memo',o.memo,'예) 역세권, 상권 나쁨, 타사 밀집 등',260)}</td></tr>`}).join('')||'<tr><td colspan="5" class="mut">1차 미달 사옥이 없습니다.</td></tr>'}</tbody></table></div></div>`}
+function imp(){const R=rows(),T=R.filter(r=>!IDC.has(r.name)&&(S.allS||s1ok(r)===false)),b=base(S.y);
+  return `${head(`3차 · 개선으로 투자수익률을 높일 수 있는가`,`비용절감·수익개선(연간 금액)을 넣으면 개선 후 투자수익률을 ${S.y}년 기준선 ${b?b.v.toFixed(2)+'%':'-'}과 다시 비교합니다 · 금액 단위 백만원`)}
+  <div class="card"><h3>개선안 <small>필요 개선액 = 기준선까지 부족한 수익률 × 자산가치</small><span class="sp"></span><label class="note" style="cursor:pointer"><input type="checkbox" data-alls ${S.allS?'checked':''}> 전체 사옥 보기</label></h3>
+  <div class="tw"><table><thead><tr><th>사옥</th><th>2차 입지</th><th>현재 투자수익률</th><th>기준 대비</th><th>필요 개선액</th><th style="text-align:left">HI-TAMS 근거 <small class="mut">연간 백만원</small></th><th>비용절감</th><th>수익개선</th><th style="text-align:left">개선 내용</th><th>개선 후</th><th>결과</th></tr></thead><tbody>
+  ${T.map(r=>{const c=s3(r),o=SG('st3')[r.name]||{},L=s2(r.name);return `<tr><td><b>${esc(r.name)}</b></td><td>${L.g?stag(L.g,L.g==='좋음'?'g':L.g==='나쁨'?'r':'y'):'<span class="mut">-</span>'}</td><td>${pc(r.totR)}</td><td class="${cls(r.gp)}">${pp(r.gp)}</td><td>${c.need!=null?Math.round(c.need).toLocaleString('ko-KR'):'-'}</td><td style="text-align:left">${htEvid(r)}</td><td>${stIn('st3',r.name,'cut',o.cut,'0')}</td><td>${stIn('st3',r.name,'rev',o.rev,'0')}</td><td style="text-align:left">${stIn('st3',r.name,'memo',o.memo,'예) 경비 무인화, 공실 임대, 관리비 현실화',260)}</td><td><b>${c.add?pc(c.after):'-'}</b></td><td>${c.add?(c.ok?stag('충족 → 보유','g'):stag('미달 → 4차','r')):'<span class="mut">미입력</span>'}</td></tr>`}).join('')||'<tr><td colspan="11" class="mut">1차 미달 사옥이 없습니다.</td></tr>'}</tbody></table></div>
+  <p class="note">HI-TAMS 근거: 공실 임대 = 공실 면적(연면적 × 공실률) × (평당 임대료 + 평당 보증금 × 운용수익률 ÷ 12) × 12 · [제안 넣기]를 누르면 이 금액이 '수익개선'에 들어갑니다 · 기준가 대비 차이는 관계사·전세형 계약 등이 섞여 있어 참고만 표시</p>
+  <p class="note">개선 후 투자수익률 = 현재 투자수익률 + (비용절감 + 수익개선) ÷ 자산가치. 예) 경비·미화 인력 절감, 공실 임대, 임대료·관리비 조정, 에너지 절감 등.</p></div>`}
+function fin(){const R=rows(),T=R.filter(r=>S.allS||(!IDC.has(r.name)&&s1ok(r)===false&&!s3(r).ok));
+  return `${head(`4차 · 영업 거점·이전지 확인 후 최종 결정`,`개선해도 기준에 못 미치는 사옥의 영업적 필요성과 옮길 곳을 확인합니다`)}
+  <div class="card"><h3>최종 결정 <small>결정을 비워 두면 제안을 따릅니다</small><span class="sp"></span><label class="note" style="cursor:pointer"><input type="checkbox" data-alls ${S.allS?'checked':''}> 전체 사옥 보기</label></h3>
+  <div class="tw"><table><thead><tr><th>사옥</th><th>1차</th><th>2차 입지</th><th>3차 개선 후</th><th>영업 거점 필요</th><th>옮길 곳</th><th style="text-align:left">확인 내용</th><th>제안</th><th>최종 결정</th></tr></thead><tbody>
+  ${T.map(r=>{const c=s3(r),L=s2(r.name),o=SG('st4')[r.name]||{},F=flow(r);return `<tr><td><b>${esc(r.name)}</b></td><td>${pc(r.totR)}</td><td>${L.g?stag(L.g,L.g==='좋음'?'g':L.g==='나쁨'?'r':'y'):'<span class="mut">-</span>'}</td><td>${c.add?pc(c.after):'<span class="mut">-</span>'}</td><td>${stSel('st4',r.name,'need',o.need,[['','-'],['예','예'],['아니오','아니오']])}</td><td>${stSel('st4',r.name,'alt',o.alt,[['','-'],['있음','있음'],['없음','없음']])}</td><td style="text-align:left">${stIn('st4',r.name,'memo',o.memo,'예) 지역본부 소재, 인근 임차 가능 빌딩 등',240)}</td><td>${stag(F.sug,F.k)}<div class="mut" style="font-size:.7rem">${esc(F.why)}</div></td><td>${stSel('st4',r.name,'dec',o.dec,[['','제안 따름'],['보유','보유'],['보유(개선)','보유(개선)'],['보유(영업 거점)','보유(영업 거점)'],['매각 추진','매각 추진'],['보류','보류']])}</td></tr>`}).join('')||'<tr><td colspan="9" class="mut">4차로 넘어온 사옥이 없습니다.</td></tr>'}</tbody></table></div>
+  <p class="note">제안: 영업 거점이 필요하고 옮길 곳이 없으면 보유(영업 거점), 거점이 필요하지만 대체지가 미확인이면 검토 중, 그 외에는 매각 추진.</p></div>`}
+function dt(){const R=rows();if(!S.sel||!R.find(r=>r.name===S.sel))S.sel=(R[0]||{}).name;const r=R.find(x=>x.name===S.sel);if(!r)return '';const d=det(r.name),L=locEval(r.name);
+  return `<div class="det">${blist(R,x=>pc(x.rentR,1))}<div style="display:grid;gap:18px;min-width:0">
+  <div style="display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap"><div><h2>${esc(r.name)}</h2><div class="sub">${esc((SEED[r.name]||[])[3]||'')} · 보유 ${(+r.yrs).toFixed(r.yrs%1?1:0)}년</div></div>${sig(r)}<span class="sp"></span><span class="chip">임대수익률 <b>${pc(r.rentR)}</b></span><span class="chip">자본수익률 <b>${pc(r.capR)}</b></span>${L.v?`<span class="chip">입지 <b>${L.v.t}</b></span>`:''}</div>
+  <div class="dgrid"><div class="card"><h3>자산가치 <small>억원</small></h3><div class="kv"><span>최초 취득가</span><b>${eok(r.acq)}</b>${YRS().map(y=>{const vv=value(y,r.name);return `<span>${y} 자산가치</span><b>${eok(vv.v)} <span class="mut">(${esc(vv.src)})</span></b>`}).join('')}<span>${S.y} 자본수익률(연평균)</span><b class="${cls(r.capR)}">${pc(r.capR)}</b></div>${r.v!=null&&r.v<r.acq?'<p class="note" style="color:var(--r)">⚠ 자산가치가 최초 취득가보다 낮습니다.</p>':''}</div>
+    <div class="card"><h3>임대 <small>억원 · ${d?'임대수익률 시트':'갑지'}</small></h3><div class="kv"><span>임대손익 (J)</span><b class="${cls(r.J)}">${eok(r.J)}${r.est?'*':''}</b><span>임대수익률</span><b>${pc(r.rentR)}</b><span>기준선 대비</span><b class="${cls(r.gp)}">${pp(r.gp)}</b>${d?`<span>임대료 손익</span><b class="${cls(d.rentNet)}">${eok(d.rentNet)}</b><span>관리비 손익</span><b class="${cls(d.mgNet)}">${eok(d.mgNet)}</b>`:''}</div>${d&&d.mgNet<0?'<p class="note" style="color:var(--y)">관리비 적자: 관리비 수입보다 운영비 지출이 큽니다.</p>':''}</div>
+    <div class="card"><h3>연도별</h3><div class="tw"><table><thead><tr><th>연도</th><th>자산가치</th><th>임대손익</th><th>임대수익률</th><th>판정</th></tr></thead><tbody>${YRS().map(y=>{const c=calc(y,r.name);return c?`<tr><td>${y}</td><td>${eok(c.v)}</td><td>${eok(c.J)}${c.est?'*':''}</td><td><b>${pc(c.rentR)}</b></td><td>${sig(c)}</td></tr>`:''}).join('')}</tbody></table></div></div></div>
+  ${opsCard(r.name)}
+  <div class="grid2"><div class="card"><h3>위치</h3><div id="mapOne" class="map"><div class="msg">지도 불러오는 중…</div></div></div><div class="card"><h3>입지 요약 <small>자세한 건 입지 탭</small></h3>${locCard(r.name,true)}</div></div></div></div>`}
+function blist(R,lab){return `<div class="blist">${R.map(x=>`<button class="${x.k} ${x.name===S.sel?'on':''}" data-sel="${esc(x.name)}"><i></i>${esc(x.name)}<span>${lab(x)}</span></button>`).join('')}</div>`}
+function kfBar(nm){const cs=compSummary(nm),cnt=k=>cs?cs.L.filter(x=>x.co!==OWN&&kShowCnt(x)&&x.kind===k).length+(k==='사옥'?ssNear(nm).length:0):null,all=['사옥','지점','대리점'].every(k=>S.kf[k]),none=['사옥','지점','대리점'].every(k=>!S.kf[k]);
+  const ch=(k,ic,lab)=>`<button class="kfc ${S.kf[k]?'on':''}" data-kf="${k}">${ic}<span>${lab}</span>${cnt(k)!=null?`<em>${cnt(k)}</em>`:''}</button>`;
+  return `<div class="kfbar"><span class="kfl">타사 표시</span>${ch('사옥','<i class="ki ks">🏢</i>','사옥')}${ch('지점','<i class="ki kb"></i>','임차사무실')}${ch('대리점','<i class="ki kd"></i>','대리점')}<span class="kfs"></span><span class="kfab"><button class="kfa ${all?'on':''}" data-kf="all">전체</button><button class="kfa ${none?'on':''}" data-kf="none">모두 숨기기</button></span><span class="kfn">${CP.busy[nm]?'⏳ 타사 위치 검색 중…':CP.err[nm]?`⚠️ 타사 검색 실패(${esc(CP.err[nm])}) · [다시 불러오기]`:cs?(cs.seoul?'서울 전역 · ':'반경 20km · ')+'당사 지점은 임차사무실에 포함':'당사 지점은 임차사무실에 포함'}</span></div>`}
+function extraCard(nm){const ld=DB.cache['ld:'+nm],rt=DB.cache['rt:'+nm],eMsg=(e,svc)=>e==='nokey'?`<p class="note">${svc} 인증키가 아직 없습니다. 중계 스크립트에 키를 넣고 새 버전으로 배포해 주세요.</p>`:`<p class="note">${svc} 조회 실패 (${esc(e)})</p>`;
+  const won=v=>v>=1e8?(v/1e8).toFixed(v>=1e10?0:1)+'억원':Math.round(v/1e4).toLocaleString('ko-KR')+'만원';
+  const tr=ld&&lpTrend(ld.hist);
+  return `<h4>토지 (브이월드)</h4>${ld&&tr?`<div class="lpbox"><div class="lphd"><b>개별공시지가 추이</b><span>${tr.last.y}년 <b>${tr.last.p.toLocaleString('ko-KR')}원/㎡</b></span></div>${lpChart(ld.hist)}<div class="lpst"><span>전년 대비 <b class="${cls(tr.yoy)}">${tr.yoy==null?'-':(tr.yoy>0?'+':'')+tr.yoy.toFixed(1)+'%'}</b></span><span>5년 연평균 <b class="${cls(tr.c5)}">${tr.c5==null?'-':(tr.c5>0?'+':'')+tr.c5.toFixed(1)+'%'}</b></span><span>10년 연평균 <b class="${cls(tr.c10)}">${tr.c10==null?'-':(tr.c10>0?'+':'')+tr.c10.toFixed(1)+'%'}</b></span><span class="mut">${tr.first.y}~${tr.last.y} · ${ld.hist.length}개년</span></div></div>`:''}${ld&&ld.ch?`<div class="kv"><span>용도지역</span><b>${esc(ld.ch.zone||'-')}${ld.ch.zone2&&ld.ch.zone2!=='지정되지않음'?' · '+esc(ld.ch.zone2):''}</b><span>토지면적</span><b>${ld.ch.area?ld.ch.area.toLocaleString('ko-KR')+'㎡':'-'}</b><span>이용상황 · 도로</span><b>${esc([ld.ch.use,ld.ch.road].filter(Boolean).join(' · ')||'-')}</b></div>${(ld.uses||[]).length?`<p class="note">지역·지구: ${ld.uses.map(u=>esc(u.nm)+(u.at&&u.at!=='포함'?`(${esc(u.at)})`:'')).join(', ')}</p>`:''}<p class="note">PNU ${esc(ld.pnu||'')} · ${esc(ld.addr||'')}</p>`:LD.busy[nm]?'<p class="note">토지 정보 불러오는 중…</p>':LD.err[nm]?eMsg(LD.err[nm],'브이월드'):''}
+  ${bldCard(nm)}
+  <h4>거래 유동성 (국토부 실거래가)</h4>${rt?`<div class="kv"><span>최근 12개월 시군구 상업·업무용 매매</span><b>${rt.n}건 · ${won(rt.sum*1e4)}</b>${rt.med?`<span>건물면적당 중위 거래가</span><b>${Math.round(rt.med/1e4).toLocaleString('ko-KR')}만원/㎡</b>`:''}${rt.umd?`<span>같은 동(${esc(rt.umd)}) 거래</span><b>${rt.nNear}건</b>`:''}</div>${rt.top&&rt.top.length?`<p class="note">큰 거래: ${rt.top.slice(0,3).map(x=>`${esc(x.umd)} ${esc(x.use||x.typ||'')} ${won(x.amt*1e4)} (${x.y}.${x.m})`).join(' · ')}</p>`:''}`:RT.busy[nm]?'<p class="note">실거래 자료 불러오는 중… (12개월)</p>':RT.err[nm]?eMsg(RT.err[nm],'공공데이터포털'):''}
+  <h4>추가 요소 <small class="mut" style="font-weight:500">자동 값이 있으면 사용 · 고르면 직접 판단 우선</small></h4><div class="tw"><table><tbody>${LF.map(([k,lab,ph])=>{const m=lfGet(nm,k);const au=lfAuto(nm,k);return `<tr><td style="text-align:left;white-space:nowrap"><b>${lab}</b></td><td><select class="in" data-lf="${esc(nm)}|${k}|g">${[['',au?`자동: ${au.g}`:'-'],['상','상'],['중','중'],['하','하']].map(o=>`<option value="${o[0]}" ${m.g===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></td><td style="text-align:left;width:100%"><input class="in" data-lf="${esc(nm)}|${k}|memo" value="${esc(m.memo||'')}" placeholder="${esc(au?au.t:ph)}" style="width:100%"></td></tr>`}).join('')}</tbody></table></div><p class="note">비워 두면 자동 값(회색)으로 판단합니다. 개발계획 기본값은 공개 보도·지자체 고시 조사('26.12) 기준입니다.</p>${newsBox(nm)}`}
+function locCard(nm,brief){const st=DB.cache['st:'+nm],nb=DB.cache['nb:'+nm],L=locEval(nm),ct=ctB(nm),comps=(ct&&ct.comps)||[];
+  if(!st&&!ST.busy[nm]&&!ST.err[nm])setTimeout(()=>loadStats(nm),0);{const R=OV.re||(OV.re={});if((!nb||(!(nb.bus||[]).length&&!R[nm]))&&!OV.busy[nm]&&!OV.err[nm]){R[nm]=1;setTimeout(()=>loadNear(nm),0)}}if((!DB.cache['cp:'+nm]||DB.cache['cp:'+nm].v!==6)&&!CP.busy[nm]&&!CP.err[nm])setTimeout(()=>loadComp(nm),0);if(!brief){if((!DB.cache['ld:'+nm]||!DB.cache['ld:'+nm].hist)&&!LD.busy[nm]&&!LD.err[nm])setTimeout(()=>loadLand(nm),0);if(!DB.cache['rt:'+nm]&&!RT.busy[nm]&&!RT.err[nm]&&!LD.busy[nm])setTimeout(()=>loadRtms(nm),0);{const ld=DB.cache['ld:'+nm],bd=DB.cache['bd:'+nm];const RB=BD.re||(BD.re={});if(ld&&ld.pnu&&(!bd||bd.pnu!==ld.pnu||(!bd.flr&&!RB[nm]))&&!BD.busy[nm]&&!BD.err[nm]){RB[nm]=1;setTimeout(()=>loadBld(nm),0)}}}
+  const gc=g=>g==='상'?'pos':g==='하'?'neg':'';const ch=(n,o)=>o?`<span class="${n<o?'neg':'pos'}">${n>=o?'+':''}${((n/o-1)*100).toFixed(1)}%</span>`:'';
+  const pts=g=>g==='상'?2:g==='중'?1:g==='하'?0:null,gp=L.F.reduce((s,f)=>s+pts(f.g),0);
+  let h=`<h4 style="margin-top:0">입지 ${help(HELP_LOC)}</h4>`+(L.v?`<div class="verdict ${L.v.k}">${L.v.t} <small style="font-size:.8rem;opacity:.8">${L.v.sc}점</small></div>`:'')+`<div class="tw"><table class="ltab"><thead><tr><th>항목</th><th>기준</th><th>실제</th><th>등급</th><th>점수</th></tr></thead><tbody>${L.R.map(r=>`<tr class="${r.g?'':'mut'}"><td><b>${esc(r.k)}</b>${r.man?'<small class="mut"> 직접</small>':''}</td><td class="lcrit">${esc(r.crit)}</td><td class="lval">${r.g?esc(r.v):`<span class="mut">${esc(r.st)}</span>`}</td><td>${r.g?`<span class="${gc(r.g)}"><b>${r.g}</b></span>`:'-'}</td><td>${r.g?pts(r.g)+' / 2':'<span class="mut">제외</span>'}</td></tr>`).join('')}</tbody><tfoot><tr class="tot"><td colspan="3">합계 (${L.F.length}개 항목 반영${L.R.length>L.F.length?` · ${L.R.length-L.F.length}개 자료 없음 제외`:''})</td><td></td><td><b>${gp} / ${L.F.length*2}</b>${L.sc!=null?`<div class="mut" style="font-size:.7rem">= ${L.sc}점</div>`:''}</td></tr></tfoot></table></div><p class="note">65점 이상 입지 좋음 · 40점 미만 입지 나쁨 · 그 외 보통. 자료가 없는 항목은 점수에서 빠지며, 불러오면 자동으로 다시 계산됩니다.</p>`;
+  if(brief===true)return h;
+  if(brief==='R')return `<h4 style="margin-top:0">상권 ${help(HELP_MKT)}</h4>${mktCard(nm)}
+  ${extraCard(nm)}`;
+  h+=`<h4>인구</h4>${st&&st.sgg?`<div class="kv">${st.sido?`<span>${esc(st.sido.nm)}</span><b>${st.sido.pop.toLocaleString('ko-KR')}명 ${ch(st.sido.pop,st.sido.p5)}</b>`:''}<span>${esc(st.sgg.nm)}</span><b>${st.sgg.pop.toLocaleString('ko-KR')}명 ${ch(st.sgg.pop,st.sgg.p5)}</b></div><p class="note">주민등록인구 · ${String(st.sgg.prd).replace(/^(\d{4})(\d{2})$/,'$1.$2')} 기준 · 증감은 5년 전 대비 (KOSIS)</p>`:ST.busy[nm]?'<p class="note">불러오는 중…</p>':`<p class="note">${ST.err[nm]==='noproxy'?'통계청 중계 주소가 없습니다(데이터 입력에서 넣거나 CTRL Tower에서 설정).':'통계청 조회 실패'}</p>`}
+  <h4>소득 (GRDP, 명목)</h4>${st&&(st.gSido||st.gSgg)?`<div class="kv">${st.gSido?`<span>${esc((SIDO[(SEED[nm]||['','',''])[2].slice(0,2)]||[''])[0])} (${st.gSido.prd})</span><b>${Math.round(st.gSido.v).toLocaleString('ko-KR')}조원 ${ch(st.gSido.v,st.gSido.pv)}</b>${st.sido?`<span>1인당 GRDP</span><b>${(st.gSido.v*1e12/st.sido.pop/1e6).toFixed(1)}백만원</b>`:''}`:''}${st.gSgg?`<span>${esc(st.sgg.nm)} (${st.gSgg.prd})</span><b>${st.gSgg.v.toFixed(1)}조원 ${ch(st.gSgg.v,st.gSgg.pv)}</b>`:''}</div><p class="note">증감은 전년 대비 · 시군구 GRDP는 시도별 작성 통계</p>`:'<p class="note">-</p>'}
+  <h4>교통</h4>${nb?`<div class="kv">${nb.sub.map(s=>`<span>🚇 ${esc(s.n)}</span><b>${Math.round(s.d)}m${s.line?` <span class="mut">${esc(s.line)}</span>`:''}</b>`).join('')||'<span>지하철</span><b>1.2km 안 없음</b>'}</div><div class="kv" style="margin-top:6px">${nb.bus.slice(0,5).map(s=>`<span>🚌 ${esc(s.n||'(이름 없음)')}</span><b>${Math.round(s.d)}m</b>`).join('')||'<span>버스</span><b>450m 안 없음</b>'}</div><p class="note">버스정류장 200m 안 ${nb.bus.filter(b=>b.d<=200).length}곳 · 거리는 직선거리 · 지하철 카카오 · 버스 ${({tago:'국토부 TAGO',gbis:'경기도 버스정보',seoul:'서울시 버스정보',osm:'OpenStreetMap',kakao:'카카오'})[nb.busSrc]||'조회 실패'}${nb.busErr&&nb.busErr.length?` <span class="neg">(${esc(nb.busErr.join(' / '))})</span>`:''}</p>`:OV.busy[nm]?'<p class="note">불러오는 중…</p>':`<p class="note">${OV.err[nm]?'주변 교통 정보를 불러오지 못했습니다(회사망에서 overpass-api.de 차단 여부 확인).':'-'}</p>`}
+  <h4>동종타사 (손해보험사)</h4>${(()=>{const cs=compSummary(nm);if(!cs){return CP.busy[nm]?'<p class="note">타사 위치 검색 중…</p>':CP.err[nm]==='nokey'?'<p class="note">카카오 키가 아직 없습니다. 중계 스크립트의 KAKAO_REST_KEY에 카카오 REST API 키를 넣고 새 버전으로 배포해 주세요.</p>':CP.err[nm]==='noproxy'?'<p class="note">통계청 중계 주소가 필요합니다.</p>':CP.err[nm]?`<p class="note">타사 위치를 불러오지 못했습니다 (${esc(CP.err[nm])}).</p>`:''}
+    return `<div class="kv">${!cs.seoul&&cs.own.length?`<span>당사 지점 (20km)</span><b style="color:#ff7a1a">사옥 ${cs.own.filter(x=>x.kind==='사옥').length} · 임차사무실 ${cs.own.filter(x=>x.kind==='지점').length}곳</b>`:''}${cs.seoul?`<span>서울 전역</span><b><span style="color:#ff7a1a">당사 사옥 ${cs.own.filter(x=>x.kind==='사옥').length} · 임차사무실 ${cs.own.filter(x=>x.kind==='지점').length}곳</span> · 타사 사옥 ${cs.L.filter(x=>x.kind==='사옥'&&x.co!==OWN).length} · 임차사무실 ${cs.L.filter(x=>x.kind==='지점'&&x.co!==OWN).length}곳${!S.kf.대리점?'':` · 타사 대리점 ${cs.L.filter(x=>x.kind==='대리점'&&x.co!==OWN).length}곳`}</b>`:''}<span><b style="color:var(--ink)">지점</b> 1km / 3km / 10km 안</span><b>${cs.n1} / ${cs.n3} / ${cs.n10}곳</b><span class="mut">대리점 1km / 3km / 10km 안</span><b class="mut">${cs.a1} / ${cs.a3} / ${cs.a10}곳</b>${cs.cen?`<span>타사 지점 밀집 중심</span><b>사옥에서 ${cs.cen.dir}쪽 ${(cs.cen.d/1000).toFixed(1)}km</b>`:''}</div>
+    <div class="kv" style="margin-top:6px">${cs.by.map(b=>`<span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${b.col};margin-right:6px"></i>${esc(b.co)} 지점 ${b.n}곳${b.ns?` (사옥 ${b.ns})`:''} <span class="mut">· 대리점 ${b.na}곳</span></span><b>${b.near?`가까운 지점 ${esc(b.near.n.replace(b.co,'').trim()||b.near.n)} ${(b.near.d/1000).toFixed(1)}km`:'<span class="mut">지점 없음</span>'}</b>`).join('')}</div>
+    <details style="margin-top:6px"><summary class="note" style="cursor:pointer">전체 위치 목록 (${cs.L.length}곳)</summary><div class="tw" style="max-height:320px;margin-top:6px"><table><thead><tr><th>회사</th><th>구분</th><th>이름</th><th>주소</th><th>거리</th></tr></thead><tbody>${cs.L.filter(kShow).map(x=>`<tr class="${x.kind==='대리점'?'mut':''}"><td><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${Object.fromEntries(INS)[x.co]};margin-right:5px"></i>${esc(x.co)}</td><td>${x.kind==='대리점'?'대리점':`<b>${KIND_L[x.kind]}</b>`}</td><td style="text-align:left">${esc(x.n)}</td><td style="text-align:left" class="mut">${esc(x.a||'')}</td><td>${(x.d/1000).toFixed(1)}km</td></tr>`).join('')}</tbody></table></div></details>
+    <p class="note">${cs.seoul?'서울 전역 당사·타사 지점':'사옥 반경 20km 안'} 위치 (카카오 지도 검색). 구분은 이름 기준 추정: 대리점·에이전시·GA 등 → 대리점, 사옥·본사·본관 → 사옥(당사는 우리 사옥 150m 이내도 사옥), 그 외 지점·지사·센터 → 임차사무실. 실제 소유 여부는 등기로 확인해야 합니다. 지도에서 사옥은 굵은 테두리 🏢, 임차사무실은 이름표, 대리점은 작은 점.</p>`})()}
+  ${comps.length?`<div class="kv">${comps.map(c=>`<span>🏢 ${esc(c.name)}</span><b>${c.dist!=null?c.dist.toFixed(1)+'km':''} <span class="mut">직접입력</span></b>`).join('')}</div>`:''}`;
+  return h}
+function loc(){const R=rows();if(!S.sel||!R.find(r=>r.name===S.sel))S.sel=(R[0]||{}).name;const nm=S.sel;if(!nm)return '';const p=pos(nm);
+  return `${stage2Card(R)}<div class="det">${blist(R.map(r=>Object.assign({},r,{k:(locEval(r.name).v||{}).k||''})),x=>{const v=locEval(x.name).v;return v?v.t.replace(/ \(.*\)/,'').replace('입지 ',''):''})}
+  <div style="display:grid;gap:18px;min-width:0"><div style="display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap"><div><h2>${esc(nm)} 입지</h2><div class="sub">${esc((SEED[nm]||[])[3]||'')}${p.approx?' · 대략 위치(동 단위) — 정확히 하려면 위치 수정':p.auto?` · 위치: 카카오 "${esc(p.src||'')}" ${esc(p.addr||'')}`:p.manual?' · 직접 지정한 위치':''}</div></div><span class="sp"></span>${S.mv?'<span class="note" style="color:var(--ac)">지도에서 사옥 위치를 클릭하세요</span><button class="btn" data-mv="0">취소</button>':'<button class="btn" data-mv="1">위치 수정</button>'}<button class="btn" data-refresh="${esc(nm)}">다시 불러오기</button></div>
+  <div class="card"><div class="mapwrap"><div id="mapLoc" class="map" style="height:500px"><div class="msg">지도 불러오는 중…</div></div><div class="mapside">${kfBar(nm)}<div class="kfl" style="margin-top:4px">범례</div><div class="legend"><span><i style="background:var(--ac)"></i>사옥</span><span>🚇 지하철</span><span>🚌 버스정류장</span><span><b style="border:1px solid var(--ink3);border-radius:4px;padding:0 4px;font-size:.66rem">이름표</b> 지점(임차사무실)</span><span><b style="border:2.5px solid var(--ink3);border-radius:4px;padding:0 4px;font-size:.66rem">🏢</b> 사옥</span><span><i style="background:var(--ink3);border-radius:50%;width:8px;height:8px"></i>타사 대리점</span>${INS.map(([c,col])=>`<span><i style="background:${col};border-radius:50%"></i>${c}</span>`).join('')}<span><i style="background:#ff7a1a;border-radius:50%"></i>당사 지점</span>${isSeoul(nm)?'':`<label style="margin-left:auto;cursor:pointer"><input type="checkbox" data-cpall ${S.cpAll?'checked':''}> 20km 전체 보기</label>`}</div></div></div></div>
+  <div class="grid2 g11"><div class="card">${locCard(nm,false)}</div><div class="card">${locCard(nm,'R')}</div></div></div></div>`}
+function inp(){const YY=YRS(),ys=[String(+YY[0]-1),...YY],nx=String(+YY[YY.length-1]+1),N=[...new Set([...Object.values(DB.years).flatMap(y=>Object.keys(y.star||{}))])].filter(n=>!EXCL.has(n)).sort((a,b)=>ordI(a)-ordI(b));
+  return `${head('입력·설정','수치는 내 구글 드라이브(앱 전용 공간)에 저장돼 PC·휴대폰이 같은 데이터를 봅니다. 공개된 GitHub에는 화면 코드만 있고 금액은 없습니다.')}
+  ${themeCard()}
+  <div class="card"><div class="drop" id="drop"><h3>결산 엑셀 넣기</h3><p class="note">「OOOO년 사옥별 투자수익률 최종결산.xlsx」 — 갑지 J열(임대 손익)·취득가액·감정평가액을 읽습니다. 「자본수익률 검토 자료.xlsx」를 넣으면 연도별 평가액(YY.9 토지·건물), YY년(수익), 취득일이 채워집니다. 엑셀에 27년(수익)·감정평가액(27.9) 열을 추가해서 넣으면 2027년이 자동으로 생깁니다. 여러 연도를 한꺼번에 넣어도 되고, 같은 연도는 교체됩니다.</p><label class="btn pri">파일 선택<input type="file" id="file" accept=".xlsx,.xls" multiple hidden></label></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">${fileYears().map(y=>`<span class="chip">${y} <b>${Object.keys(DB.years[y].star).length}개</b>${DB.years[y].real?' · ☆':''} · ${esc(DB.years[y].src)} <button class="btn" style="padding:2px 8px" data-del="${y}">삭제</button></span>`).join('')||'<span class="note">아직 넣은 연도가 없습니다.</span>'}</div></div>
+  <div class="grid2"><div class="card"><h3>기준값 (%)</h3><div class="tw"><table><thead><tr><th>구분</th>${ys.map(y=>`<th>${y}</th>`).join('')}</tr></thead><tbody>
+    <tr><td>당사 자산운용수익률</td>${ys.map(y=>`<td><input class="in num" data-cfg="aum.${y}" value="${esc(DB.cfg.aum[y]??'')}" placeholder="${AUMD[y]??'-'}"></td>`).join('')}</tr>
+    <tr><td>정기예금이자율</td>${ys.map(y=>`<td><input class="in num" data-cfg="dep.${y}" value="${esc(DB.cfg.dep[y]??DEP[y]??'')}"></td>`).join('')}</tr></tbody></table></div><p class="note">기준선(해당 연도) = max(전년도 운용수익률, 해당 연도 정기예금이자율)</p>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn pri" id="addy">+ ${nx}년 추가</button>${(DB.cfg.addYears||[]).length?`<button class="btn" id="dely">마지막 추가 연도 빼기</button>`:''}<span class="note">새 연도를 만들고 아래 표에 직접 입력할 수 있습니다.</span></div></div>
+  ${htSetCard()}
+  <div class="card"><h3>현대해상 로고 <small>지도 표시용</small></h3><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="hm" style="--c:#3dff8a;transform:none;display:inline-flex"><b><img src="${esc(logoSrc())}" alt="" onerror="this.remove()">H</b><span>현대해상<br>수원사옥</span></span><label class="btn">로고 파일 올리기<input type="file" id="logo" accept="image/*" hidden></label>${DB.cfg.logo?'<button class="btn" id="logox">기본으로</button>':''}</div><p class="note">hi.co.kr 로고 이미지를 저장해서 올리면 이 기기에만 저장됩니다. 안 보이면 H로 표시됩니다.</p>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px"><span class="hm ssp" style="--c:#1428a0;transform:none;display:inline-flex"><b>${ssLogo()?`<img src="${esc(ssLogo())}" alt="" onerror="this.remove()">`:''}삼성</b><span>삼성화재<br>수원사옥</span></span><label class="btn">삼성화재 로고 올리기<input type="file" id="logoSS" accept="image/*" hidden></label>${DB.cfg.logoSS?'<button class="btn" id="logoSSx">기본으로</button>':''}</div><p class="note">삼성화재 홈페이지 로고 이미지를 저장해서 올리면 지도의 삼성화재 사옥 핀에 표시됩니다. 없으면 '삼성' 글자로 표시.</p>
+    <h3 style="margin-top:8px">통계청 중계 주소</h3><input class="in" data-cfg="proxy" value="${esc(DB.cfg.proxy||'')}" placeholder="${esc((CT.cfg||{}).kosisProxy?'CTRL Tower 설정값 사용 중':'https://script.google.com/macros/s/…/exec')}"></div>
+</div>
+  <div class="card"><h3>자산가치 (억원) <small>회색 = 엑셀에서 읽은 값·자동 계산 · 칸에 숫자를 넣으면 그 값이 우선</small></h3><div class="tw"><table><thead><tr><th>사옥</th>${YY.map(y=>`<th>${y}</th>`).join('')}</tr></thead><tbody>
+    ${N.map(n=>`<tr><td>${esc(n)}</td>${YY.map(y=>{const m=((DB.cfg.vman||{})[y]||{})[n]??(y==='2024'?DB.cfg.appr[n]:null),vv=value(y,n);return `<td><input class="in num" data-vman="${y}|${esc(n)}" value="${esc(m??'')}" placeholder="${vv.v!=null?eok(vv.v):'-'}" title="${esc(vv.src)}"><div class="mut" style="font-size:.68rem;text-align:right">${m!=null&&m!==''?'직접 입력':esc(vv.src)}</div></td>`}).join('')}</tr>`).join('')}</tbody></table></div><p class="note">비어 있는 연도는 앞뒤 연도 평균(뒤 연도가 없으면 직전 연도 값)으로 자동 계산됩니다.</p></div>
+  <div class="card"><h3>임대손익 (수익, 원) <small>「자본수익률 검토 자료」 YY년(수익) — 엑셀을 넣으면 자동, 여기서 직접 고쳐도 됩니다</small></h3><div class="tw"><table><thead><tr><th>사옥</th>${YY.map(y=>`<th>${y}</th>`).join('')}</tr></thead><tbody>
+    ${N.map(n=>`<tr><td>${esc(n)}</td>${YY.map(y=>{const x=((DB.cfg.inc||{})[y]||{})[n];return `<td><input class="in num" data-inc="${y}|${esc(n)}" value="${x!=null?Math.round(x*1e6).toLocaleString('ko-KR'):''}" placeholder="갑지 J"></td>`}).join('')}</tr>`).join('')}</tbody></table></div><p class="note">비워 두면 그 해 결산 갑지 J열을 씁니다(결산이 없으면 직전 연도 J열*).</p></div>
+  <div class="card"><h3>백업</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="exp">JSON으로 내보내기</button><label class="btn">JSON 불러오기<input type="file" id="imp" accept=".json" hidden></label></div><p class="note">다른 PC에서는 결산 엑셀을 다시 넣거나 여기서 내보낸 JSON을 불러오세요.</p></div>`}
+
+/* ---------- 지도 ---------- */
+const MP={err:'',loading:false};
+window.navermap_authFailure=()=>{MP.err='auth';maps()};
+function mapsReady(){if(window.naver&&naver.maps)return true;if(!MP.loading&&!MP.err){MP.loading=true;const s=document.createElement('script');s.src=`https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=${NAVER_MAP_ID}`;s.onload=()=>{MP.loading=false;maps()};s.onerror=()=>{MP.err='net';maps()};document.head.appendChild(s)}return false}
+const MKC={r:'#ff4d5e',y:'#ffb020',g:'#3dff8a',t:'#8c8cff','':'#8aa'};
+const LOGO_DEF='https://www.hi.co.kr/favicon.ico';const logoSrc=()=>DB.cfg.logo||LOGO_DEF;
+const pin=(t,c)=>`<div class="hm" style="--c:${c}"><b><img src="${esc(logoSrc())}" alt="" onerror="this.remove()">H</b><span>현대해상<br>${esc(t)}사옥</span></div>`;
+const INS_AB={'현대해상':'H','삼성화재':'삼성','DB손해보험':'DB','KB손해보험':'KB','메리츠화재':'메리츠','한화손해보험':'한화','롯데손해보험':'롯데','흥국화재':'흥국'};
+const cpLabel=x=>{const rest=x.n.replace(x.co,'').replace(/^(해상보험|손해보험|화재해상보험|화재)/,'').trim();return rest||'지점'};
+const cpPin=(x,col)=>`<div class="cm${cpKind(x)==='사옥'?' cms':''}" style="--c:${col}" title="${esc(x.n)} · ${esc(x.a||'')}"><b>${esc(INS_AB[x.co]||x.co.slice(0,2))}</b><span>${esc(x.co)}<br>${esc(cpLabel(x))}</span></div>`;
+const tag=(t,ic,bg)=>`<div class="mt" style="background:${bg}">${ic} ${esc(t)}</div>`;
+const MAPC={};
+function maps(){const ids=['mapAll','mapOne','mapLoc'].filter(i=>$(i));if(!ids.length)return;
+  if(MP.err){ids.forEach(i=>{$(i).innerHTML=`<div class="msg">${MP.err==='auth'?'네이버 지도 인증 실패 — 네이버클라우드 콘솔의 Web 서비스 URL을 확인해 주세요.':'지도를 불러오지 못했습니다.'}</div>`});return}
+  if(!mapsReady())return;const N=naver.maps;
+  const reuse=(id,key,sig)=>{const E=MAPC[id],ph=$(id);if(E&&E.key===key){if(ph!==E.el)ph.replaceWith(E.el);const w=E.el.offsetWidth,h=E.el.offsetHeight;if(w!==E.w||h!==E.h){E.w=w;E.h=h;try{E.m.autoResize&&E.m.autoResize()}catch(e){}}if(E.sig===sig)return {E,skip:1};E.ov.forEach(o=>{try{o.setMap(null)}catch(e){}});E.ov=[];E.sig=sig;return {E}}return null};
+  if($('mapAll')){const R=rows(),sigA=JSON.stringify([S.y,R.map(r=>r.name+r.k)]),ru=reuse('mapAll','all',sigA);if(!ru){const m=new N.Map($('mapAll'),{center:new N.LatLng(36.3,127.6),zoom:7,zoomControl:true,zoomControlOptions:{position:N.Position.TOP_RIGHT}});
+    const bd=new N.LatLngBounds();R.forEach(r=>{const p=pos(r.name),ll=new N.LatLng(p.lat,p.lng);bd.extend(ll);const k=new N.Marker({position:ll,map:m,icon:{content:pin(r.name.replace(/사옥$/,''),MKC[r.k])}});N.Event.addListener(k,'click',()=>{S.sel=r.name;S.tab='dt';render();scrollTo({top:0})})});if(R.length>1)m.fitBounds(bd,{top:30,right:30,bottom:30,left:30});MAPC.mapAll={key:'all',el:$('mapAll'),m,sig:sigA,ov:[]}}}
+  const one=(id,nm,full)=>{const p=pos(nm),c=new N.LatLng(p.lat,p.lng),nb0=DB.cache['nb:'+nm],cp0=DB.cache['cp:'+nm],ct0=ctB(nm),
+      sig=JSON.stringify([S.y,p.lat,p.lng,nb0&&nb0.at,nb0&&nb0.bus.length,cp0&&cp0.at,cp0&&cp0.list.length,S.kf,S.cpAll,((ct0&&ct0.comps)||[]).length]),key=nm+'|'+full+'|'+p.lat+','+p.lng;
+    const ru=reuse(id,key,sig);if(ru&&ru.skip)return;let E=ru&&ru.E;
+    if(!E){const m=new N.Map($(id),{center:c,zoom:full?16:15,zoomControl:true,zoomControlOptions:{position:N.Position.TOP_RIGHT}});E=MAPC[id]={key,el:$(id),m,sig,ov:[],fit:false};
+      if(full){new N.Circle({map:m,center:c,radius:200,strokeColor:'#3dff8a',strokeOpacity:.6,strokeWeight:1,fillColor:'#3dff8a',fillOpacity:.04});
+        N.Event.addListener(m,'click',async e=>{if(!S.mv)return;DB.cfg.pos[nm]={lat:e.coord.lat(),lng:e.coord.lng(),manual:1};delete DB.cache['nb:'+nm];delete MAPC[id];S.mv=false;await save();toast('위치를 저장했습니다');render()})}}
+    const m=E.m;if(!E.iw&&N.InfoWindow){E.iw=new N.InfoWindow({content:'',borderWidth:0,backgroundColor:'transparent',disableAnchor:true,pixelOffset:new N.Point(0,-8)});N.Event.addListener(m,'click',()=>{try{E.iw.close()}catch(e){}})}
+    const iw=(k,html)=>N.Event.addListener(k,'click',()=>{if(!E.iw)return;E.iw.setContent(html());E.iw.open(m,k)});const Mk=o=>{const k=new N.Marker(Object.assign(o,{map:m}));E.ov.push(k);return k};
+    const r=calc(S.y,nm)||{};const mk0=Mk({position:c,zIndex:100,icon:{content:pin(nm.replace(/사옥$/,''),MKC[r.k||'']||MKC.g)}});
+    iw(mk0,()=>{if(!DB.cache['bd:'+nm]&&!BD.busy[nm])loadBld(nm);return propTabs(nm)});
+    names().filter(n=>n!==nm).forEach(n=>{const q=pos(n),rr=calc(S.y,n)||{};const k=Mk({position:new N.LatLng(q.lat,q.lng),zIndex:90,icon:{content:pin(n.replace(/사옥$/,''),MKC[rr.k||'']||MKC.g)}});N.Event.addListener(k,'click',()=>{S.sel=n;render()})});
+    const nb=DB.cache['nb:'+nm],ct=ctB(nm);if(nb){nb.sub.forEach(s=>Mk({position:new N.LatLng(s.lat,s.lng),icon:{content:tag(s.n,'🚇','rgba(0,120,255,.9)')}}));
+      if(full)nb.bus.filter(b=>b.d<=400).forEach(s=>Mk({position:new N.LatLng(s.lat,s.lng),icon:{content:`<div class="mb" title="${esc(s.n)}">🚌</div>`}}));
+}
+    ((ct&&ct.comps)||[]).forEach(s=>Mk({position:new N.LatLng(s.lat,s.lng),icon:{content:tag(s.name,'🏢','rgba(30,30,40,.88)')}}));
+    const cpc=DB.cache['cp:'+nm];if(cpc){const col=Object.assign(Object.fromEntries(INS),{[OWN]:'#ff7a1a'});const bd=new N.LatLngBounds();bd.extend(c);
+      if(S.kf['사옥'])ssNear(nm).filter(q=>full||q.d<=3000).forEach(q=>{const kq=Mk({position:new N.LatLng(q.lat,q.lng),title:'삼성화재 '+q.n,zIndex:60,icon:{content:`<div class="hm ssp" style="--c:#1428a0"><b>${ssLogo()?`<img src="${esc(ssLogo())}" alt="" onerror="this.remove()">`:''}삼성</b><span>삼성화재<br>${esc(q.n)}</span></div>`}});
+      N.Event.addListener(kq,'click',async()=>{if(!E.iw)return;const sub=`삼성화재 · 사옥 · ${(q.d/1000).toFixed(1)}km · ${esc(q.a)}`;E.iw.setContent(propTabs('삼성화재 '+q.n,{busy:1,sub}));E.iw.open(m,kq);const P=await loadProp(q);E.iw.setContent(propTabs('삼성화재 '+q.n,Object.assign({sub},P)));E.iw.open(m,kq)})});
+      cpc.list.filter(x=>(full||x.d<=3000)&&kShow(x)).forEach(x=>{const ll=new N.LatLng(x.lat,x.lng);if(cpc.seoul||x.d<=(S.cpAll?20000:6000))bd.extend(ll);const kx=Mk({position:ll,title:x.n,zIndex:(x.kind||cpKind(x))==='대리점'?1:50,icon:{content:(x.kind||cpKind(x))==='대리점'?`<div class="cdot" style="--c:${col[x.co]||'#555'}" title="${esc(x.n)} (대리점)"></div>`:cpPin(x,col[x.co]||'#555')}});N.Event.addListener(kx,'click',async()=>{if(!E.iw)return;const sub=`${esc(x.co)} · ${KIND_L[x.kind||cpKind(x)]} · ${(x.d/1000).toFixed(1)}km`;E.iw.setContent(propTabs(x.n,{busy:1,sub}));E.iw.open(m,kx);const P=await loadProp(x);E.iw.setContent(propTabs(x.n,Object.assign({sub},P)));E.iw.open(m,kx)})});
+      if(full&&cpc.list.length&&!E.fit){E.fit=true;setTimeout(()=>m.fitBounds(bd,{top:40,right:40,bottom:40,left:40}),0)}}
+};
+  if($('mapOne'))one('mapOne',S.sel,false);if($('mapLoc'))one('mapLoc',S.sel,true)}
+
+/* ---------- 이벤트 ---------- */
+/* ---------- HI-TAMS 연동 (운영 데이터: 이 기기에만 저장 · 동기화 제외) ---------- */
+const HT=()=>DB.ht||null;
+function htParse(text){let j=null;const k='<'+'script id="embedded-data" type="application/json">',i=text.indexOf(k);
+  if(i>=0){const a=i+k.length,b=text.indexOf('<'+'/script>',a);j=JSON.parse(text.slice(a,b))}else j=JSON.parse(text);
+  if(!j||!Array.isArray(j.buildings)||!j.monthly)throw new Error('HI-TAMS 데이터가 아닙니다');
+  const keep=['buildings','rentalBasisByYear','depositRatesByYear','depositRate','monthly','auxIncomeByYear','siteAreas','currentMonth','lastSync'],o={};keep.forEach(x=>{if(j[x]!=null)o[x]=j[x]});o.at=Date.now();return o}
+function htB(nm){const H=HT();if(!H)return null;const b=H.buildings.find(x=>x.name===nm);if(!b)return null;const M=(H.monthly[b.id]||[]).slice().sort((a,c)=>a.month<c.month?-1:1);if(!M.length)return null;
+  const yr=(M[M.length-1].month||'').slice(0,4),rate=num((H.depositRatesByYear||{})[yr])!=null?num(H.depositRatesByYear[yr]):(H.depositRate||0)*100,basis=((H.rentalBasisByYear||{})[yr]||{})[b.id]||null,site=(H.siteAreas||{})[nm]||{};return{b,M,yr,rate,basis,site,last:M[M.length-1]}}
+/* 금액: HI-TAMS 월 금액(만원) → 연간 백만원 */
+function htSum(nm){const X=htB(nm);if(!X)return null;const{M,last,rate,basis,site,b}=X,n=M.length,f=v=>num(v)||0,S12=k=>M.reduce((s,m)=>s+f(m[k]),0)*(12/n)/100;
+  const T=Object.values((last.tenants||[]).reduce((o,t)=>{const k=(t.name||'')+'|'+(t.floor||'');const x=o[k]||(o[k]={name:t.name,floor:t.floor,area:0,deposit:0,rent:0,mgmt:0,startDate:t.startDate,endDate:t.endDate});x.area=Math.max(x.area,f(t.area));x.deposit=Math.max(x.deposit,f(t.deposit));x.rent+=f(t.rent);x.mgmt+=f(t.mgmt);if((t.endDate||'')>(x.endDate||''))x.endDate=t.endDate;return o},{})),dep=T.reduce((s,t)=>s+f(t.deposit),0),rentY=S12('rentIncome'),mgY=S12('_mgmtIncome'),cost=S12('totalCost'),depInt=dep*rate/100/1e6;
+  const ur=last.useRatios||{},rentR=M.reduce((s,m)=>s+f((m.useRatios||{}).rent),0)/n,vac=f(ur.vacant),gfa=f(site.area||b.areaPy),vacPy=vac*gfa;
+  const uD=basis?f(basis.unitDeposit):0,uR=basis?f(basis.unitRent):0,uM=basis?f(basis.unitMgmt):0;
+  const vacGain=vacPy*(uR+uD*rate/100/12)*12/1e6;
+  const gapT=T.map(t=>{const a=f(t.area),eff=f(t.deposit)*rate/100/12+f(t.rent),bas=a*(uD*rate/100/12+uR),dr=eff?f(t.deposit)*rate/100/12/eff:0;return Object.assign({},t,{eff,bas,gap:bas-eff,dr})});
+  const realGain=gapT.reduce((s,t)=>s+Math.max(0,t.gap),0)*12/1e6;
+  const ex=last.expData||{},exL=[['mgmt','관리용역비'],['utility_elec','전기'],['utility_gas','가스'],['utility_water','수도'],['compTax','종합부동산세'],['propTaxLand','재산세(토지)'],['propTaxBldg','재산세(건물)'],['insurance','보험료'],['trafficTax','교통유발부담금'],['roadFee','도로점용료'],['deemedVat','간주임대료 부가세']].map(([k,l])=>({k,l,v:f(ex[k])})).filter(x=>x.v>0).sort((a,c)=>c.v-a.v),exT=exL.reduce((s,x)=>s+x.v,0);
+  const today=new Date((last.month||'2025-12')+'-28'),soon=gapT.filter(t=>t.endDate&&(new Date(t.endDate)-today)/864e5<=180);
+  return{X,n,rentY,mgY,cost,costRent:cost*rentR,depInt,dep,inc:rentY+mgY+depInt,noiRent:rentY+mgY+depInt-cost*rentR,vac,vacPy,rentR,own:f(ur.own),T:gapT,vacGain,realGain,sug:Math.round(vacGain),exL,exT,soon,ym:last.month,basis}}
+const mw=v=>v==null||!isFinite(v)?'-':Math.round(v).toLocaleString('ko-KR');
+function opsCard(nm){const H=HT();if(!H)return `<div class="card"><h3>운영 현황 <small>HI-TAMS</small></h3><p class="note">입력·설정에서 HI-TAMS 파일을 가져오면 임대·공실·비용·입주사 현황이 여기에 나옵니다.</p></div>`;
+  const s=htSum(nm);if(!s)return `<div class="card"><h3>운영 현황 <small>HI-TAMS</small></h3><p class="note">HI-TAMS에 이 사옥 데이터가 없습니다.</p></div>`;
+  const bar=`<div class="htbar"><i style="width:${s.own*100}%;background:var(--ac)" title="당사"></i><i style="width:${s.rentR*100}%;background:#4d8dff" title="임대"></i><i style="width:${s.vac*100}%;background:var(--r)" title="공실"></i></div><div class="htlg"><span><i style="background:var(--ac)"></i>당사 ${(s.own*100).toFixed(1)}%</span><span><i style="background:#4d8dff"></i>임대 ${((1-s.own-s.vac)*100).toFixed(1)}%</span><span><i style="background:var(--r)"></i>공실 ${(s.vac*100).toFixed(1)}%${s.vacPy?` (${Math.round(s.vacPy).toLocaleString('ko-KR')}평)`:''}</span></div>`;
+  const sp=k=>{const V=s.X.M.map(m=>num(m[k])||0),mx=Math.max(...V,1),mn=Math.min(...V,0);return `<svg viewBox="0 0 120 26" class="htsp"><polyline points="${V.map((v,i)=>`${(i/(V.length-1||1)*118+1).toFixed(1)},${(24-(v-mn)/(mx-mn||1)*22).toFixed(1)}`).join(' ')}" fill="none" stroke="var(--ac)" stroke-width="1.6"/></svg>`};
+  const T=s.T.slice().sort((a,c)=>(String(a.floor).match(/\d+/)||[0])[0]-(String(c.floor).match(/\d+/)||[0])[0]);
+  return `<div class="card"><h3>운영 현황 <small>HI-TAMS · ${esc(s.ym)} 기준 · 연간 환산 백만원</small></h3>${bar}
+  <div class="htk"><div><small>임대료 수입</small><b>${mw(s.rentY)}</b>${sp('rentIncome')}</div><div><small>관리비 수입</small><b>${mw(s.mgY)}</b>${sp('_mgmtIncome')}</div><div><small>보증금 운용이익</small><b>${mw(s.depInt)}</b><span class="mut">보증금 ${mw(s.dep/1e6)} × ${s.X.rate}%</span></div><div><small>총비용 (건물 전체)</small><b>${mw(s.cost)}</b>${sp('totalCost')}</div><div><small>임대분 NOI</small><b class="${s.noiRent>=0?'pos':'neg'}">${mw(s.noiRent)}</b><span class="mut">수입 − 비용×임대비율 ${(s.rentR*100).toFixed(0)}%</span></div></div>
+  <h4>입주사 <span class="mut" style="font-weight:500">${T.length}곳 · 임대기준가 ${s.basis?`평당 보증금 ${mw(s.basis.unitDeposit/1e4)}만 · 임대료 ${(num(s.basis.unitRent)||0).toLocaleString('ko-KR')}원`:'없음'}</span></h4>
+  <div class="tw" style="max-height:320px"><table><thead><tr><th>층</th><th style="text-align:left">입주사</th><th>면적(평)</th><th>보증금(백만)</th><th>월 임대료(만)</th><th>월 관리비(만)</th><th>보증금 비중</th><th>기준가 대비(월,만)</th><th>만기</th></tr></thead><tbody>${T.map(t=>`<tr><td>${esc(t.floor||'')}</td><td style="text-align:left">${esc(t.name||'')}</td><td>${(num(t.area)||0).toFixed(1)}</td><td>${mw((num(t.deposit)||0)/1e6)}</td><td>${mw((num(t.rent)||0)/1e4)}</td><td>${mw((num(t.mgmt)||0)/1e4)}</td><td class="${t.dr>=.5?'neg':''}">${(t.dr*100).toFixed(0)}%</td><td class="${t.gap>0?'neg':'pos'}">${s.basis?(t.gap>0?'−':'+')+mw(Math.abs(t.gap)/1e4):'-'}</td><td class="${s.soon.includes(t)?'neg':''}">${esc(t.endDate||'-')}</td></tr>`).join('')||'<tr><td colspan="9" class="mut">입주사 없음</td></tr>'}</tbody></table></div>
+  <p class="note">보증금 비중 = 보증금 운용이익 ÷ (운용이익 + 임대료) · 50%↑ 빨강 · 기준가 대비 −는 임대기준가보다 덜 받는 금액 · 만기 6개월 이내 빨강</p>
+  <h4>비용 구성 <span class="mut" style="font-weight:500">${esc(s.ym)} 월 기준</span></h4><div class="htcost">${s.exL.slice(0,6).map(x=>`<div><span>${x.l}</span><i style="width:${(x.v/s.exT*100).toFixed(1)}%"></i><b>${mw(x.v/1e4)}만 · ${(x.v/s.exT*100).toFixed(0)}%</b></div>`).join('')}</div></div>`}
+function htEvid(r){const s=htSum(r.name);if(!s)return '<span class="mut">-</span>';
+  return `<div class="hte">${s.vac>0?`<div>공실 ${(s.vac*100).toFixed(1)}% 임대 시 <b>+${mw(s.vacGain)}</b></div>`:'<div class="mut">공실 없음</div>'}${s.realGain>0?`<div class="mut">참고: 기준가 대비 차이 ${mw(s.realGain)} (계약조건 확인 필요)</div>`:''}${s.exL[0]?`<div class="mut">비용 1위 ${s.exL[0].l} ${(s.exL[0].v/s.exT*100).toFixed(0)}%</div>`:''}${s.sug>0?`<button class="btn sm" data-htfill="${esc(r.name)}">제안 ${mw(s.sug)} 넣기</button>`:''}</div>`}
+async function htImport(f){try{const H=htParse(await f.text());DB.ht=H;await save();toast(`HI-TAMS ${H.buildings.length}개 사옥 · ${H.currentMonth||''} 기준 가져왔습니다`);render()}catch(e){toast('가져오기 실패: '+e.message)}}
+function htSetCard(){const H=HT();return `<div class="card"><h3>HI-TAMS 연동 <small>운영 데이터(임대·공실·비용·입주사)</small></h3><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label class="btn pri">HI-TAMS 파일 가져오기<input type="file" id="htfile" accept=".html,.htm,.json" hidden></label>${H?`<span class="chip">${H.buildings.length}개 사옥 · 기준월 <b>${esc(H.currentMonth||'-')}</b> · ${new Date(H.at).toLocaleString('ko-KR')} 가져옴</span><button class="btn" id="htdel">지우기</button>`:'<span class="mut">아직 없음</span>'}</div><p class="note">HI-TAMS+ HTML 파일(사옥임대수익률vXXX.html)을 그대로 넣으면 안의 데이터를 읽습니다. 입주사 정보가 있어 <b>이 기기에만 저장</b>되고 구글드라이브 동기화·GitHub에는 올라가지 않습니다.</p></div>`}
+/* ---------- 보고서 (A4 가로 · 인쇄/PDF) ---------- */
+const RP={on:false,prep:0,msg:''};
+const eok2=v=>v==null||!isFinite(v)?'-':(Math.abs(v/100)>=100?Math.round(v/100).toLocaleString('ko-KR'):(v/100).toLocaleString('ko-KR',{maximumFractionDigits:1}));
+const pyA=m2=>m2?Math.round(m2*0.3025).toLocaleString('ko-KR'):'-';
+const DEC_K=d=>/매각/.test(d)?'r':/검토|보류|관찰/.test(d)?'y':/보유/.test(d)?'g':'';
+const rtag=(t,k)=>`<span class="rtg ${k||''}">${esc(t)}</span>`;
+const rDate=()=>{const d=new Date();return `${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.`};
+function rPage(no,title,sub,lead,body){return `<section class="rpg"><div class="rhd">${no?`<span class="rno">${no}</span>`:''}<b>${title}</b>${sub?`<small>${sub}</small>`:''}<span class="sp"></span><i>보유부동산 보유·매각 분석 · ${S.y}년</i></div>${lead?`<div class="rld">${lead}</div>`:''}<div class="rbd">${body}</div><div class="rft"><span>총무파트 · 부동산전략TFT</span><span class="pgn"></span></div></section>`}
+function rYrs(){return [String(+S.y-2),String(+S.y-1),S.y].filter(y=>YRS().includes(y))}
+function rBars(nm){const Ys=rYrs(),m=meth(),D=Ys.map(y=>{const c=calc1(y,nm),b=base(y);return{y,cap:c&&c[m].cap!=null?c[m].cap*100:null,rent:c&&c[m].rent!=null?c[m].rent*100:null,b:b?b.v:null}});
+  const W=430,H=190,P={l:36,r:10,t:14,b:26},vals=D.flatMap(d=>[d.cap,d.rent,(d.cap||0)+(d.rent||0),d.b,0]).filter(v=>v!=null),hi=Math.max(1,...vals)*1.15,lo=Math.min(0,...D.map(d=>Math.min(d.cap||0,0)))*1.15;
+  const Y=v=>P.t+(hi-v)/(hi-lo||1)*(H-P.t-P.b),bw=(W-P.l-P.r)/D.length,ticks=[lo,0,hi/2,hi].filter((v,i,a)=>a.indexOf(v)===i);
+  return `<svg viewBox="0 0 ${W} ${H}" class="rsv">${ticks.map(v=>`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v===0?'#9aa5b4':'#e3e7ee'}"/><text x="${P.l-4}" y="${Y(v)+3}" text-anchor="end" font-size="9" fill="#7b8794">${v.toFixed(1)}%</text>`).join('')}
+    ${D.map((d,i)=>{const x=P.l+i*bw+bw*.28,w=bw*.44,r=d.rent||0,c=d.cap||0,t=r+c;let s='';
+      s+=`<rect x="${x}" y="${Y(Math.max(r,0))}" width="${w}" height="${Math.abs(Y(0)-Y(r))}" fill="#1f4e79"/>`;
+      s+=c>=0?`<rect x="${x}" y="${Y(r+c)}" width="${w}" height="${Y(r)-Y(r+c)}" fill="#f28c28"/>`:`<rect x="${x}" y="${Y(0)}" width="${w}" height="${Y(c)-Y(0)}" fill="#f6b97a"/>`;
+      if(d.b!=null)s+=`<line x1="${x-8}" x2="${x+w+8}" y1="${Y(d.b)}" y2="${Y(d.b)}" stroke="#d62828" stroke-width="2" stroke-dasharray="4 2"/><text x="${x+w+10}" y="${Y(d.b)+3}" font-size="9" fill="#d62828">${d.b.toFixed(2)}%</text>`;
+      s+=`<text x="${x+w/2}" y="${Y(Math.max(t,r,0))-4}" text-anchor="middle" font-size="10" font-weight="700" fill="#1b2430">${d.cap==null&&d.rent==null?'-':t.toFixed(2)+'%'}</text><text x="${x+w/2}" y="${H-8}" text-anchor="middle" font-size="10" fill="#4a5563">${d.y}</text>`;return s}).join('')}</svg>
+    <div class="rlg"><i style="background:#1f4e79"></i>소득(임대) <i style="background:#f28c28"></i>자본 <i class="ln"></i>기준선</div>`}
+function rMatrix(R){const W=640,H=400,P={l:50,r:20,t:20,b:40},xr=4,X=v=>P.l+(Math.max(-xr,Math.min(xr,v))+xr)/(2*xr)*(W-P.l-P.r),Y=v=>P.t+(100-v)/100*(H-P.t-P.b);
+  const pts=R.filter(r=>r.gp!=null).map(r=>({r,x:r.gp,y:locEval(r.name).sc,d:fdec(r)}));
+  const zone=(x1,x2,y1,y2,c,t)=>`<rect x="${X(x1)}" y="${Y(y2)}" width="${X(x2)-X(x1)}" height="${Y(y1)-Y(y2)}" fill="${c}"/><text x="${(X(x1)+X(x2))/2}" y="${Y(y2)+16}" text-anchor="middle" font-size="11" font-weight="700" fill="#5b6675">${t}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" class="rsv">${zone(0,xr,0,100,'#eaf6ee','보유')}${zone(-xr,0,65,100,'#eef3fb','개선 후 보유 검토')}${zone(-xr,0,40,65,'#fff6e8','관찰 · 개선')}${zone(-xr,0,0,40,'#fdecec','매각 검토')}
+    <line x1="${X(0)}" x2="${X(0)}" y1="${P.t}" y2="${H-P.b}" stroke="#9aa5b4"/>${[40,65].map(v=>`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#9aa5b4" stroke-dasharray="4 3"/><text x="${P.l-4}" y="${Y(v)+3}" text-anchor="end" font-size="9" fill="#7b8794">${v}</text>`).join('')}
+    ${[-4,-2,0,2,4].map(v=>`<text x="${X(v)}" y="${H-P.b+14}" text-anchor="middle" font-size="9" fill="#7b8794">${v>0?'+':''}${v}%p</text>`).join('')}
+    <text x="${(P.l+W-P.r)/2}" y="${H-6}" text-anchor="middle" font-size="10" fill="#4a5563">1차 · 평균 투자수익률 − 기준선 (%p)</text><text x="14" y="${(P.t+H-P.b)/2}" transform="rotate(-90 14 ${(P.t+H-P.b)/2})" text-anchor="middle" font-size="10" fill="#4a5563">2차 · 입지 점수</text>
+    ${(()=>{const Lb=[];return pts.filter(p=>p.y!=null).sort((a,b)=>a.x-b.x).map(p=>{const c={g:'#1a9850',y:'#f2a900',r:'#d62828'}[DEC_K(p.d)]||'#5b6675',cx=X(p.x),cy=Y(p.y),t=p.r.name.replace(/사옥$/,''),w=t.length*10+4;let ly=cy+4,k=0;while(Lb.some(q=>Math.abs(q.x-cx)<Math.max(q.w,w)&&Math.abs(q.y-ly)<12)&&k<12){k++;ly=cy+4+(k%2?1:-1)*Math.ceil(k/2)*13}Lb.push({x:cx,y:ly,w});return `<circle cx="${cx}" cy="${cy}" r="6" fill="${c}" stroke="#fff" stroke-width="1.5"/>${k?`<line x1="${cx}" y1="${cy}" x2="${cx+8}" y2="${ly-4}" stroke="#9aa5b4"/>`:''}<text x="${cx+9}" y="${ly}" font-size="10" font-weight="700" fill="#1b2430">${esc(t)}</text>`}).join('')})()}</svg>`}
+function rAsset(r){const nm=r.name,bd=DB.cache['bd:'+nm]||{},ld=DB.cache['ld:'+nm]||{},ch=ld.ch||{},B=bldMain(bd),m=B&&B.m,hb=(htB(nm)||{}).b||{},hp=v=>num(v)?num(v)/0.3025:null;return{bd,ld,ch,m,addr:bd.road||ld.addr||(SEED[nm]||[])[3]||hb.addr||'-',apr:m&&m.apr?String(m.apr).slice(0,4):hb.builtDate?String(hb.builtDate).slice(0,4):'-',fl:m?`${m.up}F / B${m.dn}`:hb.aboveFloors?`${hb.aboveFloors}F / B${hb.underFloors||0}`:'-',plat:(m&&m.plat)||ch.area||hp(hb.landPy),tot:(m&&m.tot)||hp(hb.areaPy),zone:[ch.zone].filter(Boolean).join('')||'-'}}
+function rFlow(r){const L=s2(r.name),E=locEval(r.name),c=s3(r),o=SG('st4')[r.name]||{},F=flow(r),d=fdec(r);
+  return [['1차 수익률',IDC.has(r.name)?'보유 트리거(전산센터)':`${pc(r.avgT)} vs 기준 ${r.avgB!=null?r.avgB.toFixed(2)+'%':'-'} (${pp(r.gp)})`,r.l,r.k==='g'?'g':r.k==='y'?'y':r.k==='r'?'r':''],
+    ['2차 입지',E.v?`${E.sc}점 (${E.F.length}개 항목)`:'자료 없음',L.g||'-',L.g==='좋음'?'g':L.g==='나쁨'?'r':'y'],
+    ['3차 개선',c.add?`절감 ${c.cut.toLocaleString('ko-KR')} + 개선 ${c.rev.toLocaleString('ko-KR')}백만원 → ${pc(c.after)}`:'미입력',c.add?(c.ok?'충족':'미달'):'-',c.add?(c.ok?'g':'r'):''],
+    ['4차 결정',`영업 거점 ${o.need||'-'} · 옮길 곳 ${o.alt||'-'}`,d,DEC_K(d)]]}
+function rSaok(r,i){const nm=r.name,A=rAsset(r),sc=sellCalc(r)||{},E=locEval(nm),d=fdec(r),F=flow(r),o4=SG('st4')[nm]||{},o3=SG('st3')[nm]||{},o2=SG('st2')[nm]||{},tr=A.ld.hist&&lpTrend(A.ld.hist);
+  const no=`II-${i+1}`,lead=`${rtag(d,DEC_K(d))} 3개년 평균 투자수익률 <b>${pc(r.avgT)}</b> · 기준선 ${r.avgB!=null?r.avgB.toFixed(2)+'%':'-'} (${pp(r.gp)}) · 입지 ${E.v?E.v.t.replace('입지 ','')+' '+E.sc+'점':'-'}`;
+  const kv=R=>`<table class="rkv">${R.map(([a,b])=>`<tr><th>${a}</th><td>${b}</td></tr>`).join('')}</table>`;
+  const p1=rPage(no,esc(nm),'자산 개요 · 수익성',lead,`<div class="rg2"><div><h5>자산 개요</h5>${kv([['주소',esc(A.addr)],['용도지역',esc(A.zone)],['사용승인',A.apr+(A.m&&A.m.apr?` (${new Date().getFullYear()-+A.apr}년차)`:'')],['규모',A.fl],['대지 / 연면적',`${pyA(A.plat)}평 / ${pyA(A.tot)}평`],['구조',esc((A.m&&A.m.st)||'-')],['취득가 / 보유',`${eok2(r.acq)}억 / ${r.yrs!=null?Math.round(r.yrs)+'년':'-'}`],['자산가치(감정가)',`${eok2(r.v)}억 <span class="mut">${esc(r.vsrc||'')}</span>`],['공시지가',A.ch.price?`${A.ch.price.toLocaleString('ko-KR')}원/㎡ (${A.ch.year})`:'-']])}${(()=>{const h=htSum(nm);return h?`<h5 style="margin-top:4mm">운영 현황 <span class="mut">HI-TAMS ${esc(h.ym)} · 연간 백만원</span></h5>${kv([['사용비율',`당사 ${(h.own*100).toFixed(0)}% · 임대 ${((1-h.own-h.vac)*100).toFixed(0)}% · 공실 ${(h.vac*100).toFixed(1)}%`],['임대 수입 (임대료+관리비+보증금이자)',mw(h.inc)],['임대분 NOI',mw(h.noiRent)],['공실 임대 시 추가 수입',h.sug>0?'+'+mw(h.sug):'-']])}`:''})()}</div>
+    <div><h5>연도별 투자수익률 vs 기준선</h5>${rBars(nm)}
+    <h5>보유 vs 매각 (연간, 억원)</h5>${kv([['보유 시 연간 수익 (임대손익 J)',`<b>${eok2(sc.hold)}</b>`],['매각 시: 감정가 − 법인세 − 매각비용',`${eok2(sc.v)} − ${eok2(sc.tax)} − ${eok2(sc.cost)} = <b>${eok2(sc.net)}</b>`],['매각 시 연간 운용수익 (× '+(sc.ar!=null?sc.ar+'%':'-')+')',`<b>${eok2(sc.inv)}</b>`],['차이 (보유 − 매각)',sc.diff!=null?`<b class="${sc.diff>=0?'pos':'neg'}">${sc.diff>=0?'+':''}${eok2(sc.diff)}</b> → ${sc.diff>=0?'보유 유리':'매각 유리'}`:'-']])}
+    <p class="rnt">세무상 장부가 ${eok2(sc.tb)}억(${esc(sc.tbSrc||'-')}) · 법인세율 ${taxRate()}% · 매각비용 ${sellCostP()}%</p></div></div>`);
+  const p2=rPage(no,esc(nm),'입지 · 결정',lead,`<div class="rg2"><div><h5>입지 평가 ${E.v?`<span class="mut">${E.sc}점 = 상 2 · 중 1 · 하 0 합계 ÷ 만점</span>`:''}</h5><table class="rtb rsm"><thead><tr><th>항목</th><th>기준</th><th>실제</th><th>등급</th></tr></thead><tbody>${E.R.map(x=>`<tr><td><b>${x.k}</b></td><td class="mut">${esc(x.crit)}</td><td>${esc(x.v||x.st||'-')}</td><td class="c"><b class="${x.g==='상'?'pos':x.g==='하'?'neg':''}">${x.g||'-'}</b></td></tr>`).join('')}</tbody></table>${o2.memo?`<p class="rnt">판단 메모: ${esc(o2.memo)}</p>`:''}</div>
+    <div><h5>공시지가 추이 ${tr?`<span class="mut">5년 ${tr.c5!=null?(tr.c5>0?'+':'')+tr.c5.toFixed(1)+'%':'-'} · 10년 ${tr.c10!=null?(tr.c10>0?'+':'')+tr.c10.toFixed(1)+'%':'-'} (연평균)</span>`:''}</h5>${A.ld.hist&&A.ld.hist.length>1?`<div class="rlp">${lpChart(A.ld.hist)}</div>`:'<p class="rnt">자료 없음</p>'}
+    <h5>단계별 판단</h5><table class="rtb"><tbody>${rFlow(r).map(([a,b,c,k])=>`<tr><th>${a}</th><td>${b}</td><td class="c">${rtag(c||'-',k)}</td></tr>`).join('')}</tbody></table>
+    <div class="rdec"><b>최종 결정</b>${rtag(d,DEC_K(d))}<span>${esc(F.why||'')}</span>${o3.memo?`<div>개선: ${esc(o3.memo)}</div>`:''}${o4.memo?`<div>확인: ${esc(o4.memo)}</div>`:''}</div></div></div>`);
+  return p1+p2}
+function reportHtml(){const R=rows(),b=base(S.y),Ys=rYrs(),G=R.filter(r=>!IDC.has(r.name)),n1=G.filter(r=>s1ok(r)===true).length,nY=G.filter(r=>r.k==='y').length,nR=G.filter(r=>r.k==='r').length,D=R.map(fdec),cnt=re=>D.filter(d=>re.test(d)).length;
+  const cover=`<section class="rpg rcv"><div class="rcvb"><small>${S.y}년 결산 기준</small><h1>보유부동산<br>보유 · 매각 분석</h1><p>사옥 ${R.length}개 · 1차 수익률 → 2차 입지 → 3차 개선 → 4차 최종 결정</p></div><div class="rcvf"><span>${rDate()}</span><b>총무파트 · 부동산전략TFT</b></div></section>`;
+  const toc=rPage('','목차','','',`<ol class="rtoc"><li><b>I. 총괄</b><span>검토 개요 · 판단 체계 · 판정 총괄 · 포트폴리오 매트릭스 · Action Plan</span></li><li><b>II. 사옥별 검토</b><span>${R.map(r=>r.name.replace(/사옥$/,'')).join(' · ')}</span></li><li><b>부록</b><span>A. 매각가치 · B. 기준 및 출처</span></li></ol>`);
+  const p11=rPage('I-1','검토 개요','대상 자산',`보유 사옥 ${R.length}개의 수익성·입지를 같은 기준으로 비교해 보유·매각 방향을 정함`,`<table class="rtb"><thead><tr><th>사옥</th><th>주소</th><th>사용승인</th><th>규모</th><th>대지(평)</th><th>연면적(평)</th><th>용도지역</th><th>취득가(억)</th><th>감정가(억)</th></tr></thead><tbody>${R.map(r=>{const A=rAsset(r);return `<tr><td><b>${esc(r.name)}</b></td><td class="l">${esc(A.addr)}</td><td class="c">${A.apr}</td><td class="c">${A.fl}</td><td>${pyA(A.plat)}</td><td>${pyA(A.tot)}</td><td class="c">${esc(A.zone)}</td><td>${eok2(r.acq)}</td><td>${eok2(r.v)}</td></tr>`}).join('')}</tbody><tfoot><tr><td><b>합계</b></td><td></td><td></td><td></td><td>${pyA(R.reduce((s,r)=>s+(rAsset(r).plat||0),0))}</td><td>${pyA(R.reduce((s,r)=>s+(rAsset(r).tot||0),0))}</td><td></td><td>${eok2(R.reduce((s,r)=>s+(r.acq||0),0))}</td><td>${eok2(R.reduce((s,r)=>s+(r.v||0),0))}</td></tr></tfoot></table><p class="rnt">규모·면적: 건축물대장(건축HUB) · 용도지역: 브이월드 토지특성 · 취득가·감정가: ${S.y}년 사옥별 투자수익률 결산</p>`);
+  const st=[['1차','수익률','3개년 평균 투자수익률(소득+자본)을 기준선과 비교',`기준선 = max(전년도 자산운용수익률, 당해 정기예금) · 기준 이상 보유 · −${bufP()}%p 이내 관찰 · 그 아래 매각 후보`],['2차','입지','관찰·매각 후보의 입지를 9개 항목으로 평가','지하철·버스·동종타사·인구·소득·상권·지가 추세·개발계획·거래 유동성 · 상 2/중 1/하 0 → 65점↑ 좋음 · 40점 미만 나쁨'],['3차','개선','비용절감·수익개선으로 기준선을 맞출 수 있는지','개선 후 투자수익률 = 평균 투자수익률 + (절감 + 개선) ÷ 자산가치'],['4차','최종 결정','영업 거점 필요성과 옮길 곳 확인','거점 필요·대체지 없음 → 보유(영업 거점) · 그 외 매각 추진 · 매각 시 순매각대금 × 운용수익률과 보유 수익 비교']];
+  const p12=rPage('I-2','판단 체계','4단계',`1차 수익률은 스크리닝, 매각 여부는 입지·개선·영업 필요성까지 보고 결정`,`<div class="rflow">${st.map(([a,b,c,d],i)=>`<div class="rfs"><span>${a}</span><b>${b}</b><p>${c}</p><small>${d}</small></div>${i<3?'<i>▶</i>':''}`).join('')}</div>
+    <div class="rg2" style="margin-top:6mm"><div><h5>연도별 기준선</h5><table class="rtb"><thead><tr><th>연도</th><th>전년도 자산운용수익률</th><th>정기예금</th><th>기준선</th></tr></thead><tbody>${Ys.map(y=>{const x=base(y);return `<tr><td class="c">${y}</td><td>${x&&x.a!=null?x.a+'%':'-'}</td><td>${x&&x.d!=null?x.d+'%':'-'}</td><td><b>${x?x.v.toFixed(2)+'%':'-'}</b></td></tr>`}).join('')}</tbody></table></div>
+    <div><h5>투자수익률 산식 (${METH[meth()]})</h5>${meth()==='cagr'?'<p class="rnt">자본 = (당해 가치 ÷ 취득가)^(1/보유년수) − 1<br>소득 = 임대손익(J) ÷ 당해 가치</p>':'<p class="rnt">자본 = (가치 − 취득가) ÷ 보유년수 ÷ 당해 가치<br>소득 = 임대손익(J) ÷ 당해 가치</p>'}<p class="rnt">부평·천안은 전산센터로 보유 트리거(판정 제외)</p></div></div>`);
+  const p13=rPage('I-3','판정 총괄','갑지',`1차 충족 ${n1} · 관찰 ${nY} · 매각 후보 ${nR} → 최종 보유 ${cnt(/보유/)} · 매각 추진 ${cnt(/매각/)}${cnt(/검토|보류/)?` · 검토 ${cnt(/검토|보류/)}`:''}`,`<table class="rtb"><thead><tr><th rowspan="2">사옥</th><th colspan="${Ys.length}">투자수익률</th><th rowspan="2">평균</th><th rowspan="2">기준선</th><th rowspan="2">차이</th><th rowspan="2">1차</th><th rowspan="2">2차 입지</th><th rowspan="2">3차 개선 후</th><th colspan="2">연간(억)</th><th rowspan="2">최종 결정</th></tr><tr>${Ys.map(y=>`<th>${y}</th>`).join('')}<th>보유</th><th>매각 시</th></tr></thead><tbody>
+    ${R.map(r=>{const c3=s3(r),E=locEval(r.name),sc=sellCalc(r)||{},d=fdec(r),L=s2(r.name);return `<tr><td><b>${esc(r.name)}</b></td>${Ys.map(y=>{const x=(r.avgL||[]).find(q=>q.y===y);return `<td>${x?pc(x.t):'-'}</td>`}).join('')}<td><b>${pc(r.avgT)}</b></td><td>${r.avgB!=null?r.avgB.toFixed(2)+'%':'-'}</td><td class="${r.gp>=0?'pos':'neg'}">${pp(r.gp)}</td><td class="c">${rtag(r.l,r.k)}</td><td class="c">${L.g?rtag(L.g+(E.sc!=null?' '+E.sc:''),L.g==='좋음'?'g':L.g==='나쁨'?'r':'y'):'-'}</td><td>${c3.add?pc(c3.after):'-'}</td><td>${eok2(sc.hold)}</td><td>${eok2(sc.inv)}</td><td class="c">${rtag(d,DEC_K(d))}</td></tr>`}).join('')}</tbody></table><p class="rnt">투자수익률 = 소득(임대손익 ÷ 가치) + 자본 · ${METH[meth()]} 산식 · 매각 시 연간 = (감정가 − 법인세 − 매각비용) × 전년도 운용수익률</p>`);
+  const p14=rPage('I-4','포트폴리오 매트릭스','수익률 × 입지',`가로: 기준선 대비 수익률 · 세로: 입지 점수 · 점 색: 최종 결정(초록 보유 · 노랑 검토 · 빨강 매각)`,`<div class="rg2 rg73"><div>${rMatrix(R)}</div><div><h5>구역별 사옥</h5>${[['보유',r=>r.gp>=0],['개선 후 보유 검토',r=>r.gp<0&&locEval(r.name).sc>=65],['관찰 · 개선',r=>r.gp<0&&locEval(r.name).sc>=40&&locEval(r.name).sc<65],['매각 검토',r=>r.gp<0&&locEval(r.name).sc!=null&&locEval(r.name).sc<40],['입지 자료 없음',r=>r.gp!=null&&locEval(r.name).sc==null]].map(([t,f])=>{const L=R.filter(r=>r.gp!=null&&f(r));return L.length?`<div class="rzn"><b>${t}</b><span>${L.map(r=>esc(r.name.replace(/사옥$/,''))).join(' · ')}</span></div>`:''}).join('')}<p class="rnt">전산센터(부평·천안)는 1차 판정 제외 대상이지만 위치 비교를 위해 표시</p></div></div>`);
+  const p15=rPage('I-5','Action Plan','사옥별',`최종 결정과 후속 조치`,`<table class="rtb"><thead><tr><th>사옥</th><th>최종 결정</th><th class="l">근거</th><th class="l">개선 내용 (3차)</th><th>영업 거점 / 옮길 곳</th><th class="l">확인 내용 (4차)</th></tr></thead><tbody>${R.map(r=>{const d=fdec(r),F=flow(r),o3=SG('st3')[r.name]||{},o4=SG('st4')[r.name]||{};return `<tr><td><b>${esc(r.name)}</b></td><td class="c">${rtag(d,DEC_K(d))}</td><td class="l">${esc(F.why||'')}</td><td class="l">${esc(o3.memo||'-')}</td><td class="c">${esc(o4.need||'-')} / ${esc(o4.alt||'-')}</td><td class="l">${esc(o4.memo||'-')}</td></tr>`}).join('')}</tbody></table>`);
+  const II=R.map((r,i)=>rSaok(r,i)).join('');
+  const ax=rPage('부록 A','매각가치','감정가 기준',`매각 시 순매각대금과 연간 운용수익 · 보유 시 연간 수익과 비교`,`<table class="rtb"><thead><tr><th>사옥</th><th>감정가</th><th>세무상 장부가</th><th>법인세</th><th>매각비용</th><th>순매각대금</th><th>운용수익률</th><th>매각 시 연간</th><th>보유 시 연간</th><th>차이</th><th>장부가 출처</th></tr></thead><tbody>${R.map(r=>{const s=sellCalc(r)||{};return `<tr><td><b>${esc(r.name)}</b></td><td>${eok2(s.v)}</td><td>${eok2(s.tb)}</td><td>${eok2(s.tax)}</td><td>${eok2(s.cost)}</td><td><b>${eok2(s.net)}</b></td><td>${s.ar!=null?s.ar+'%':'-'}</td><td>${eok2(s.inv)}</td><td>${eok2(s.hold)}</td><td class="${s.diff>=0?'pos':'neg'}">${s.diff!=null?(s.diff>=0?'+':'')+eok2(s.diff):'-'}</td><td class="c mut">${esc(s.tbSrc||'-')}</td></tr>`}).join('')}</tbody></table><p class="rnt">단위 억원 · 법인세 = max(0, 감정가 − 세무상 장부가) × ${taxRate()}% · 매각비용 ${sellCostP()}% · 운용수익률 = 전년도 자산운용수익률 · 보유 시 연간 = 임대손익(J)</p>`);
+  const bx=rPage('부록 B','기준 및 출처','',``,`<div class="rg2"><div><h5>판정 기준</h5><ul class="rul"><li>기준선 = max(전년도 자산운용수익률, 당해 정기예금이자율)</li><li>1차: 3개년 평균 투자수익률 − 평균 기준선 ≥ 0 보유 · −${bufP()}%p 이내 관찰 · 그 아래 매각 후보</li><li>2차: 9개 항목 상 2 · 중 1 · 하 0 → 점수 65↑ 좋음 · 40 미만 나쁨 (자료 없는 항목 제외)</li><li>3차: 개선 후 투자수익률 ≥ 기준선이면 보유(개선)</li><li>4차: 영업 거점 필요 + 옮길 곳 없음 → 보유(영업 거점) · 그 외 매각 추진</li></ul></div>
+    <div><h5>데이터 출처</h5><ul class="rul"><li>투자수익률·임대손익·감정가: ${esc((DB.years[S.y]||{}).src||S.y+'년 결산')}</li><li>건물 규모·층별: 국토교통부 건축HUB 건축물대장</li><li>토지·공시지가·소유구분: 브이월드(국토교통부)</li><li>실거래: 국토교통부 상업업무용 부동산 매매 실거래가</li><li>인구·소득·상권: 통계청 KOSIS · 한국부동산원</li><li>지하철·타사 위치: 카카오 로컬 · 버스: 서울시·경기도·국토부 TAGO 버스정보</li><li>개발계획: 공개 보도·고시 조사 (작성 시점 기준)</li></ul></div></div>`);
+  return cover+toc+p11+p12+p13+p14+p15+II+ax+bx}
+function rptRender(){const w=$('rpt');if(!w)return;w.querySelector('.rpw').innerHTML=reportHtml();w.querySelectorAll('.pgn').forEach((e,i)=>e.textContent=i+2);w.querySelector('.rst').textContent=RP.msg}
+const rBusy=()=>[OV,ST,LD,BD,RT,CP,MK,NW].some(o=>o&&Object.keys(o.busy).length);
+async function rptPrep(){if(RP.prep)return;RP.prep=1;const N=names();for(let i=0;i<N.length;i++){const nm=N[i];RP.msg=`자료 불러오는 중 ${i+1}/${N.length} · ${nm}`;rptRender();try{locCard(nm,false);locCard(nm,'R');if(!DB.cache['nw:'+nm])loadNews(nm)}catch(e){}
+    const t0=Date.now();await new Promise(r=>setTimeout(r,400));while(rBusy()&&Date.now()-t0<30000)await new Promise(r=>setTimeout(r,500));
+    try{locCard(nm,false)}catch(e){}await new Promise(r=>setTimeout(r,300));while(rBusy()&&Date.now()-t0<40000)await new Promise(r=>setTimeout(r,500))}
+  RP.prep=0;RP.msg='자료 준비 완료';rptRender()}
+function openReport(){if(!fileYears().length){toast('결산 엑셀을 먼저 넣어 주세요');return}let w=$('rpt');if(!w){w=document.createElement('div');w.id='rpt';w.innerHTML=`<div class="rbar"><b>보고서 미리보기</b><span class="rst"></span><span class="sp"></span><button class="btn" id="rptLoad">자료 모두 불러오기</button><button class="btn pri" id="rptPrint">인쇄 / PDF 저장</button><button class="btn" id="rptX">닫기</button></div><div class="rpw"></div>`;document.body.appendChild(w);
+    w.querySelector('#rptX').onclick=()=>{RP.on=false;w.remove();document.body.classList.remove('rpton')};w.querySelector('#rptPrint').onclick=()=>window.print();w.querySelector('#rptLoad').onclick=()=>rptPrep()}
+  RP.on=true;document.body.classList.add('rpton');RP.msg='A4 가로 · 인쇄 창에서 "PDF로 저장"을 고르면 PDF가 됩니다';rptRender()}
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-tab],[data-y],[data-b],[data-go],[data-sel],[data-del],[data-mv],[data-refresh],#exp,#logox,#logoSSx,#rptBtn,#htdel,[data-htfill],#addy,#dely,[data-theme],#sync,[data-meth],[data-kf],[data-news],[data-newsall]');if(!t||t.disabled)return;if(t.dataset.news){loadNews(t.dataset.news);return}if(t.dataset.newsall!=null){(async()=>{for(const n of names())await loadNews(n);toast('전 사옥 뉴스 조사를 마쳤습니다')})();return}if(t.dataset.kf){const k=t.dataset.kf;if(k==='all'||k==='none')['사옥','지점','대리점'].forEach(x=>S.kf[x]=k==='all');else S.kf[k]=!S.kf[k];try{localStorage.setItem('saok-kf',JSON.stringify(S.kf))}catch(_){}render();return}if(t.dataset.meth){DB.cfg.method=t.dataset.meth;await save();render();return}if(t.id==='sync'){if(!gTok()){window.open('./','_blank');toast('CTRL Tower에서 로그인 후 이 화면으로 돌아오면 자동으로 동기화됩니다');return}if(await syPull()){toast('최신 데이터를 불러왔습니다');render()}else syPush(true);return}if(t.dataset.theme){try{localStorage.setItem('saok-theme',t.dataset.theme)}catch(_){}applyTheme(t.dataset.theme);render();return}if(t.id==='addy'){const Y=YRS(),nx=String(+Y[Y.length-1]+1);DB.cfg.addYears=[...(DB.cfg.addYears||[]),nx];await save();toast(nx+'년을 추가했습니다');render();return}if(t.id==='dely'){DB.cfg.addYears=(DB.cfg.addYears||[]).slice(0,-1);await save();render();return}if(t.id==='rptBtn'){openReport();return}if(t.id==='htdel'){delete DB.ht;await save();render();return}if(t.dataset.htfill){const nm=t.dataset.htfill,h=htSum(nm),o=SG('st3');o[nm]=o[nm]||{};o[nm].rev=String(h.sug);if(!o[nm].memo)o[nm].memo=`공실 ${(h.vac*100).toFixed(1)}% 임대 시 +${mw(h.vacGain)} (HI-TAMS ${h.ym})`;await save();toast(nm+' 수익개선 제안값을 넣었습니다');render();return}if(t.id==='logox'){delete DB.cfg.logo;await save();render();return}if(t.id==='logoSSx'){delete DB.cfg.logoSS;delete MAPC.mapLoc;delete MAPC.mapOne;await save();render();return}
+  if(t.dataset.tab)S.tab=t.dataset.tab;else if(t.dataset.y)S.y=t.dataset.y;else if(t.dataset.b)S.basis=t.dataset.b;
+  else if(t.dataset.go){S.sel=t.dataset.go;S.tab='dt';scrollTo({top:0})}else if(t.dataset.sel){S.sel=t.dataset.sel;S.mv=false}
+  else if(t.dataset.mv)S.mv=t.dataset.mv==='1';
+  else if(t.dataset.refresh){const n=t.dataset.refresh;if(DB.cfg.pos[n]&&DB.cfg.pos[n].auto){delete DB.cfg.pos[n];LOC.done=false}delete DB.cache['st:'+n];delete DB.cache['nb:'+n];delete ST.err[n];delete OV.err[n];delete LD.err[n];delete RT.err[n];delete DB.cache['ld:'+n];delete DB.cache['bd:'+n];delete BD.err[n];delete DB.cache['rt:'+n];delete CP.err[n];delete DB.cache['cp:'+n];if(isSeoul(n)){delete DB.cache['cpS'];Object.keys(DB.cache).forEach(k=>{if(/^cp:/.test(k)&&DB.cache[k].seoul)delete DB.cache[k]})}Object.keys(MK.err).forEach(k=>delete MK.err[k]);['off','ret','rent'].forEach(k=>delete DB.cache['mkt:'+k]);await save()}
+  else if(t.dataset.del){if(!t.dataset.armed){t.dataset.armed=1;t.textContent='한 번 더';return}delete DB.years[t.dataset.del];await save();toast(t.dataset.del+'년 데이터를 지웠습니다')}
+  else if(t.id==='exp'){const u=URL.createObjectURL(new Blob([JSON.stringify(DB)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='saok-data.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000);return}
+  render()});
+async function files(fs){const ok=[],bad=[];for(const f of fs){try{const r=await importFile(f);ok.push(r.val?`탁감·취득일 ${r.val}개 사옥`:`${r.year}년 ${r.n}개${r.real?'(★☆)':'(★)'}`)}catch(e){bad.push(f.name)}}
+  toast(ok.length?`불러옴: ${ok.join(', ')}`:'양식을 읽지 못했습니다');if(bad.length)setTimeout(()=>toast('읽지 못한 파일: '+bad.join(', ')),2500);render()}
+document.addEventListener('change',async e=>{const t=e.target;if(t.id==='htfile'){const f=t.files[0];t.value='';if(f)await htImport(f);return}if(t.id==='ysel'){S.y=t.value;render();return}
+  if(t.id==='file'){await files([...t.files]);t.value='';return}
+  if(t.id==='logoSS'){const f=t.files[0];if(!f)return;const im=new Image();im.onload=async()=>{const c=document.createElement('canvas'),k=Math.min(1,96/Math.max(im.width,im.height));c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);DB.cfg.logoSS=c.toDataURL('image/png');await save();delete MAPC.mapLoc;delete MAPC.mapOne;toast('삼성화재 로고를 바꿨습니다');render()};im.src=URL.createObjectURL(f);t.value='';return}
+  if(t.id==='logo'){const f=t.files[0];if(!f)return;const im=new Image();im.onload=async()=>{const c=document.createElement('canvas'),k=Math.min(1,96/Math.max(im.width,im.height));c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);DB.cfg.logo=c.toDataURL('image/png');await save();toast('로고를 바꿨습니다');render()};im.src=URL.createObjectURL(f);t.value='';return}
+  if(t.id==='imp'){try{const j=JSON.parse(await t.files[0].text());if(j.inc&&!j.years){DB.cfg.inc=DB.cfg.inc||{};Object.entries(j.inc).forEach(([y,o])=>{DB.cfg.inc[y]=Object.assign(DB.cfg.inc[y]||{},o)});await save();toast('임대손익(수익)을 반영했습니다');render();return}if(!j.years)throw 0;DB=Object.assign(blank(),j);DB.cfg=Object.assign(blank().cfg,j.cfg||{});await save();toast('불러왔습니다');render()}catch(_){toast('JSON 형식이 아닙니다')}return}
+  if(t.dataset.cfg){const[k,y]=t.dataset.cfg.split('.');if(y){DB.cfg[k]=DB.cfg[k]||{};DB.cfg[k][y]=t.value.trim()}else DB.cfg[k]=t.value.trim();await save();render();return}
+  if(t.dataset.st){const[k,n,f]=t.dataset.st.split('|'),o=SG(k);o[n]=o[n]||{};o[n][f]=t.value.trim();await save();render();return}
+  if(t.dataset.alls!=null){S.allS=t.checked;render();return}
+  if(t.dataset.cpall!=null){S.cpAll=t.checked;render();return}
+  if(t.dataset.mkt!=null){DB.cfg.mkt=DB.cfg.mkt||{};DB.cfg.mkt[t.dataset.mkt]=t.value;await save();render();return}
+  if(t.dataset.lf){const[n,k,f]=t.dataset.lf.split('|');DB.cfg.lf=DB.cfg.lf||{};DB.cfg.lf[n]=DB.cfg.lf[n]||{};DB.cfg.lf[n][k]=Object.assign({},DB.cfg.lf[n][k],{[f]:t.value.trim()});await save();render();return}
+  if(t.dataset.tb){DB.cfg.taxBook=DB.cfg.taxBook||{};const x=t.value.trim();if(x==='')delete DB.cfg.taxBook[t.dataset.tb];else DB.cfg.taxBook[t.dataset.tb]=x;await save();render();return}
+  if(t.dataset.vman){const[y,n]=t.dataset.vman.split('|'),x=t.value.trim();DB.cfg.vman=DB.cfg.vman||{};DB.cfg.vman[y]=DB.cfg.vman[y]||{};if(x==='')delete DB.cfg.vman[y][n];else DB.cfg.vman[y][n]=x;if(y==='2024'&&x==='')delete DB.cfg.appr[n];await save();render();return}
+  if(t.dataset.inc){const[y,n]=t.dataset.inc.split('|'),x=num(t.value.replace(/,/g,''));DB.cfg.inc=DB.cfg.inc||{};DB.cfg.inc[y]=DB.cfg.inc[y]||{};if(x==null)delete DB.cfg.inc[y][n];else DB.cfg.inc[y][n]=x/1e6;await save();render();return}
+  if(t.dataset.appr!=null){DB.cfg.appr[t.dataset.appr]=t.value.trim();await save();render();return}
+  if(t.dataset.tak){const[n,f]=t.dataset.tak.split('|');DB.cfg.tak[n]=DB.cfg.tak[n]||{};DB.cfg.tak[n][f]=t.value.trim();await save();render();return}});
+['dragover','dragleave','drop'].forEach(ev=>document.addEventListener(ev,e=>{const z=e.target.closest&&e.target.closest('#drop');if(!z)return;e.preventDefault();z.classList.toggle('over',ev==='dragover');if(ev==='drop')files([...e.dataTransfer.files])}));
+(async()=>{try{const d=await get('data');if(d&&d.years){DB=Object.assign(blank(),d);DB.cfg=Object.assign(blank().cfg,d.cfg||{});DB.cache=d.cache||{};
+  Object.keys(DB.cfg.tak).forEach(n=>{if(typeof DB.cfg.tak[n]!=='object')DB.cfg.tak[n]={land:DB.cfg.tak[n],bldg:''}});DB.cfg.val=DB.cfg.val||{};Object.keys(DB.cfg.tak).forEach(n=>{const t=DB.cfg.tak[n];if(!t)return;DB.cfg.val['2026']=DB.cfg.val['2026']||{};if(!DB.cfg.val['2026'][n])DB.cfg.val['2026'][n]={land:t.land,bldg:t.bldg,lbl:'탁감'}});DB.cfg.tak={}}}catch(e){}
+  SY.last=payload();if(!fileYears().length)S.tab='in';render();chromeSync();if(await syPull()){if(fileYears().length&&S.tab==='in')S.tab='ov';toast('구글 드라이브의 최신 데이터를 불러왔습니다');render()}})();
+addEventListener('focus',async()=>{if(SY.st!=='busy'&&await syPull())render()});
+/* 사이트 열면 전 사옥 타사·당사 위치를 미리 조회 (서울 3곳은 한 번에) */
+async function prefetchComp(){if(!proxy())return;for(const nm of names()){const c=DB.cache['cp:'+nm];if(c&&c.v===6)continue;await loadComp(nm)}
+  for(const nm of names()){const c=DB.cache['nw:'+nm];if(c&&Date.now()-c.at<7*864e5)continue;await loadNews(nm)}}
+setTimeout(()=>{prefetchComp().catch(()=>{})},1500);
+})();
+
+</script>
+</body>
+</html>
