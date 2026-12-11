@@ -121,6 +121,7 @@ th.grp{text-align:center!important;border-bottom:1px solid var(--line2);color:va
 .cm b{min-width:22px;height:20px;padding:0 4px;border-radius:5px;background:var(--c);color:#fff;font:800 10px/20px "Pretendard Variable",sans-serif;text-align:center}.cm span{font:600 10px/1.2 "Pretendard Variable",sans-serif;color:#222}
 .card h4{margin:8px 0 0;font-size:.8rem;color:var(--ink3);font-weight:700;letter-spacing:.02em}
 
+.ysel{position:relative;display:inline-flex;align-items:center}.ysel select{appearance:none;-webkit-appearance:none;background:rgba(var(--acr),.12);color:var(--ink);border:1px solid rgba(var(--acr),.55);border-radius:999px;padding:7px 34px 7px 16px;font:800 .9rem "Pretendard Variable",sans-serif;cursor:pointer;outline:none;transition:.15s}.ysel select:hover,.ysel select:focus{background:rgba(var(--acr),.2);box-shadow:0 0 0 3px rgba(var(--acr),.18)}.ysel::after{content:'';position:absolute;right:14px;top:50%;width:7px;height:7px;border-right:2px solid var(--ac);border-bottom:2px solid var(--ac);transform:translateY(-70%) rotate(45deg);pointer-events:none}.ysel option{background:var(--bg2,#111827);color:var(--ink)}
 /* ---- 보고서 ---- */
 #rpt{position:fixed;inset:0;z-index:9000;background:#5a6270;overflow:auto;color:#1b2430;font-family:"Pretendard Variable",Pretendard,sans-serif;--line:#e3e7ee;--ink3:#7b8794;--ac:#f28c28;--acr:242,140,40}
 #rpt .rbar{position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;padding:10px 16px;background:#1b2430;color:#fff}#rpt .rbar .rst{font-size:.75rem;color:#aab4c3}#rpt .rbar .sp{flex:1}
@@ -155,7 +156,7 @@ body.rpton{overflow:hidden}
   <button class="brand" data-tab="ov" title="총괄 화면으로"><i id="bico">H/S</i><span class="bt"><small>보유부동산</small>보유·매각 분석</span></button>
   <div class="tabs" id="tabs"></div>
   <span class="sp"></span>
-  <div class="seg" id="yrs"></div>
+  <div id="yrs"></div>
   <div class="seg" id="basis"></div>
   <button class="sync" id="rptBtn" title="보고서 미리보기 (A4 가로 · 인쇄/PDF)">📄 보고서</button>
   <button class="sync" id="sync" title="">☁</button>
@@ -597,7 +598,7 @@ function locEval(nm){const st=DB.cache['st:'+nm],nb=DB.cache['nb:'+nm],R=[];
 /* ---------- 화면 ---------- */
 const TABS=[['ov','총괄'],['jd','1차 수익률'],['loc','2차 입지'],['imp','3차 개선'],['fin','4차 최종 결정'],['dt','사옥 상세'],['in','입력·설정']];
 function chrome(){const bi=$('bico'),ls=logoSrc();if(bi&&bi.dataset.src!==ls){bi.dataset.src=ls;bi.innerHTML=`<img src="${esc(ls)}" alt="" onerror="this.remove()">H/S`}$('tabs').innerHTML=TABS.map(([k,l])=>`<button class="${S.tab===k?'on':''}" data-tab="${k}">${l}</button>`).join('');
-  $('yrs').innerHTML=YRS().map(y=>`<button class="${S.y===y?'on':''}" data-y="${y}">${y}</button>`).join('');
+  $('yrs').innerHTML=`<label class="ysel"><select id="ysel" title="기준 연도">${[...YRS()].reverse().map(y=>`<option value="${y}" ${S.y===y?'selected':''}>${y}년</option>`).join('')}</select></label>`;
   const hasReal=fileYears().some(y=>DB.years[y].real);$('basis').innerHTML=fileYears().length?`<button class="${S.basis==='star'?'on':''}" data-b="star" title="갑지 ★ (당사환산 포함)">★ 당사환산</button><button class="${S.basis==='real'?'on':''}" data-b="real" ${hasReal?'':'disabled'} title="갑지 ☆ (실현, 당사환산 미포함) — 없는 연도는 ★ 사용">☆ 실현</button>`:''}
 function fixOwn(){for(const k in DB.cache){if(!/^cp(:|S$)/.test(k))continue;const L=DB.cache[k]&&DB.cache[k].list;if(!L||L._own3)continue;L.forEach(x=>{if(x.co===OWN||x.co===SS_CO)x.kind=cpKind(x)});Object.defineProperty(L,'_own3',{value:1})}}
 function render(){fixOwn();if(RP.on&&!RP.t)RP.t=setTimeout(()=>{RP.t=0;rptRender()},400);chrome();const a=$('app');if(!fileYears().length&&S.tab!=='in'){a.innerHTML=`<div class="card empty"><h2>결산 엑셀을 넣어 주세요</h2><p class="note">「OOOO년 사옥별 투자수익률 최종결산.xlsx」의 갑지 J열(임대 손익)을 읽어 화면을 만듭니다.<br>수치는 이 기기에만 저장되고 GitHub·외부로 나가지 않습니다.</p><button class="btn pri" data-tab="in">데이터 입력으로</button></div>`;return}
@@ -875,7 +876,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-tab]
   render()});
 async function files(fs){const ok=[],bad=[];for(const f of fs){try{const r=await importFile(f);ok.push(r.val?`탁감·취득일 ${r.val}개 사옥`:`${r.year}년 ${r.n}개${r.real?'(★☆)':'(★)'}`)}catch(e){bad.push(f.name)}}
   toast(ok.length?`불러옴: ${ok.join(', ')}`:'양식을 읽지 못했습니다');if(bad.length)setTimeout(()=>toast('읽지 못한 파일: '+bad.join(', ')),2500);render()}
-document.addEventListener('change',async e=>{const t=e.target;
+document.addEventListener('change',async e=>{const t=e.target;if(t.id==='ysel'){S.y=t.value;render();return}
   if(t.id==='file'){await files([...t.files]);t.value='';return}
   if(t.id==='logoSS'){const f=t.files[0];if(!f)return;const im=new Image();im.onload=async()=>{const c=document.createElement('canvas'),k=Math.min(1,96/Math.max(im.width,im.height));c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);DB.cfg.logoSS=c.toDataURL('image/png');await save();delete MAPC.mapLoc;delete MAPC.mapOne;toast('삼성화재 로고를 바꿨습니다');render()};im.src=URL.createObjectURL(f);t.value='';return}
   if(t.id==='logo'){const f=t.files[0];if(!f)return;const im=new Image();im.onload=async()=>{const c=document.createElement('canvas'),k=Math.min(1,96/Math.max(im.width,im.height));c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);DB.cfg.logo=c.toDataURL('image/png');await save();toast('로고를 바꿨습니다');render()};im.src=URL.createObjectURL(f);t.value='';return}
