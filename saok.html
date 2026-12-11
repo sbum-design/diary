@@ -43,6 +43,10 @@ tr.click{cursor:pointer}tr.click:hover td{background:rgba(var(--acr),.06)}tr.tot
 .bars{display:grid;gap:7px}.bar{display:grid;grid-template-columns:78px minmax(0,1fr) 64px;align-items:center;gap:10px;font-size:.8rem;cursor:pointer}.bar .tr{height:16px;border-radius:6px;background:var(--panel2);position:relative;overflow:hidden}.bar .fl{position:absolute;top:0;bottom:0;border-radius:6px}.bar .zero{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--mut,#889);z-index:2}.bar b{text-align:right;font-variant-numeric:tabular-nums}
 .bar .base{position:absolute;top:-3px;bottom:-3px;width:2px;z-index:2;background:var(--y);box-shadow:0 0 8px var(--y)}
 svg text{font-family:inherit}
+.atree{display:grid;gap:4px;max-width:900px}.anode{display:grid;grid-template-columns:minmax(220px,340px) 1fr;gap:12px;align-items:stretch}.aq{border:1.5px solid var(--ac);border-radius:12px;padding:10px 14px;background:var(--panel2);cursor:pointer;display:grid;gap:3px}.aq:hover{background:rgba(var(--acr),.08)}.aq small{color:var(--ac);font-weight:800;font-size:.72rem}.aq b{font-size:.88rem}.ay{border-left:2px dashed var(--line2);padding:6px 0 6px 12px;display:grid;gap:5px;align-content:center}.ay.a4{gap:8px}.ano{padding:2px 0 2px 24px;color:var(--ink3);font-size:.76rem;font-weight:700}
+.achips{display:flex;flex-wrap:wrap;gap:4px}.achips span{font-size:.72rem;padding:2px 8px;border-radius:99px;background:var(--panel2);border:1px solid var(--line2);cursor:pointer}.achips span:hover{border-color:var(--ac)}.achips em{font-size:.72rem;color:var(--ink3);font-style:normal}.achips .lg.g{color:var(--g)}.achips .lg.y{color:var(--y)}.achips .lg.r{color:var(--r)}
+.acard .ag{display:grid;grid-template-columns:1fr 1fr;gap:18px}.acard h5{margin:8px 0 5px;font-size:.78rem;color:var(--ac)}.acard p{margin:0;font-size:.82rem;line-height:1.5}.af{margin:0;white-space:pre-wrap;font:600 .78rem/1.6 ui-monospace,Consolas,monospace;background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:10px 12px;color:var(--ink)}.arule{width:100%;font-size:.8rem}.arule td,.arule th{padding:6px 8px}.apath{font-size:.78rem}.apath span{white-space:nowrap}.apath i{font-style:normal;color:var(--ink3);margin:0 6px}
+@media (max-width:760px){.anode{grid-template-columns:1fr}.acard .ag{grid-template-columns:1fr}}
 .flow{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}.flow>i{align-self:center;color:var(--ink3);font-style:normal;font-size:1.2rem}.fstep{flex:1;min-width:150px;display:grid;gap:3px;text-align:left;border:1px solid var(--line2);background:var(--panel2);border-radius:14px;padding:12px 14px;cursor:pointer;color:var(--ink)}.fstep:hover{border-color:var(--ac)}.fstep small{color:var(--ac);font-weight:700;font-size:.74rem}.fstep b{font-size:1.5rem;font-weight:800}.fstep span{font-size:.8rem;font-weight:650}.fstep em{font-style:normal;color:var(--ink3);font-size:.7rem}select.in{padding:6px 8px;min-width:84px}
 .thg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}.thb{display:grid;gap:8px;justify-items:start;border:2px solid;border-radius:14px;padding:12px;font-weight:700;font-size:.82rem;cursor:pointer;text-align:left}.thb .sw{display:flex;gap:4px}.thb .sw i{width:22px;height:22px;border-radius:7px;border:1px solid rgba(128,128,128,.3)}
 [data-light="1"] body{background:var(--bg)}[data-light="1"] .kpi.hl b{text-shadow:none}
@@ -618,13 +622,13 @@ function locEval(nm){const st=DB.cache['st:'+nm],nb=DB.cache['nb:'+nm],R=[];
   const v=!F.length?null:sc>=65?{k:'g',t:'입지 좋음'}:sc<40?{k:'r',t:'입지 나쁨'}:{k:'y',t:'입지 보통'};if(v)v.sc=sc;return{F,v,sc,R}}
 
 /* ---------- 화면 ---------- */
-const TABS=[['ov','총괄'],['jd','1차 수익률'],['loc','2차 입지'],['imp','3차 개선'],['fin','4차 최종 결정'],['dt','사옥 상세'],['in','입력·설정']];
+const TABS=[['ov','총괄'],['jd','1차 수익률'],['loc','2차 입지'],['imp','3차 개선'],['fin','4차 최종 결정'],['alg','판정 기준'],['dt','사옥 상세'],['in','입력·설정']];
 function chrome(){const bi=$('bico'),ls=logoSrc();if(bi&&bi.dataset.src!==ls){bi.dataset.src=ls;bi.innerHTML=`<img src="${esc(ls)}" alt="" onerror="this.remove()">H/S`}$('tabs').innerHTML=TABS.map(([k,l])=>`<button class="${S.tab===k?'on':''}" data-tab="${k}">${l}</button>`).join('');
   $('yrs').innerHTML=`<label class="ysel"><select id="ysel" title="기준 연도">${[...YRS()].reverse().map(y=>`<option value="${y}" ${S.y===y?'selected':''}>${y}년</option>`).join('')}</select></label>`;
   const hasReal=fileYears().some(y=>DB.years[y].real);$('basis').innerHTML=fileYears().length?`<button class="${S.basis==='star'?'on':''}" data-b="star" title="갑지 ★ (당사환산 포함)">★ 당사환산</button><button class="${S.basis==='real'?'on':''}" data-b="real" ${hasReal?'':'disabled'} title="갑지 ☆ (실현, 당사환산 미포함) — 없는 연도는 ★ 사용">☆ 실현</button>`:''}
 function fixOwn(){for(const k in DB.cache){if(!/^cp(:|S$)/.test(k))continue;const L=DB.cache[k]&&DB.cache[k].list;if(!L||L._own4)continue;L.forEach(x=>{if(x.co===OWN||FX_CO.has(x.co))x.kind=cpKind(x)});Object.defineProperty(L,'_own4',{value:1})}}
 function render(){fixOwn();if(RP.on&&!RP.t)RP.t=setTimeout(()=>{RP.t=0;rptRender()},400);chrome();const a=$('app');if(!fileYears().length&&S.tab!=='in'){a.innerHTML=`<div class="card empty"><h2>결산 엑셀을 넣어 주세요</h2><p class="note">「OOOO년 사옥별 투자수익률 최종결산.xlsx」의 갑지 J열(임대 손익)을 읽어 화면을 만듭니다.<br>수치는 이 기기에만 저장되고 GitHub·외부로 나가지 않습니다.</p><button class="btn pri" data-tab="in">데이터 입력으로</button></div>`;return}
-  if(!LOC.done)setTimeout(locateAll,0);a.innerHTML=S.tab==='ov'?ov():S.tab==='jd'?jd():S.tab==='dt'?dt():S.tab==='loc'?loc():S.tab==='imp'?imp():S.tab==='fin'?fin():inp();keepMaps();setTimeout(maps,0)}
+  if(!LOC.done)setTimeout(locateAll,0);a.innerHTML=S.tab==='ov'?ov():S.tab==='jd'?jd():S.tab==='dt'?dt():S.tab==='loc'?loc():S.tab==='imp'?imp():S.tab==='fin'?fin():S.tab==='alg'?alg():inp();keepMaps();setTimeout(maps,0)}
 /* 다시 그릴 때 기존 지도 요소를 같은 작업 안에서 즉시 되돌려 붙임 → 지도가 화면에서 빠졌다 붙는 깜빡임(타일 재로딩) 방지 */
 function mapKey(id){if(id==='mapAll')return 'all';const nm=S.sel;if(!nm)return '';const p=pos(nm);return nm+'|'+(id==='mapLoc')+'|'+p.lat+','+p.lng}
 function keepMaps(){for(const id in MAPC){const E=MAPC[id],ph=$(id);if(ph&&E&&ph!==E.el&&E.key===mapKey(id))ph.replaceWith(E.el)}}
@@ -699,6 +703,60 @@ function flowCard(R){const G=R.filter(r=>!IDC.has(r.name)),f1=G.filter(r=>s1ok(r
   <div class="tw"><table><thead><tr><th>사옥</th><th>1차 수익률</th><th>2차 입지</th><th>3차 개선 후</th><th>4차 영업 거점</th><th>최종</th></tr></thead><tbody>
   ${R.map(r=>{const a=IDC.has(r.name)?null:s1ok(r),L=s2(r.name),c=s3(r),o=SG('st4')[r.name]||{},F=flow(r),d=fdec(r),dk=/매각/.test(d)?'r':/검토|보류/.test(d)?'y':'g';
     return `<tr class="click" data-go="${esc(r.name)}"><td><b>${esc(r.name)}</b></td><td>${IDC.has(r.name)?'<span class="mut">전산센터</span>':a==null?'-':`${pc(r.totR)} ${a?stag('충족','g'):stag('미달','r')}`}</td><td>${a===false?(L.g?stag(L.g,L.g==='좋음'?'g':L.g==='나쁨'?'r':'y'):'<span class="mut">미확인</span>'):'<span class="mut">-</span>'}</td><td>${a===false?(c.add?`${pc(c.after)} ${c.ok?stag('충족','g'):stag('미달','r')}`:'<span class="mut">미입력</span>'):'<span class="mut">-</span>'}</td><td>${a===false&&!c.ok?(o.need?`${esc(o.need==='예'?'거점 필요':'불필요')}${o.alt?' · 대체지 '+esc(o.alt):''}`:'<span class="mut">미확인</span>'):'<span class="mut">-</span>'}</td><td>${stag(d,dk)}${(SG('st4')[r.name]||{}).dec?'':`<small class="mut"> 제안</small>`}</td></tr>`}).join('')}</tbody></table></div></div>`}
+/* ---------- 판정 기준(알고리즘) 화면 ---------- */
+function alg(){const R=rows(),b=base(S.y),m=meth(),buf=bufP(),Y3=[String(+S.y-2),String(+S.y-1),S.y].filter(y=>YRS().includes(y));
+  const sn=n=>n.replace(/사옥$/,''),chips=L=>L.length?`<div class="achips">${L.map(r=>`<span data-go="${esc(r.name)}">${esc(sn(r.name))}</span>`).join('')}</div>`:'<div class="achips"><em>없음</em></div>';
+  const G=R.filter(r=>!IDC.has(r.name)),I=R.filter(r=>IDC.has(r.name)),P1=G.filter(r=>s1ok(r)===true),N1=G.filter(r=>s1ok(r)==null),F1=G.filter(r=>s1ok(r)===false);
+  const P3=F1.filter(r=>s3(r).ok),F3=F1.filter(r=>!s3(r).ok),o4=r=>SG('st4')[r.name]||{};
+  const H4=F3.filter(r=>o4(r).need==='예'&&o4(r).alt==='없음'),Q4=F3.filter(r=>o4(r).need==='예'&&!o4(r).alt),S4=F3.filter(r=>!(o4(r).need==='예'&&o4(r).alt!=='있음'));
+  const LG=g=>F1.filter(r=>s2(r.name).g===g);
+  const node=(no,q,yes,yesL,yk,noTxt,tab)=>`<div class="anode"><div class="aq" data-tab="${tab}"><small>${no}</small><b>${q}</b></div><div class="ay"><span class="sig ${yk}"><i></i>예 → ${yes}</span>${chips(yesL)}</div></div><div class="ano">↓ 아니오${noTxt?' · '+noTxt:''}</div>`;
+  const tree=`<div class="atree">
+    ${node('0','전산센터(보유 트리거)인가?','보유',I,'t','','jd')}
+    ${node('1차 수익률',`3개년 평균 투자수익률 − 평균 기준선 ≥ 0 ?`,'보유',P1,'g',`관찰(−${buf}%p 이내) ${F1.filter(r=>r.k==='y').length} · 매각 후보 ${F1.filter(r=>r.k==='r').length}${N1.length?` · 기준 미입력 ${N1.length}`:''}`,'jd')}
+    <div class="anode"><div class="aq" data-tab="loc"><small>2차 입지</small><b>9개 항목 점수 → 좋음 / 보통 / 나쁨</b></div><div class="ay"><span class="mut" style="font-size:.76rem">분기 없음 · 3·4차 판단 근거</span><div class="achips">${['좋음','보통','나쁨'].map(g=>`<span class="lg ${g==='좋음'?'g':g==='나쁨'?'r':'y'}">${g} ${LG(g).length}</span>`).join('')}${F1.length-LG('좋음').length-LG('보통').length-LG('나쁨').length?`<span class="lg">미확인 ${F1.length-LG('좋음').length-LG('보통').length-LG('나쁨').length}</span>`:''}</div></div></div><div class="ano">↓</div>
+    ${node('3차 개선','개선 후 투자수익률 ≥ 평균 기준선 ?','보유(개선)',P3,'g','','imp')}
+    <div class="anode"><div class="aq" data-tab="fin"><small>4차 최종</small><b>영업 거점 필요 × 옮길 곳</b></div><div class="ay a4">
+      <div><span class="sig y"><i></i>필요 · 없음 → 보유(영업 거점)</span>${chips(H4)}</div>
+      <div><span class="sig y"><i></i>필요 · 미확인 → 검토 중</span>${chips(Q4)}</div>
+      <div><span class="sig r"><i></i>그 외 → 매각 추진</span>${chips(S4)}</div></div></div>
+    <div class="ano">↓ 최종 결정 = 직접 입력한 결정 우선, 비우면 제안</div></div>`;
+  const rule=(rows_)=>`<table class="arule"><thead><tr><th>조건</th><th>판정</th><th>다음</th></tr></thead><tbody>${rows_.map(([c,v,k,n])=>`<tr><td>${c}</td><td>${stag(v,k)}</td><td class="mut">${n}</td></tr>`).join('')}</tbody></table>`;
+  const box=(t,inp,f,rl,ev)=>`<div class="card acard"><h3>${t}</h3><div class="ag"><div><h5>입력</h5><p>${inp}</p><h5>산식</h5><pre class="af">${f}</pre></div><div><h5>판정 규칙</h5>${rl}${ev?`<h5>근거</h5><p class="note" style="margin:0">${ev}</p>`:''}</div></div></div>`;
+  const LE=R.length?locEval(R[0].name).R:[];
+  const c1=box('1차 · 수익률',`결산 엑셀(갑지 J열 임대손익·취득가액·감정평가액), 전년도 자산운용수익률, 정기예금이자율 · 대상 연도 ${Y3.join('·')||'-'}`,
+`소득수익률 = 임대손익(J★) ÷ 자산가치
+자본수익률 = ${m==='cagr'?'(자산가치 ÷ 취득가)^(1/보유년수) − 1':'(자산가치 − 취득가) ÷ 보유년수 ÷ 자산가치'}
+투자수익률 = 소득 + 자본          [${esc(METH[m])}]
+기준선(y)  = max(y−1년 자산운용수익률, y년 정기예금)
+차이       = 평균(투자수익률) − 평균(기준선)   (최근 3개년)
+${Y3.map(y=>{const x=base(y);return `  ${y} 기준선 ${x?x.v.toFixed(2)+'%':'-'}`}).join('\n')}`,
+  rule([['차이 ≥ 0','보유','g','종료'],[`−${buf}%p ≤ 차이 < 0`,'관찰','y','2차'],[`차이 < −${buf}%p`,'매각 후보','r','2차'],['부평·천안(전산센터)','보유 트리거','t','종료']]),
+  `관찰 범위 ${buf}%p와 산식은 1차 화면에서 바꿀 수 있음 · 1차는 스크리닝이며 매각 결정이 아님`);
+  const c2=box('2차 · 입지',`카카오·국토부·통계청(KOSIS)·한국부동산원·브이월드 자동 조회 + 직접 판단(개발계획·거래 유동성)`,
+`항목점수  상 = 2 · 중 = 1 · 하 = 0
+입지점수 = Σ항목점수 ÷ (자료 있는 항목 수 × 2) × 100
+입지점수 ≥ 65 → 좋음 · < 40 → 나쁨 · 그 외 보통
+직접 판단(2차 화면)을 고르면 자동값보다 우선`,
+  `<table class="arule"><thead><tr><th>항목</th><th>상 · 중 · 하 기준</th></tr></thead><tbody>${LE.map(x=>`<tr><td><b>${esc(x.k)}</b></td><td style="text-align:left">${esc(x.crit)}</td></tr>`).join('')}</tbody></table>`,
+  `지하철·버스·거래 유동성 근거는 2차 화면 ? 도움말과 보고서 부록 B 참고 · 현재 알고리즘에서 입지는 결정을 바꾸지 않고 근거·주의 표시로 쓰임`);
+  const c3=box('3차 · 개선',`비용절감·수익개선 연간 금액(백만원, 3차 화면 입력) · HI-TAMS 연동판은 공실 해소 수익을 근거로 채울 수 있음`,
+`개선 후 수익률 = 평균 투자수익률 + (비용절감 + 수익개선) ÷ 자산가치
+필요 개선액   = max(0, (평균 기준선 − 평균 투자수익률) × 자산가치)`,
+  rule([['개선 후 ≥ 평균 기준선','보유(개선)','g','종료'],['개선 후 < 평균 기준선 · 미입력','미달','r','4차']]),'');
+  const c4=box('4차 · 최종 결정',`영업 거점 필요 여부(예/아니오), 옮길 곳(있음/없음), 직접 결정 — 4차 화면 입력`,
+`if 영업거점 = 예 and 옮길 곳 = 없음  → 보유(영업 거점)
+if 영업거점 = 예 and 옮길 곳 = 미확인 → 검토 중
+else                                  → 매각 추진
+최종 = 직접 결정 ?? 제안`,
+  rule([['거점 필요 · 옮길 곳 없음','보유(영업 거점)','y','종료'],['거점 필요 · 옮길 곳 미확인','검토 중','y','확인 후 재판정'],['거점 불필요·미입력 / 옮길 곳 있음','매각 추진','r','종료']]),'영업 거점 미입력은 "불필요"와 같이 처리 — 매각 제안 전 4차 입력 필요');
+  const path=r=>{const a=IDC.has(r.name)?null:s1ok(r),L=s2(r.name),E=locEval(r.name).v,c=s3(r),o=o4(r),F=flow(r),d=fdec(r),dk=/매각/.test(d)?'r':/검토|보류/.test(d)?'y':'g',st=[];
+    if(IDC.has(r.name))st.push('전산센터');else{st.push(`1차 ${pp(r.gp)} ${esc(r.l)}`);if(a===false){st.push(`입지 ${L.g||'미확인'}${E&&!(SG('st2')[r.name]||{}).g?' '+E.sc+'점':''}`);st.push(c.add?`개선 후 ${pc(c.after)} ${c.ok?'≥':'<'} ${r.avgB!=null?r.avgB.toFixed(2)+'%':'-'}`:'개선 미입력');if(!c.ok)st.push(`거점 ${o.need||'미입력'} · 옮길 곳 ${o.alt||'미입력'}`)}}
+    return `<tr class="click" data-go="${esc(r.name)}"><td><b>${esc(r.name)}</b></td><td style="text-align:left" class="apath">${st.map(s=>`<span>${s}</span>`).join('<i>→</i>')}</td><td>${stag(F.sug,F.k)}</td><td>${stag(d,dk)}${o.dec?'':'<small class="mut"> 제안</small>'}</td></tr>`};
+  return `${head(`판정 기준 · ${S.y}년`,`1차 수익률 → 2차 입지 → 3차 개선 → 4차 최종 결정의 조건과 산식 · 현재 설정값 반영 · 상자를 누르면 해당 화면으로`)}
+  <div class="card"><h3>판정 흐름도 <small>칩 = 해당 경로로 결정된 사옥 · 누르면 상세</small></h3>${tree}</div>
+  ${c1}${c2}${c3}${c4}
+  <div class="card"><h3>사옥별 판정 경로 <small>알고리즘이 지나간 단계와 값</small></h3><div class="tw"><table><thead><tr><th>사옥</th><th style="text-align:left">경로</th><th>제안</th><th>최종</th></tr></thead><tbody>${R.map(path).join('')}</tbody></table></div></div>`}
 function stage2Card(R){const T=R.filter(r=>!IDC.has(r.name)&&(S.allS||s1ok(r)===false));
   return `<div class="card"><h3>2차 · 입지 판단 <small>1차 미달 사옥 ${R.filter(r=>!IDC.has(r.name)&&s1ok(r)===false).length}개 · 아래 지도·통계를 보고 판단을 고르세요(비우면 자동 평가)</small><span class="sp"></span><button class="btn" data-newsall ${Object.keys(NW.busy).length?'disabled':''}>${Object.keys(NW.busy).length?'⏳ 뉴스 조사 중…':'🔎 전 사옥 개발계획 뉴스 조사'}</button><label class="note" style="cursor:pointer"><input type="checkbox" data-alls ${S.allS?'checked':''}> 전체 사옥 보기</label></h3>
   <div class="tw"><table><thead><tr><th>사옥</th><th>평균 투자수익률</th><th>자동 평가</th><th>입지 판단</th><th style="text-align:left">근거 메모</th></tr></thead><tbody>
