@@ -756,12 +756,13 @@ const CRIT2R=[['동종타사','객관 기준 없음'],['소득','시도 단위 �
 const CRIT3=[['개선 후 수익률','평균 투자수익률 + (비용절감 + 수익개선) ÷ 자산가치','내부 기준'],['필요 개선액','max(0, (평균 기준선 − 평균 투자수익률) × 자산가치)','내부 기준'],['인정 금액','품의 승인 또는 계약 체결 등 확정 근거가 있는 연간 금액만','내부 기준(감사 추적성)'],['판정','개선 후 ≥ 평균 기준선 → 보유(개선) · 미달 → 4차','1차와 같은 기준선']];
 const CRIT4=[['영업 거점 필요','영업부서 회신 공문(지역본부 소재·상주 인원) 기준 예/아니오','내부 공문'],['옮길 곳','같은 생활권에 같은 면적 이상 임차 가능 매물 유무','임대 매물 조사'],['판정','필요·옮길 곳 없음 → 보유(영업 거점) · 필요·미확인 → 검토 중 · 그 외 → 매각 추진','내부 기준'],['최종 결정','담당자가 직접 정한 결정이 제안보다 우선','']];
 /* ---------- 판정 기준(설명서) 화면 ---------- */
+const bTip=()=>{const ys=[2023,2024,2025,2026],f=v=>v==null?'-':(+v).toFixed(2)+'%';return '<b>회사 운용자산이익률</b> '+[2023,2024,2025].map(y=>y+'년 '+f(aumOf(y))).join(' · ')+'<br><b>정기예금이자율</b>(세법) '+ys.map(y=>{const d=num(DB.cfg.dep[y]!=null&&DB.cfg.dep[y]!==''?DB.cfg.dep[y]:DEP[y]);return y+'년 '+f(d)}).join(' · ')+'<br><b>기준선</b> = 전년도 운용수익률·당해 예금금리 중 높은 값<br>'+ys.filter(y=>base(y)).map(y=>{const b=base(y);return y+'년 '+b.v.toFixed(2)+'%'}).join(' · ')};
 function critCards(){const HD=(no,t,goal,tab,sm)=>`<div class="ahd"><span class="ano2">${no}</span><h3>${t} ${help(goal)}${sm?` <small>${sm}</small>`:''}</h3><button class="btn" data-tab="${tab}" style="margin-left:auto">화면으로 →</button></div>`;const T=(h,rows)=>`<div class="tw"><table class="arule ctab"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
   const src=(...ks)=>ks.filter(Boolean).map(lk).join(' · ');
   const bx=(t,b,e,k)=>`<div class="dbx${k?' '+k:''}"><small>${t}</small><b>${b} ${e?help(e):''}</b></div>`,yc=a=>`<span class="dyc">${a.map(x=>`<i class="${x?'o':'x'}">${x?'✓':'✗'}</i>`).join('')}</span>`;
   const cap=meth()==='cagr'?'(자산가치 ÷ 취득가)^(1/보유년수) − 1':'(자산가치 − 취득가) ÷ 보유년수 ÷ 자산가치';
   return `<div class="card">${HD(1,'수익률 — 돈을 충분히 벌고 있는가','사옥에 묶인 자산가치를 다른 곳에 운용했을 때보다 수익이 낮은 사옥을 찾아냅니다.','jd')}<div class="k1">
-    <div class="k1d"><span><b>사옥 수익률</b> 임대수익 + 가치상승 ${help('소득 = 임대손익 J★ ÷ 자산가치<br>자본 = '+cap+'<br>'+lk('reb'))}</span><i>vs</i><span><b>기준선</b> 회사 운용수익률·예금금리 중 높은 값 ${help('① 전년도 당사 운용자산이익률 (매각대금 운용 시 기회비용)<br>'+lk('ins')+' → 「전년도 결산 경영공시」 → Ⅰ. 주요 경영현황 요약 → 운용자산이익률<br>② 당해 정기예금이자율 · '+lk('tax'))}</span></div>
+    <div class="k1d"><span><b>사옥 수익률</b> 임대수익 + 가치상승 ${help('소득 = 임대손익 J★ ÷ 자산가치<br>자본 = '+cap+'<br>'+lk('reb'))}</span><i>vs</i><span><b>기준선</b> 회사 운용수익률·예금금리 중 높은 값 ${help(bTip())}</span></div>
     <div class="k1g">
       <div class="q">최근 3년 <b>모두</b><br>기준선 이상?</div><div class="ar">예 →</div><div class="o g">보유</div>
       <div class="dn">아니오 ↓</div><div></div><div></div>
