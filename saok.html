@@ -52,7 +52,10 @@ svg text{font-family:inherit}
 .dyc{display:flex;gap:3px}.dyc i{font-style:normal;font-size:.68rem;font-weight:900;min-width:20px;height:20px;padding:0 4px;border-radius:6px;display:grid;place-items:center;background:rgba(128,128,128,.18)}.dyc i.o{color:var(--g)}.dyc i.x{color:var(--r)}
 @media (max-width:760px){.dout{grid-template-columns:1fr 1fr}}
 .ctab td,.ctab th{vertical-align:top;white-space:normal;min-width:44px;font-size:.78rem;line-height:1.45}.ctab a{color:var(--ac);text-decoration:underline;white-space:nowrap}
-.aq.last{border-color:var(--r);cursor:default}.d1 .atree{margin-top:6px}.d1 .aq{cursor:default}
+.aq.last{border-color:var(--r);cursor:default}.k1{max-width:620px}.k1d{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.8rem;color:var(--ink3);margin-bottom:12px}.k1d>span{border:1px solid var(--line2);border-radius:10px;padding:7px 11px;background:var(--panel2)}.k1d b{color:var(--ink);margin-right:4px}.k1d>i{font-style:normal;font-weight:800}
+.k1g{display:grid;grid-template-columns:200px 56px 1fr;align-items:center;row-gap:4px}.k1g .q{border:1.5px solid var(--ac);border-radius:12px;padding:9px 12px;font-size:.84rem;text-align:center;line-height:1.4}.k1g .q b{color:var(--ac)}.k1g .ar{text-align:center;font-size:.76rem;font-weight:800;color:var(--ink3)}.k1g .dn{text-align:center;font-size:.74rem;font-weight:800;color:var(--ink3);padding:2px 0}
+.k1g .o{border-radius:12px;padding:9px 12px;font-weight:800;font-size:.9rem;display:flex;align-items:baseline;gap:8px}.k1g .o small{font-weight:600;font-size:.72rem;opacity:.85}.k1g .o::after{content:''}.k1g .o.g{background:rgba(52,211,153,.12);color:var(--g);border:1.5px solid var(--g)}.k1g .o.y{background:rgba(251,191,36,.12);color:var(--y);border:1.5px solid var(--y)}.k1g .o.r{background:rgba(248,113,113,.12);color:var(--r);border:1.5px solid var(--r);justify-content:center}
+.atree{margin-top:6px}.d1 .aq{cursor:default}
 .atree{display:grid;gap:4px;max-width:900px}.anode{display:grid;grid-template-columns:minmax(220px,340px) 1fr;gap:12px;align-items:stretch}.aq{border:1.5px solid var(--ac);border-radius:12px;padding:10px 14px;background:var(--panel2);cursor:pointer;display:grid;gap:3px}.aq:hover{background:rgba(var(--acr),.08)}.aq small{color:var(--ac);font-weight:800;font-size:.72rem}.aq b{font-size:.88rem}.ay{border-left:2px dashed var(--line2);padding:6px 0 6px 12px;display:grid;gap:5px;align-content:center}.ay.a4{gap:8px}.ano{padding:2px 0 2px 24px;color:var(--ink3);font-size:.76rem;font-weight:700}
 .achips{display:flex;flex-wrap:wrap;gap:4px}.achips span{font-size:.72rem;padding:2px 8px;border-radius:99px;background:var(--panel2);border:1px solid var(--line2);cursor:pointer}.achips span:hover{border-color:var(--ac)}.achips em{font-size:.72rem;color:var(--ink3);font-style:normal}.achips .lg.g{color:var(--g)}.achips .lg.y{color:var(--y)}.achips .lg.r{color:var(--r)}
 .acard .ag{display:grid;grid-template-columns:1fr 1fr;gap:18px}.acard h5{margin:8px 0 5px;font-size:.78rem;color:var(--ac)}.acard p{margin:0;font-size:.82rem;line-height:1.5}.af{margin:0;white-space:pre-wrap;font:600 .78rem/1.6 ui-monospace,Consolas,monospace;background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:10px 12px;color:var(--ink)}.arule{width:100%;font-size:.8rem}.arule td,.arule th{padding:6px 8px}.apath{font-size:.78rem}.apath span{white-space:nowrap}.apath i{font-style:normal;color:var(--ink3);margin:0 6px}
@@ -757,14 +760,16 @@ function critCards(){const HD=(no,t,goal,tab,sm)=>`<div class="ahd"><span class=
   const src=(...ks)=>ks.filter(Boolean).map(lk).join(' · ');
   const bx=(t,b,e,k)=>`<div class="dbx${k?' '+k:''}"><small>${t}</small><b>${b} ${e?help(e):''}</b></div>`,yc=a=>`<span class="dyc">${a.map(x=>`<i class="${x?'o':'x'}">${x?'✓':'✗'}</i>`).join('')}</span>`;
   const cap=meth()==='cagr'?'(자산가치 ÷ 취득가)^(1/보유년수) − 1':'(자산가치 − 취득가) ÷ 보유년수 ÷ 자산가치';
-  return `<div class="card">${HD(1,'수익률 — 돈을 충분히 벌고 있는가','사옥에 묶인 자산가치를 다른 곳에 운용했을 때보다 수익이 낮은 사옥을 찾아냅니다.','jd')}<div class="d1">
-    <div class="drow">${bx('ⓐ 투자수익률','소득 + 자본','소득 = 임대손익 J★ ÷ 자산가치<br>자본 = '+cap+'<br>'+lk('reb'))}${bx('ⓑ 기준선','max(①, ②)','① 전년도 당사 운용자산이익률 (매각대금 운용 시 기회비용)<br>'+lk('ins')+' → 「전년도 결산 경영공시」 → Ⅰ. 주요 경영현황 요약 → 운용자산이익률<br>② 당해 정기예금이자율 · '+lk('tax'))}</div>
-    <div class="atree">
-      <div class="anode"><div class="aq"><small>Q1</small><b>부평·천안 전산센터?</b></div><div class="ay"><span class="sig t"><i></i>예 → 보유 트리거 · 종료</span></div></div><div class="ano">↓ 아니오</div>
-      <div class="anode"><div class="aq"><small>Q2</small><b>3개년 모두 ⓐ ≥ ⓑ ?</b></div><div class="ay"><span class="sig g"><i></i>예 → 보유 · 종료</span></div></div><div class="ano">↓ 아니오 (한 해 이상 미달)</div>
-      <div class="anode"><div class="aq"><small>Q3</small><b>3개년 평균 ⓐ ≥ 평균 ⓑ ?</b></div><div class="ay"><span class="sig y"><i></i>예 → 관찰 → 2차</span></div></div><div class="ano">↓ 아니오</div>
-      <div class="anode"><div class="aq last"><b>매각 후보</b></div><div class="ay"><span class="sig r"><i></i>→ 2차 입지</span></div></div>
+  return `<div class="card">${HD(1,'수익률 — 돈을 충분히 벌고 있는가','사옥에 묶인 자산가치를 다른 곳에 운용했을 때보다 수익이 낮은 사옥을 찾아냅니다.','jd')}<div class="k1">
+    <div class="k1d"><span><b>사옥 수익률</b> 임대수익 + 가치상승 ${help('소득 = 임대손익 J★ ÷ 자산가치<br>자본 = '+cap+'<br>'+lk('reb'))}</span><i>vs</i><span><b>기준선</b> 회사 운용수익률·예금금리 중 높은 값 ${help('① 전년도 당사 운용자산이익률 (매각대금 운용 시 기회비용)<br>'+lk('ins')+' → 「전년도 결산 경영공시」 → Ⅰ. 주요 경영현황 요약 → 운용자산이익률<br>② 당해 정기예금이자율 · '+lk('tax'))}</span></div>
+    <div class="k1g">
+      <div class="q">최근 3년 <b>모두</b><br>기준선 이상?</div><div class="ar">예 →</div><div class="o g">보유</div>
+      <div class="dn">아니오 ↓</div><div></div><div></div>
+      <div class="q">3년 <b>평균</b>은<br>기준선 이상?</div><div class="ar">예 →</div><div class="o y">관찰<small>2차 검토</small></div>
+      <div class="dn">아니오 ↓</div><div></div><div></div>
+      <div class="o r">매각 후보<small>2차 검토</small></div><div></div><div></div>
     </div>
+    <p class="note" style="margin:8px 0 0">※ 부평·천안 전산센터는 판단에서 제외(보유)</p>
   </div></div>
   <div class="card">${HD(2,'입지 — 자산으로서 경쟁력이 있는가','수익률이 낮은 원인이 위치인지 가려냅니다. 1차 관찰·매각 후보만 평가하고, 입지만으로 보유·매각을 정하지 않습니다(3·4차 판단 근거).','loc','100점 · 4개 조건 × 25점 · 67↑ 좋음 · 33 미만 나쁨')}
   ${T(['조건','항목','배점','상','중','하','근거'],[...CRIT2.map(c=>`<tr><td class="mut">${c[0]}</td><td><b>${c[1]}</b></td><td><b>${c[2]}</b></td><td style="text-align:left">${c[3]}</td><td style="text-align:left">${c[4]}</td><td style="text-align:left">${c[5]}</td><td style="text-align:left">${help(c[6]+'<br>자료: '+c[9])} ${src(c[7],c[8])}</td></tr>`),`<tr class="tot"><td colspan="2">합계</td><td><b>100</b></td><td colspan="4" style="text-align:left">상 100% · 중 50% · 하 0% ${help('자료 없는 항목은 만점에서 빼고 100점으로 환산 · 개발계획·거래 유동성은 담당자 직접 판단이 자동값보다 우선')}</td></tr>`])}
