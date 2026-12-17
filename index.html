@@ -4671,7 +4671,7 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
     const del=S.confirm==='t:'+id?`<span>삭제할까요?</span><button class="btn warn" data-act="tdel" data-t="${id}">삭제</button><button class="btn" data-act="cancel">취소</button>`:`<button class="btn" data-act="tdel" data-t="${id}">삭제</button>`;
     return `<div class="td">
       <div class="td-h"><button class="tchk big p${t.pri||0} ${t.done?'on':''}" data-act="tdone" data-t="${id}" aria-label="완료"></button><input class="ttl-in ${t.done?'done':''}" data-b="${id}|title" value="${esc(t.title||'')}" placeholder="할 일" autocomplete="off"><button class="del" style="opacity:1" data-act="tclose" aria-label="닫기">×</button></div>
-      <div class="td-r dpw"><button class="dbtn ${overdue(t)?'late':''}" data-act="dp-open" data-for="${id}">${icon('cal')}<span>${t.due?esc(dueLabel(t))+(t.end?'–'+esc(t.end):''):'날짜 설정'}</span></button>${st.length?`<span class="gnote">${st.join(' · ')}</span>`:''}${S.dp&&S.dp.for===id?dpHtml():''}</div>
+      <div class="td-r dpw"><button class="dbtn ${overdue(t)?'late':''}" data-act="dp-open" data-for="${id}">${icon('cal')}<span>${t.due?esc(dueLabel(t))+(t.end?'–'+esc(t.end):''):'날짜 설정'}</span></button>${t.cal?'':`<button class="btn" data-act="t2ev" data-t="${id}" style="width:auto;flex:none;font-size:.78rem;padding:4px 10px;margin-left:8px;display:inline-flex;align-items:center;gap:4px">${icon('cal')}일정으로 바꾸기</button>`}${st.length?`<span class="gnote">${st.join(' · ')}</span>`:''}${S.dp&&S.dp.for===id?dpHtml():''}</div>
       <div class="td-r"><span class="lab">목록</span><div class="lchips">${ls.map(l=>`<button class="lchip ${t.list===l.id?'on':''}" data-act="tlist" data-t="${id}" data-l="${esc(l.id)}"><i class="ldot" style="--cc:${listColor(l.id)}"></i>${esc(l.name)}</button>`).join('')}<button class="lchip add" data-act="list-new" aria-label="목록 추가">+</button></div></div>
       <div class="td-r"><span class="lab">업무</span><div class="li wsel"><select class="tx bl" data-b="${id}|work" aria-label="연결할 업무"><option value="">연결 안 함</option>${works().filter(w=>wStat(w)!=='done'||w.id===t.work).sort((a,b)=>(b.created||0)-(a.created||0)).map(w=>`<option value="${w.id}" ${t.work===w.id?'selected':''}>${esc(w.title||'(제목 없음)')}</option>`).join('')}<option value="__new">＋ 새 업무 만들기…</option></select>${S.wnewFor===id?`<form class="pfnew wnewf" id="wNewForm" data-t="${id}"><input id="wNewName" placeholder="새 업무 이름 → Enter" autocomplete="off" enterkeyhint="done"><button class="btn dark sm" type="submit">만들기</button><button class="btn sm" type="button" data-act="wnewx">취소</button></form>`:''}${t.work&&S.docs[t.work]?`<button class="lnk" data-act="wopen" data-w="${t.work}">업무 열기 →</button>`:works().length?'':'<span class="gnote">업무 포트폴리오에서 업무를 먼저 추가하세요</span>'}</div></div>
       <div class="td-r"><span class="lab">우선순위</span><div class="seg pri" role="group">${PRI.map(p=>`<button data-act="tpri" data-t="${id}" data-p="${p.v}" aria-pressed="${(t.pri||0)===p.v}">${flag(p.v)}${p.n}</button>`).join('')}</div></div>
@@ -4727,7 +4727,7 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
       if(g&&(dropAlarm||(want&&(g.cal!==cal||(g.shape||'alarmT')!==shape)))){await gDel(g);g=null;update(id,d=>{delete d.gcal;delete d.alarmErr},true)}
       if(want&&!g&&(isCal||future)){
         const j=await(await api(evUrl(cal),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(evBody(id,t))})).json();
-        update(id,d=>{d.gcal={cal,id:j.id,sig,kind,shape};delete d.alarmErr},true);
+        update(id,d=>{d.gcal={cal,id:j.id,sig,kind,shape};delete d.alarmErr},true);if(kind==='cal'){migrateCalTasks();if(S.tsel===id)S.tsel=null;flash(`'${(t.title||'할 일').slice(0,20)}' → 구글 캘린더 일정으로 바꿨습니다`)}
       }else if(want&&g&&g.sig!==sig){
         await api(evUrl(g.cal,g.id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(evBody(id,t))});
         update(id,d=>{if(d.gcal){d.gcal.sig=sig;d.gcal.kind=kind;d.gcal.shape=shape}delete d.alarmErr},true);
@@ -4981,7 +4981,7 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
       <div class="set-row"><span class="lab">기록 현황</span><div class="kv"><span>기록한 날</span><span class="mono">${dayKeys.filter(dayHas).length}일</span><span>노트</span><span class="mono">${keys.filter(k=>k.startsWith('note-')).length}편</span><span>습관</span><span class="mono">${c.habits.length}개</span><span>사진</span><span class="mono">${photos}장</span></div></div></div>`;
     const right=`<ul class="tips">
       <li><b>TASKS</b> 입력칸에 한 줄로 적으면 날짜·시간·우선순위·목록을 알아서 나눕니다.<br>날짜: 오늘 · 내일 · 모레 · 금요일 · 다음주 화요일 · 11월 3일 · 11/3 · 3일 후<br>시간: 3시 · 오전 9시 · 오후 2시 반 · 14:30<br>우선순위: !높음 · !중간 · !낮음 (또는 !1 · !2 · !3)<br>목록·태그: #업무 (목록 이름이면 목록, 아니면 태그)</li>
-      <li>할 일은 기본으로 구글 캘린더에 올라가지 않습니다. 날짜 창에서 '구글 캘린더에도 등록'을 체크한 것만 일정으로 올라가고, 알림을 고르면 알림용 일정이 만들어집니다.</li>
+      <li>할 일은 기본으로 구글 캘린더에 올라가지 않습니다. 할 일을 열어 '일정으로 바꾸기'를 누르면 구글 캘린더 일정이 되고 할 일 목록에서는 빠집니다(날짜가 없으면 날짜 창이 먼저 열림). 알림을 고르면 알림용 일정이 만들어집니다.</li>
       <li><b>MONTH</b> 날짜를 누르면 그날의 DAY 쪽이 열립니다. PHOTO로 바꾸면 사진을 붙인 날이 사진으로 채워집니다.</li>
       <li><b>DAY</b> 기상·취침, 습관 체크, 사진(최대 4장), 로그와 본문을 적고, 그날의 할 일을 보고 추가합니다. 일정은 맨 위 구글 캘린더 칸에서 추가하면 구글 캘린더에 바로 등록됩니다.</li>
       <li><b>WEEK</b> 한 주의 일정과 할 일을 모아 보고, 주간 할 일과 메모를 따로 적습니다.</li>
@@ -5147,6 +5147,7 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
     warea:b=>{S.warea=b.dataset.v;render()},
     wdel:b=>{const id=b.dataset.w;if(S.confirm!=='w:'+id){S.confirm='w:'+id;render();return}
       tasks().filter(t=>t.work===id).forEach(t=>update(t.id,d=>{delete d.work}));remove(id);S.wsel=null;S.confirm=null;flash('업무를 삭제했습니다 (Ctrl+Z로 되돌리기)');render()},
+    t2ev:b=>{const id=b.dataset.t,t=D(id);if(!authed()){flash('구글 연결 후 일정으로 바꿀 수 있습니다');return}flushAll();if(!t.due){dpOpen(id);S.dp.cal=true;flash('날짜·시간을 고르고 확인을 누르면 일정으로 바뀝니다');render();return}update(id,d=>{d.cal=true;delete d.alarmErr},true);S.tsel=null;S.confirm=null;S.dp=null;flash('구글 캘린더 일정으로 바꾸는 중…');scheduleAlarm(id,0);render()},
     tdone:b=>toggleDone(b.dataset.t),
     tlist:b=>{const id=b.dataset.t;update(id,d=>{d.list=b.dataset.l},true);scheduleAlarm(id,300);render()},
     tpri:b=>{update(b.dataset.t,d=>{d.pri=+b.dataset.p},true);render()},
