@@ -2557,8 +2557,9 @@ html[data-theme=light][data-skin=olive] .gev[style]{border-left-width:4px}
     const cs=(S.gcals||[]).filter(c=>!c.holiday&&c.write);const by=n=>(cs.find(c=>c.name===n)||{}).id;
     if(/점심/.test(title)&&by('점심식사'))return by('점심식사');
     if(/저녁|회식/.test(title)&&by('저녁식사'))return by('저녁식사');
-    const pick=cfg().gcalAdd;if(pick&&cs.some(c=>c.id===pick))return pick;
-    return by('총무파트')||(cs[0]||{}).id||'';
+    const main=(cs.find(c=>c.id===MAINCAL)||cs.find(c=>/부동산전략|자산반/.test(c.name))||{}).id;
+    const pick=cfg().gcalAdd;if(pick&&cs.some(c=>c.id===pick)&&!(main&&pick===by('총무파트')))return pick;
+    return main||by('총무파트')||(cs[0]||{}).id||'';
   }
   function gStatus(){
     if(S.gerr)return gErrText(S.gerr);
@@ -2983,7 +2984,7 @@ html[data-theme=light][data-skin=olive] .gev[style]{border-left-width:4px}
   }
   function mmHtml(e){
     if(e.kind==='event'){const cs=(S.gcals||[]).filter(c=>!c.holiday&&c.write);
-      return `<div class="dp-bg" data-act="mm-close"></div><div class="dp mm" role="dialog" aria-label="캘린더 선택"><span class="lab">캘린더</span><div class="mm-row">${cs.length?cs.map(c=>`<button type="button" class="mmb ${e.evCal===c.id?'on':''}" data-act="mm-cal" data-v="${esc(c.id)}"><i class="ldot" style="--cc:${gColor(c.id)}"></i>${esc(c.name)}</button>`).join(''):'<span class="empty">구글에 연결하면 캘린더를 고를 수 있습니다.</span>'}</div><span class="gnote">고르지 않으면 점심→점심식사, 저녁·회식→저녁식사, 그 외→기본 캘린더</span>${wsecHtml(e)}</div>`}
+      return `<div class="dp-bg" data-act="mm-close"></div><div class="dp mm" role="dialog" aria-label="캘린더 선택"><span class="lab">캘린더</span><div class="mm-row">${cs.length?cs.map(c=>`<button type="button" class="mmb ${e.evCal===c.id?'on':''}" data-act="mm-cal" data-v="${esc(c.id)}"><i class="ldot" style="--cc:${gColor(c.id)}"></i>${esc(c.name)}</button>`).join(''):'<span class="empty">구글에 연결하면 캘린더를 고를 수 있습니다.</span>'}</div><span class="gnote">고르지 않으면 점심→점심식사, 저녁·회식→저녁식사, 그 외→부동산전략</span>${wsecHtml(e)}</div>`}
     return `<div class="dp-bg" data-act="mm-close"></div><div class="dp mm" role="dialog" aria-label="우선순위와 목록">
       <span class="lab">우선순위</span><div class="mm-row">${PRI.slice().reverse().map(p=>`<button type="button" class="mmb ${e.pri===p.v?'on':''}" data-act="mm-pri" data-v="${p.v}">${flag(p.v)}${p.n}</button>`).join('')}</div>
       <span class="lab">목록</span><div class="mm-row">${lists().map(l=>`<button type="button" class="mmb ${e.list===l.id?'on':''}" data-act="mm-list" data-v="${esc(l.id)}">${esc(l.name)}</button>`).join('')}</div>
@@ -4982,7 +4983,7 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
         <span class="lab" style="margin-top:6px">새 일정 기본 캘린더</span><select class="sel" data-b="cfg|gcalAdd">${S.gcals.filter(g=>!g.holiday).map(g=>`<option value="${esc(g.id)}" ${g.id===defaultCal('')?'selected':''}>${esc(g.name)}</option>`).join('')}</select>
         <span class="gnote">점심 → 점심식사, 저녁·회식 → 저녁식사 캘린더로 자동 선택됩니다.</span>`:''}</div>
       <div class="set-row"><span class="lab">할 일 목록 · 알림 캘린더</span>
-        <div class="cl">${(()=>{const cs=(S.gcals||[]).filter(g=>!g.holiday&&g.write);const opt=v=>`<option value="" ${!v?'selected':''}>자동 (점심·저녁 규칙 → 총무파트)</option><option value="primary" ${v==='primary'?'selected':''}>기본 캘린더 (개인)</option>${cs.map(g=>`<option value="${esc(g.id)}" ${v===g.id?'selected':''}>${esc(g.name)}</option>`).join('')}`;
+        <div class="cl">${(()=>{const cs=(S.gcals||[]).filter(g=>!g.holiday&&g.write);const opt=v=>`<option value="" ${!v?'selected':''}>자동 (점심·저녁 규칙 → 부동산전략)</option><option value="primary" ${v==='primary'?'selected':''}>기본 캘린더 (개인)</option>${cs.map(g=>`<option value="${esc(g.id)}" ${v===g.id?'selected':''}>${esc(g.name)}</option>`).join('')}`;
           return `<div class="lrow"><span class="ln">받은함</span><select class="sel" data-b="cfg|inboxCal" aria-label="받은함 알림 캘린더">${opt(c.inboxCal)}</select><span></span></div>`+c.lists.map((l,i)=>`<div class="lrow"><input class="tx bl" data-b="cfg|lists.${i}.name" value="${esc(l.name)}" aria-label="목록 이름"><select class="sel" data-b="cfg|lists.${i}.cal" aria-label="알림 캘린더">${opt(l.cal)}</select>${S.confirm==='l:'+l.id?`<button class="btn warn sm" data-act="list-del" data-l="${esc(l.id)}">삭제</button>`:`<button class="del" style="opacity:1" data-act="list-del" data-l="${esc(l.id)}" aria-label="목록 삭제">×</button>`}</div>`).join('')})()}</div>
         <button class="add" data-act="list-add-set">+ 목록 추가</button>
         <span class="gnote">목록을 지우면 그 안의 할 일은 받은함으로 옮겨집니다. 알림 캘린더는 시간 알림 일정을 어느 캘린더에 만들지 정합니다.</span></div>
