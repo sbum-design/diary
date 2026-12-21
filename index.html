@@ -2154,6 +2154,12 @@ label.tsi{cursor:pointer}
 
 @media (prefers-reduced-motion:no-preference){.tab,.hi,.cell,.dot,.md{transition:background-color .12s,color .12s,border-color .12s}}
 .mzatt{margin:6px 0 2px}.mzav{margin:8px 0 2px}.mzav .atti,.mzav .attf{max-width:100%}
+html[data-theme=light][data-skin=olive] .tci.g[style]{background:var(--cc);color:#fff;font-weight:600;border-left:4px solid color-mix(in srgb,var(--cc) 65%,#000)}
+html[data-theme=light][data-skin=olive] .tci.lc{background:color-mix(in srgb,var(--cc) 42%,var(--page));border-left:4px solid var(--cc);font-weight:600}
+html[data-theme=light][data-skin=olive] .gev[style]{border-left-width:4px}
+.thadd{width:32px;height:32px;border-radius:50%;border:0;background:var(--ac);color:var(--on-ac,#fff);display:inline-grid;place-items:center;cursor:pointer;flex:none;margin-left:6px}
+.thadd svg{width:18px;height:18px}
+.thadd:hover{filter:brightness(1.08)}
 </style>
 </head>
 <body>
@@ -2771,7 +2777,10 @@ label.tsi{cursor:pointer}
   function neon(h){const m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m||!neonOn())return h;const n=parseInt(m[1],16),r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;if(d<.08)return h;let hu=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;hu=(hu*60+360)%360;return`hsl(${Math.round(hu)} 100% ${hu>45&&hu<200?52:62}%)`}
   const listColor=id=>neon(listColor0(id));
   const listColor0=id=>{if(!id||id==='inbox')return'#8b93a1';const ls=lists(),l=ls.find(x=>x.id===id);if(l&&l.color)return l.color;if(id==='work')return'#4772fa';if(id==='personal')return'#22a06b';const i=ls.filter(x=>x.id!=='work'&&x.id!=='personal').findIndex(x=>x.id===id);return LPAL[(i<0?0:i)%LPAL.length]};
-  const gColor=cal=>{const c=(S.gcals||[]).find(x=>x.id===cal);return neon((c&&c.color)||'#4772fa')};
+  const MAINCAL='61b33f1ff4285eec8ab0821aedd4985e49a50b60803312f06a1d67f7dbbbc211@group.calendar.google.com';
+  function vivid(h,main){const m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return h;const n=parseInt(m[1],16),r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let hu=0;if(d>0){hu=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;hu=(hu*60+360)%360}const l0=(mx+mn)/2,s0=d===0?0:d/(1-Math.abs(2*l0-1));if(s0<.06)return`hsl(${Math.round(hu)} 8% ${main?30:40}%)`;return`hsl(${Math.round(hu)} ${Math.round(Math.max(s0,main?.75:.6)*100)}% ${main?36:Math.round(Math.min(Math.max(l0,.38),.46)*100)}%)`}
+  const vividOn=()=>{const de=document.documentElement;return de.dataset.skin==='olive'&&de.dataset.theme!=='dark'};
+  const gColor=cal=>{const c=(S.gcals||[]).find(x=>x.id===cal),h=(c&&c.color)||'#4772fa';if(vividOn())return vivid(h,cal===MAINCAL||/부동산전략|자산반/.test((c&&c.name)||''));return neon(h)};
   const defList=()=>{const ls=lists();return(ls.find(l=>l.id==='work')||ls[0]||{id:'inbox'}).id};
   const listName=id=>!id||id==='inbox'?'받은함':((lists().find(l=>l.id===id)||{}).name||'받은함');
   const newId=()=>'t-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -4655,10 +4664,10 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
     return `<div class="book tbook ${inlineD?'hasd':''} ${showSide?'':'noside'} ${mini?'mini':''}">
       ${showSide?`<aside class="tside ${mini?'mini':''}">${sideHtml(mini)}</aside>`:''}
       <section class="tmain">
-        ${r.bare?'':calH?`<header class="th cth"><h2 class="mpill">${r.title}</h2>${calSeg()}${navHtml({},'')}</header>`:
-        `<header class="th">${showSide||sideOff?'':`<button class="ib" data-act="side" aria-label="메뉴">${icon('menu')}</button>`}<h2>${r.title}</h2>${r.sub?`<span class="sub">${r.sub}</span>`:''}${!calH&&!isCalK(S.tl)&&r.fold!==false?foldBtn():''}${r.nav?navHtml({},''):''}</header>`}
+        ${r.bare?'':calH?`<header class="th cth"><h2 class="mpill">${r.title}</h2>${r.noAdd?'':`<button class="thadd" data-act="qp-open" title="추가 (일정·할 일)" aria-label="추가">${icon('plus')}</button>`}${calSeg()}${navHtml({},'')}</header>`:
+        `<header class="th">${showSide||sideOff?'':`<button class="ib" data-act="side" aria-label="메뉴">${icon('menu')}</button>`}<h2>${r.title}</h2>${r.sub?`<span class="sub">${r.sub}</span>`:''}${wideSide.matches&&!r.noAdd?`<button class="thadd" data-act="qp-open" title="추가 (일정·할 일)" aria-label="추가">${icon('plus')}</button>`:''}${!calH&&!isCalK(S.tl)&&r.fold!==false?foldBtn():''}${r.nav?navHtml({},''):''}</header>`}
         ${showSide||sideOff||r.bare||r.noSeg?'':viewSeg()}
-        ${r.noAdd||S.qp?'':composer()}
+        ${r.noAdd||S.qp||wideSide.matches?'':composer()}
         <div class="tlist">${r.body}</div>
       </section>
       ${inlineD?`<aside class="tdetail">${det==='t'?taskDetail(S.tsel):workDetail(S.wsel)}</aside>`:''}
@@ -5075,6 +5084,7 @@ Aerobics|Cardio|t;Running (Treadmill)|Cardio|t;Cycling (Indoor)|Cardio|t;Ellipti
     add:b=>{const[id,f]=b.dataset.b.split('|');let n=0;update(id,d=>{d[f]=d[f]||[];d[f].push(TPL[b.dataset.tpl]());n=d[f].length-1});render();
       const el=app.querySelector(`.tx[data-b="${id}|${f}.${n}.text"]`);if(el)el.focus()},
     'qp-close':()=>qpClose(),
+    'qp-open':()=>qpOpen(),
     'cm-close':()=>{S.cm=null;render()},
     'ev-open':b=>{const e=findEv(b.dataset.cal,b.dataset.eid);S.cm=null;render();if(e&&e.link)window.open(e.link,'_blank','noopener')},
     'ev-edit':()=>{if(S.cm){S.cm.edit=true;render();const n=document.getElementById('evTitle');if(n){n.focus();n.select()}}},
