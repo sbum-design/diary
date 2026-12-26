@@ -310,7 +310,8 @@ function calc(y,nm){const c=calc1(y,nm);if(!c)return null;const P=pick(y),L=y3(y
   if(IDC.has(nm)){k='t';l='제외(전산센터)'}else if(P&&P.av[nm]!=null){if(nm===P.worst){k='r';l='심층 검토'}else if(low3||nm===P.vac){k='y';l='개선'}else{k='g';l='보유'}}
   return Object.assign(c,{capR:c.yoy.cap,rentR:c.yoy.rent,totR:c.yoy.tot,avgT,nY:L.length,avgL:L,nLow,low3,avgR:P&&P.O.includes(nm)?P.O.indexOf(nm)+1:null,k,l})}
 const rows=y=>names().map(n=>calc(y||S.y,n)).filter(Boolean);
-const totOf=y=>{let p=0,j=0,d=0;names().forEach(n=>{const c=calc1(y,n);if(c&&c.yoy.tot!=null){p+=c.pv;j+=c.J;d+=c.v-c.pv}});return p?{rent:j/p,cap:d/p,tot:(j+d)/p}:null};
+/* 전체 = 전산센터를 포함한 모든 사옥의 단순평균 (결산 자료와 같은 수준) */
+const totOf=y=>{let k=0,j=0,d=0;names().forEach(n=>{const c=calc1(y,n);if(c&&c.yoy.tot!=null){k++;j+=c.yoy.rent;d+=c.yoy.cap}});return k?{rent:j/k,cap:d/k,tot:(j+d)/k}:null};
 const det=nm=>{const f=DB.years[S.y]||DB.years[(anyGap(nm)||{}).y];if(!f)return null;const d=S.basis==='real'&&f.dReal?f.dReal:f.dStar;return d?d[nm]:null};
 
 /* ---------- 엑셀 읽기 (최종결산 양식: 갑지 J열 = 임대 손익) ---------- */
@@ -683,7 +684,7 @@ const sigCol=r=>({r:'var(--r)',y:'var(--y)',t:'var(--t)'}[r.k]||'linear-gradient
 const okT=(v,b)=>b?`<b class="neg">${v}</b>`:v;
 function yrTable(R,Y3){return `<div class="tw"><table><thead><tr><th>사옥</th><th>운용 방향</th>${Y3.map(y=>`<th>${y}<br><small class="mut">투자수익률 (순위)</small></th>`).join('')}<th>${Y3.length}년 평균</th><th>평균 미달<br>횟수</th><th>자산가치</th><th>임대손익</th></tr></thead><tbody>
   ${R.map(r=>`<tr class="click" data-go="${esc(r.name)}"><td><b>${esc(r.name)}</b></td><td>${sig(r)}</td>${Y3.map(y=>{const x=(r.avgL||[]).find(q=>q.y===y),c=x&&calc1(y,r.name);return `<td title="${c?`임대 ${pc(c.yoy.rent)} + 자본 ${pc(c.yoy.cap)}`:''}">${x?okT(pc(x.t)+(x.rk?` (${x.rk})`:''),x.low)+(c.est?'*':''):'-'}${c?`<div class="mut" style="font-size:.66rem;font-weight:500">임대 ${pc(c.yoy.rent)}</div>`:''}</td>`}).join('')}<td><b>${pc(r.avgT)}</b>${r.avgR?` <span class="mut">(${r.avgR})</span>`:''}</td><td>${IDC.has(r.name)?'-':r.nLow+'회'}</td><td>${eok(r.v)}</td><td>${eok(r.J)}${r.est?'*':''}</td></tr>`).join('')}<tr><td><b>사옥 평균</b></td><td class="mut">전산센터 제외</td>${Y3.map(y=>`<td><b>${pc(rankOf(y).avg)}</b></td>`).join('')}<td><b>${pc(avg3(Y3))}</b></td><td>-</td><td>-</td><td>-</td></tr></tbody></table></div>
-  <p class="note">빨간 숫자 = 그 해 사옥 평균 미달. 평균 = 전산센터를 뺀 사옥별 투자수익률의 단순평균(전체 수익률은 합계 금액 기준이라 다름). 괄호 = 전산센터(부평·천안)를 뺀 순위. * = 결산 전이라 직전 연도 임대손익 사용. 금액 억원.${Y3.some(y=>!totOf(y))?' <b style="color:var(--y)">전년 감정가가 없어 계산하지 못한 연도가 있습니다. 입력·설정의 자산가치에 넣어 주세요.</b>':''}</p>`}
+  <p class="note">빨간 숫자 = 그 해 사옥 평균 미달. 평균 = 전산센터를 뺀 사옥별 투자수익률의 단순평균(전체 수익률은 전산센터를 포함한 평균이라 다름). 괄호 = 전산센터(부평·천안)를 뺀 순위. * = 결산 전이라 직전 연도 임대손익 사용. 금액 억원.${Y3.some(y=>!totOf(y))?' <b style="color:var(--y)">전년 감정가가 없어 계산하지 못한 연도가 있습니다. 입력·설정의 자산가치에 넣어 주세요.</b>':''}</p>`}
 function ov(){const R=rows(),T=k=>R.reduce((s,r)=>s+(r[k]||0),0),t=totOf(S.y),Y3=y3(S.y),n=k=>R.filter(r=>r.k===k),nm=k=>n(k).map(r=>esc(r.name.replace(/사옥$/,''))).join('·')||'-';
   return `${head(`보유사옥 전략 청사진 <span class="mut" style="font-size:.9rem;font-weight:600">· ${S.y}년 · ${S.basis==='star'?'★ 당사환산':'☆ 실현'}</span>`,`투자수익률이 3년 모두 사옥 평균보다 낮은 사옥을 골라 운용 방향(보유·개선·심층 검토)을 정합니다 · 단위 억원`)}
   <div class="kpis"><div class="kpi"><small>보유 사옥</small><b>${R.length}</b><span>자산가치 ${eok(T('v'))}억 · 취득가 ${eok(T('acq'))}억</span></div>
