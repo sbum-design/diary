@@ -286,8 +286,7 @@ const tak26=nm=>{const x=rawVal('2026',nm);return x?x.v:null};
 const names=()=>{const set=new Set();Object.values(DB.years).forEach(f=>Object.keys(f.star||{}).forEach(n=>set.add(n)));
   const last=fileYears().slice(-1)[0],cur=last?Object.keys(DB.years[last].star||{}):[];return[...set].filter(n=>!EXCL.has(n)).filter(n=>S.y==='2024'?!!gap('2024',n):cur.includes(n)||!!gap(S.y,n)).sort((a,b)=>ordI(a)-ordI(b))};
 /* 투자수익률 = 임대수익률(임대손익 ÷ 전년 감정가) + 자본수익률(감정가 증가액 ÷ 전년 감정가)
-   선정: 전산센터 제외, 최근 3개년 연속 하위 5개 → 그중 3년 평균 최하위 = 심층 검토, 나머지 = 개선. 공실 최다 사옥도 개선. 그 외 보유 */
-const LOWN=5;
+   선정: 전산센터 제외, 최근 3년 모두 그 해 사옥 평균(단순평균) 미달 → 그중 3년 평균 최하위 = 심층 검토, 나머지 = 개선. 공실 최다 사옥도 개선. 그 외 보유 */
 const METH={yoy:'전년 감정가 기준'},meth=()=>'yoy';
 const reRate=()=>{const x=num(DB.cfg.reRate);return x==null?3.1:x}; /* 매각 후 재투자 수익률(가정) */
 function calc1(y,nm){let g=gap(y,nm),est=false,gy=y;const inc=((DB.cfg.inc||{})[y]||{})[nm];if(!g&&+y>+(fileYears()[0]||9999)){const p=anyGap(nm);if(p){g=p.g;est=inc==null;gy=p.y}}if(!g)return null;
@@ -298,10 +297,11 @@ function calc1(y,nm){let g=gap(y,nm),est=false,gy=y;const inc=((DB.cfg.inc||{})[
 let RKC=null;
 const memo=(k,f)=>{if(!RKC){RKC={};Promise.resolve().then(()=>{RKC=null})}k=S.y+S.basis+k;return k in RKC?RKC[k]:(RKC[k]=f())};
 const y3=y=>[String(+y-2),String(+y-1),y].filter(q=>YRS().includes(q));
-const rankOf=y=>memo('r'+y,()=>{const L=names().filter(n=>!IDC.has(n)).map(n=>{const x=calc1(y,n);return x&&x.yoy.tot!=null?{n,t:x.yoy.tot}:null}).filter(Boolean).sort((a,b)=>b.t-a.t),o={N:L.length,L,r:{}};L.forEach((x,i)=>{o.r[x.n]=i+1});return o});
-const isLow=(y,nm)=>{const o=rankOf(y);return o.r[nm]!=null&&o.N>LOWN&&o.r[nm]>o.N-LOWN};
+const rankOf=y=>memo('r'+y,()=>{const L=names().filter(n=>!IDC.has(n)).map(n=>{const x=calc1(y,n);return x&&x.yoy.tot!=null?{n,t:x.yoy.tot}:null}).filter(Boolean).sort((a,b)=>b.t-a.t),o={N:L.length,L,r:{},avg:L.length?L.reduce((s,x)=>s+x.t,0)/L.length:null};L.forEach((x,i)=>{o.r[x.n]=i+1});return o});
+const avg3=Ys=>{const a=Ys.map(y=>rankOf(y).avg).filter(x=>x!=null);return a.length?a.reduce((p,q)=>p+q,0)/a.length:null};
+const isLow=(y,nm)=>{const o=rankOf(y);const x=o.L.find(q=>q.n===nm);return !!x&&o.N>1&&x.t<o.avg};
 const vacPy=nm=>{const x=num((((DB.cfg.imp2||{})[nm]||{}).vac||{}).py);if(x!=null)return x;const h=ht(nm);return h&&h.vacPy!=null?h.vacPy:null};
-const pick=y=>memo('p'+y,()=>{const Ys=y3(y);if(Ys.length<3)return null;const G=names().filter(n=>!IDC.has(n));if(Ys.some(q=>rankOf(q).N<=LOWN))return null;
+const pick=y=>memo('p'+y,()=>{const Ys=y3(y);if(Ys.length<3)return null;const G=names().filter(n=>!IDC.has(n));if(Ys.some(q=>rankOf(q).N<2))return null;
   const av={};G.forEach(n=>{const t=Ys.map(q=>(rankOf(q).L.find(x=>x.n===n)||{}).t);if(t.every(x=>x!=null))av[n]=t.reduce((a,b)=>a+b,0)/t.length});
   const O=Object.keys(av).sort((a,b)=>av[b]-av[a]),low3=O.filter(n=>Ys.every(q=>isLow(q,n))),V=G.filter(n=>vacPy(n)>0).sort((a,b)=>vacPy(b)-vacPy(a));
   return{Ys,av,O,low3,worst:low3[low3.length-1]||null,vac:V[0]||null}});
@@ -681,14 +681,14 @@ function barList(R,val,fmt,o={}){const vs=R.map(val).filter(v=>v!=null),lo=Math.
     return `<div class="bar" data-go="${esc(r.name)}"><span>${esc(r.name.replace(/사옥$/,''))}</span><div class="tr">${neg?`<i class="zero" style="left:${z}%"></i>`:''}${o.base!=null?`<i class="base" style="left:${z+o.base/mx*sc}%"></i>`:''}<i class="fl" style="left:${l}%;width:${w}%;background:${col}"></i></div><b class="${v<0?'neg':''}">${v==null?'-':fmt(v)}</b></div>`}).join('')}</div>`}
 const sigCol=r=>({r:'var(--r)',y:'var(--y)',t:'var(--t)'}[r.k]||'linear-gradient(90deg,var(--ac),var(--ac2))');
 const okT=(v,b)=>b?`<b class="neg">${v}</b>`:v;
-function yrTable(R,Y3){return `<div class="tw"><table><thead><tr><th>사옥</th><th>운용 방향</th>${Y3.map(y=>`<th>${y}<br><small class="mut">투자수익률 (순위)</small></th>`).join('')}<th>${Y3.length}년 평균</th><th>하위 ${LOWN}개<br>횟수</th><th>자산가치</th><th>임대손익</th></tr></thead><tbody>
-  ${R.map(r=>`<tr class="click" data-go="${esc(r.name)}"><td><b>${esc(r.name)}</b></td><td>${sig(r)}</td>${Y3.map(y=>{const x=(r.avgL||[]).find(q=>q.y===y),c=x&&calc1(y,r.name);return `<td title="${c?`임대 ${pc(c.yoy.rent)} + 자본 ${pc(c.yoy.cap)}`:''}">${x?okT(pc(x.t)+(x.rk?` (${x.rk})`:''),x.low)+(c.est?'*':''):'-'}${c?`<div class="mut" style="font-size:.66rem;font-weight:500">임대 ${pc(c.yoy.rent)}</div>`:''}</td>`}).join('')}<td><b>${pc(r.avgT)}</b>${r.avgR?` <span class="mut">(${r.avgR})</span>`:''}</td><td>${IDC.has(r.name)?'-':r.nLow+'회'}</td><td>${eok(r.v)}</td><td>${eok(r.J)}${r.est?'*':''}</td></tr>`).join('')}</tbody></table></div>
-  <p class="note">빨간 숫자 = 그 해 하위 ${LOWN}개. 괄호 = 전산센터(부평·천안)를 뺀 순위. * = 결산 전이라 직전 연도 임대손익 사용. 금액 억원.${Y3.some(y=>!totOf(y))?' <b style="color:var(--y)">전년 감정가가 없어 계산하지 못한 연도가 있습니다. 입력·설정의 자산가치에 넣어 주세요.</b>':''}</p>`}
+function yrTable(R,Y3){return `<div class="tw"><table><thead><tr><th>사옥</th><th>운용 방향</th>${Y3.map(y=>`<th>${y}<br><small class="mut">투자수익률 (순위)</small></th>`).join('')}<th>${Y3.length}년 평균</th><th>평균 미달<br>횟수</th><th>자산가치</th><th>임대손익</th></tr></thead><tbody>
+  ${R.map(r=>`<tr class="click" data-go="${esc(r.name)}"><td><b>${esc(r.name)}</b></td><td>${sig(r)}</td>${Y3.map(y=>{const x=(r.avgL||[]).find(q=>q.y===y),c=x&&calc1(y,r.name);return `<td title="${c?`임대 ${pc(c.yoy.rent)} + 자본 ${pc(c.yoy.cap)}`:''}">${x?okT(pc(x.t)+(x.rk?` (${x.rk})`:''),x.low)+(c.est?'*':''):'-'}${c?`<div class="mut" style="font-size:.66rem;font-weight:500">임대 ${pc(c.yoy.rent)}</div>`:''}</td>`}).join('')}<td><b>${pc(r.avgT)}</b>${r.avgR?` <span class="mut">(${r.avgR})</span>`:''}</td><td>${IDC.has(r.name)?'-':r.nLow+'회'}</td><td>${eok(r.v)}</td><td>${eok(r.J)}${r.est?'*':''}</td></tr>`).join('')}<tr><td><b>사옥 평균</b></td><td class="mut">전산센터 제외</td>${Y3.map(y=>`<td><b>${pc(rankOf(y).avg)}</b></td>`).join('')}<td><b>${pc(avg3(Y3))}</b></td><td>-</td><td>-</td><td>-</td></tr></tbody></table></div>
+  <p class="note">빨간 숫자 = 그 해 사옥 평균 미달. 평균 = 전산센터를 뺀 사옥별 투자수익률의 단순평균(전체 수익률은 합계 금액 기준이라 다름). 괄호 = 전산센터(부평·천안)를 뺀 순위. * = 결산 전이라 직전 연도 임대손익 사용. 금액 억원.${Y3.some(y=>!totOf(y))?' <b style="color:var(--y)">전년 감정가가 없어 계산하지 못한 연도가 있습니다. 입력·설정의 자산가치에 넣어 주세요.</b>':''}</p>`}
 function ov(){const R=rows(),T=k=>R.reduce((s,r)=>s+(r[k]||0),0),t=totOf(S.y),Y3=y3(S.y),n=k=>R.filter(r=>r.k===k),nm=k=>n(k).map(r=>esc(r.name.replace(/사옥$/,''))).join('·')||'-';
-  return `${head(`보유사옥 전략 청사진 <span class="mut" style="font-size:.9rem;font-weight:600">· ${S.y}년 · ${S.basis==='star'?'★ 당사환산':'☆ 실현'}</span>`,`투자수익률 3개년 연속 하위 ${LOWN}개 사옥을 골라 운용 방향(보유·개선·심층 검토)을 정합니다 · 단위 억원`)}
+  return `${head(`보유사옥 전략 청사진 <span class="mut" style="font-size:.9rem;font-weight:600">· ${S.y}년 · ${S.basis==='star'?'★ 당사환산':'☆ 실현'}</span>`,`투자수익률이 3년 모두 사옥 평균보다 낮은 사옥을 골라 운용 방향(보유·개선·심층 검토)을 정합니다 · 단위 억원`)}
   <div class="kpis"><div class="kpi"><small>보유 사옥</small><b>${R.length}</b><span>자산가치 ${eok(T('v'))}억 · 취득가 ${eok(T('acq'))}억</span></div>
     <div class="kpi hl"><small>투자수익률 (전체)</small><b>${t?pc(t.tot):'-'}</b><span>${t?`임대 ${pc(t.rent)} + 자본 ${pc(t.cap)}`:'전년 감정가 입력 필요'}</span></div>
-    <div class="kpi g"><small>보유</small><b>${n('g').length}</b><span>3개년 연속 하위 해당 없음</span></div>
+    <div class="kpi g"><small>보유</small><b>${n('g').length}</b><span>3년 연속 평균 미달 해당 없음</span></div>
     <div class="kpi y"><small>개선</small><b>${n('y').length}</b><span>${nm('y')}</span></div>
     <div class="kpi r"><small>심층 검토</small><b>${n('r').length}</b><span>${nm('r')}</span></div></div>
   ${flowCard(R)}
@@ -697,8 +697,8 @@ function ov(){const R=rows(),T=k=>R.reduce((s,r)=>s+(r[k]||0),0),t=totOf(S.y),Y3
   <div class="card"><h3>연도별 투자수익률</h3>${yrTable(R,Y3)}</div>`}
 const helpRate=()=>help(`<b>투자수익률</b> = 임대수익률 + 자본수익률 (한국부동산원 투자수익률 참고)<br>· 임대수익률 = 임대손익 ÷ 전년 감정가<br>· 자본수익률 = (올해 감정가 − 전년 감정가) ÷ 전년 감정가<br><b>전년 감정가로 나누는 이유</b>: 1년 전 건물 가치를 원금으로 보고, 그 원금으로 1년간 번 성과를 계산`);
 function jd(){const R=rows(),Y3=y3(S.y);
-  return `${head(`1차 · 수익률 순위 ${helpRate()}`,`전산센터를 뺀 사옥끼리 비교해 ${Y3.map(y=>y.slice(2)).join('·')}년 모두 하위 ${LOWN}개에 든 사옥을 고릅니다`)}
-  <div class="kpis">${[['g','보유','3개년 연속 하위 해당 없음'],['y','개선','3개년 연속 하위 또는 공실 최다'],['r','심층 검토','3개년 연속 하위 중 3년 평균 최하위'],['t','제외','전산센터(부평·천안)']].map(([k,t,d])=>`<div class="kpi ${k}"><small>${t}</small><b>${R.filter(r=>r.k===k).length}</b><span>${d}</span></div>`).join('')}</div>
+  return `${head(`1차 · 수익률 순위 ${helpRate()}`,`전산센터를 뺀 사옥끼리 비교해 ${Y3.map(y=>y.slice(2)).join('·')}년 모두 평균보다 낮은 사옥을 고릅니다`)}
+  <div class="kpis">${[['g','보유','3년 연속 평균 미달 해당 없음'],['y','개선','3년 모두 평균 미달 또는 공실 최다'],['r','심층 검토','3년 모두 평균 미달 중 3년 평균 최하위'],['t','제외','전산센터(부평·천안)']].map(([k,t,d])=>`<div class="kpi ${k}"><small>${t}</small><b>${R.filter(r=>r.k===k).length}</b><span>${d}</span></div>`).join('')}</div>
   <div class="card"><h3>사옥별 순위 <small>아래 작은 글씨 = 임대수익률</small></h3>${yrTable(R,Y3)}</div>`}
 function sellCard(R){const T=R.filter(r=>!IDC.has(r.name)&&(S.allS||s1ok(r)===false)),ar=reRate();
   return `<div class="card"><h3>보유 vs 매각 연간 수익 · ${S.y}년 <small>백만원 · 당사 사용분은 임대 기준가 환산</small></h3>
@@ -728,22 +728,22 @@ const CRIT2=[['접근','지하철',25,'승강장 250m 이내 (환승역 350m)','
   ['기타(장래 동향)','지가 추세',12.5,'공시지가 5년 연평균 ≥ 전국 표준지 변동률','0% 이상 ~ 전국 미만','하락','같은 기간 전국 표준지공시지가 변동률과 비교 (국토교통부 공시: 22년 10.17 · 23년 −5.92 · 24년 1.10 · 25년 2.93 · 26년 3.35%)','lp','lp26','브이월드 개별공시지가'],
   ['기타(장래 동향)','거래 유동성',12.5,'3개 중 2개 이상 충족','1개 충족','0개','①최근 12개월 거래 ≥ 전국 시군구 중앙값 ②전국 대비 비중 증가 ③직전 12개월보다 증가 — 한국부동산원 건축물거래현황(국가승인통계)','liq','','KOSIS(월)']];
 const CRIT2R=[['버스','사옥 모두 400m 안에 정류장(국토부 도시지역 기준) · 변별력 없음'],['동종타사','객관 기준 없음'],['소득','시도 단위 통계라 같은 시도 사옥끼리 차이 없음'],['도로접면','사옥 대부분 광대로 접면 · 감정가에 이미 반영'],['용도지역','사옥 대부분 상업지역 · 감정가에 이미 반영']];
-const CRIT3=[['공실 해소','공실 면적 × (평당 임대료 + 관리비) × 12 × 해소율','해소율은 가정치 — 지역 임차 수요로 조정'],['추가 임대면적','당사 사용 축소분·유휴 공간 면적 × (임대료 + 관리비) × 12','강당·식당·로비 용도변경 등'],['비용 절감','관리비용을 항목별로 나눠 큰 항목부터 절감액 산정','도급 인원·단가 재산정, 에너지'],['개선 후 투자수익률','당해 투자수익률 + (수익 증대 + 비용 절감) ÷ 전년 감정가','1차와 같은 산식'],['확인할 것',`개선 후 하위 ${LOWN}개를 벗어나는가`,'다른 사옥은 현재 수익률로 비교']];
-const CRIT4=[['대상','3개년 연속 하위 사옥 중 3년 평균 최하위','매각 대상이 아니라 심층 검토 대상'],['대안 비교','현행 보유 / 개선 후 보유 / 매각 후 재투자의 연간 손익','재투자 수익률은 가정치'],['영업 거점','영업상 꼭 필요한 사옥인가 — 예 → 보유(밸류업)','영업부서 회신'],['옮길 곳','거점이 아니면 대체 임차지 확인 — 있음 → 대체 임차 · 없음 → 세일앤리스백','임대 매물 조사'],['최종 결정','담당자 결정이 제안보다 우선','']];
+const CRIT3=[['공실 해소','공실 면적 × (평당 임대료 + 관리비) × 12 × 해소율','해소율은 가정치 — 지역 임차 수요로 조정'],['추가 임대면적','당사 사용 축소분·유휴 공간 면적 × (임대료 + 관리비) × 12','강당·식당·로비 용도변경 등'],['비용 절감','관리비용을 항목별로 나눠 큰 항목부터 절감액 산정','도급 인원·단가 재산정, 에너지'],['개선 후 투자수익률','당해 투자수익률 + (수익 증대 + 비용 절감) ÷ 전년 감정가','1차와 같은 산식'],['확인할 것','개선 후 사옥 평균을 넘는가','평균은 현재 수익률 기준']];
+const CRIT4=[['대상','3년 모두 평균 미달 사옥 중 3년 평균 최하위','매각 대상이 아니라 심층 검토 대상'],['대안 비교','현행 보유 / 개선 후 보유 / 매각 후 재투자의 연간 손익','재투자 수익률은 가정치'],['영업 거점','영업상 꼭 필요한 사옥인가 — 예 → 보유(밸류업)','영업부서 회신'],['옮길 곳','거점이 아니면 대체 임차지 확인 — 있음 → 대체 임차 · 없음 → 세일앤리스백','임대 매물 조사'],['최종 결정','담당자 결정이 제안보다 우선','']];
 /* ---------- 판정 기준(설명서) 화면 ---------- */
 function critCards(){const HD=(no,t,goal,tab,sm)=>`<div class="ahd"><span class="ano2">${no}</span><h3>${t} ${help(goal)}${sm?` <small>${sm}</small>`:''}</h3><button class="btn" data-tab="${tab}" style="margin-left:auto">화면으로 →</button></div>`;const T=(h,rows)=>`<div class="tw"><table class="arule ctab"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
   const src=(...ks)=>ks.filter(Boolean).map(lk).join(' · ');
   const bx=(t,b,e,k)=>`<div class="dbx${k?' '+k:''}"><small>${t}</small><b>${b} ${e?help(e):''}</b></div>`,yc=a=>`<span class="dyc">${a.map(x=>`<i class="${x?'o':'x'}">${x?'✓':'✗'}</i>`).join('')}</span>`;
   const loc=T(['조건','항목','배점','상','중','하','근거'],[...CRIT2.map(c=>`<tr><td class="mut">${c[0]}</td><td><b>${c[1]}</b></td><td><b>${c[2]}</b></td><td style="text-align:left">${c[3]}</td><td style="text-align:left">${c[4]}</td><td style="text-align:left">${c[5]}</td><td style="text-align:left">${help(c[6]+'<br>자료: '+c[9])} ${src(c[7],c[8])}</td></tr>`),`<tr class="tot"><td colspan="2">합계</td><td><b>100</b></td><td colspan="4" style="text-align:left">상 100% · 중 50% · 하 0% ${help('자료 없는 항목은 만점에서 빼고 100점으로 환산 · 개발계획·거래 유동성은 담당자 직접 판단이 자동값보다 우선')}</td></tr>`]),t3=C=>T(['구분','기준','참고'],C.map(c=>`<tr><td><b>${c[0]}</b></td><td style="text-align:left">${c[1]}</td><td class="mut">${c[2]||'-'}</td></tr>`));
-  return `<div class="card">${HD(1,'수익률 — 3년 내내 하위인 사옥은 어디인가','한 해의 공실·감정가 변동을 걸러내고 구조적으로 수익이 낮은 사옥을 찾습니다.','jd')}
+  return `<div class="card">${HD(1,'수익률 — 3년 내내 평균보다 낮은 사옥은 어디인가','한 해의 공실·감정가 변동을 걸러내고 구조적으로 수익이 낮은 사옥을 찾습니다.','jd')}
     <p class="note"><b>투자수익률</b> = 임대손익 ÷ 전년 감정가 + 감정가 증가액 ÷ 전년 감정가 ${lk('reb')} ${helpRate()}</p>
-    <div class="k1g"><div class="q">최근 3년 <b>모두</b><br>하위 ${LOWN}개?</div><div class="ar">아니오 →</div><div class="o g">보유<small>공실 최다 사옥은 개선</small></div>
+    <div class="k1g"><div class="q">최근 3년 <b>모두</b><br>평균 미달?</div><div class="ar">아니오 →</div><div class="o g">보유<small>공실 최다 사옥은 개선</small></div>
       <div class="dn">예 ↓</div><div></div><div></div>
       <div class="q">그중 3년 평균이<br><b>최하위</b>?</div><div class="ar">아니오 →</div><div class="o y">개선</div>
       <div class="dn">예 ↓</div><div></div><div></div>
       <div class="o r">심층 검토</div><div></div><div></div></div>
     <p class="note" style="margin:8px 0 0">※ 전산센터(부평·천안)는 용도가 달라 순위 비교에서 제외하고 전력 등 비용 절감을 따로 검토</p></div>
-  <div class="card">${HD(2,'입지 — 위치 경쟁력은 있는가','1차에서 고른 사옥의 입지를 봅니다. 67점 이상이면 보유(입지 우수).','loc','100점 · 4개 조건 × 25점 · 67↑ 좋음 · 33 미만 나쁨')}${loc}
+  <div class="card">${HD(2,'입지 — 위치 경쟁력은 있는가','1차에서 고른 사옥의 입지를 봅니다. 67점 이상이면 보유하며 개선합니다.','loc','100점 · 4개 조건 × 25점 · 67↑ 좋음 · 33 미만 나쁨')}${loc}
   <p class="note" style="margin:8px 0 0">배점 구조 ${help('토지보상평가지침(한국감정평가사협회) 제15조의2·별표1(상업지대): 조건마다 같은 배점, 항목은 균등 배분. 가로조건(도로접면)은 사옥 간 변별력이 없어 제외.')} · 참고 표시(0점) ${help(CRIT2R.map(c=>c[0]+': '+c[1]).join('<br>'))} ${CRIT2R.map(c=>c[0]).join('·')}</p></div>
   <div class="card">${HD(3,'개선 — 고치면 수익률이 얼마나 오르는가','공실 해소·추가 임대면적으로 수익을 늘리고 비용을 줄였을 때의 투자수익률과 순위를 봅니다.','imp')}${t3(CRIT3)}</div>
   <div class="card">${HD(4,'심층 검토 — 어떤 대안이 가장 나은가','보유·개선·매각 대안과 영업 거점 필요성을 함께 보고 결정합니다.','fin')}${t3(CRIT4)}</div>`}
@@ -752,10 +752,10 @@ function alg(){
   const ul=L=>`<ul class="aul">${L.map(x=>`<li>${x}</li>`).join('')}</ul>`,res=L=>`<div class="ares">${L.map(([t,k,d])=>`<div>${stag(t,k)}<span>${d}</span></div>`).join('')}</div>`;
   const box=(t,s,k)=>`<div class="fb ${k||''}"><b>${t}</b>${s?`<small>${s}</small>`:''}</div>`;
   const flow=`<div class="aflow">
-    ${box('1차 수익률',`3개년 연속 하위 ${LOWN}개인가`)}<i>→</i>${box('2차 입지','위치 경쟁력이 있는가')}<i>→</i>${box('3차 개선','고치면 얼마나 오르는가')}<i>→</i>${box('4차 심층 검토','대안 비교 · 영업 거점')}<i>→</i>${box('운용 방향','보유 · 개선 · 심층 검토','g')}</div>
+    ${box('1차 수익률','3년 모두 평균 미달인가')}<i>→</i>${box('2차 입지','위치 경쟁력이 있는가')}<i>→</i>${box('3차 개선','고치면 얼마나 오르는가')}<i>→</i>${box('4차 심층 검토','대안 비교 · 영업 거점')}<i>→</i>${box('운용 방향','보유 · 개선 · 심층 검토','g')}</div>
     <p class="note" style="margin:10px 0 0">1차에서 고른 사옥만 다음 단계로 넘어갑니다. 전산센터(부평·천안)는 순위 비교에서 제외합니다.</p>`;
   return `${head('판정 기준','사옥별 운용 방향(보유·개선·심층 검토)을 어떤 순서와 기준으로 정하는지 설명합니다')}
-  <div class="card"><h3>판단 원칙</h3>${ul(['<b>우리 사옥끼리 비교</b> — 특정 수치로 자르지 않고 같은 산식으로 계산한 투자수익률 순위를 봅니다.','<b>3개년을 연속으로</b> — 한 해만 보면 일시적인 공실이나 감정가 변동에 순위가 흔들립니다. 3년 내내 하위면 구조적인 문제로 봅니다.','<b>매각이 아니라 심층 검토</b> — 가장 낮은 사옥도 원인·개선·대안을 비교한 뒤 결정합니다.','<b>근거가 있는 기준만</b> — 입지 기준은 법령·지침·공공통계에 근거를 둡니다.'])}</div>
+  <div class="card"><h3>판단 원칙</h3>${ul(['<b>우리 사옥끼리 비교</b> — 예금이자 같은 외부 수치가 아니라 같은 산식으로 계산한 우리 사옥 평균과 비교합니다.','<b>3개년을 연속으로</b> — 한 해만 보면 일시적인 공실이나 감정가 변동에 결과가 흔들립니다. 3년 내내 평균보다 낮으면 구조적인 문제로 봅니다.','<b>매각이 아니라 심층 검토</b> — 가장 낮은 사옥도 원인·개선·대안을 비교한 뒤 결정합니다.','<b>근거가 있는 기준만</b> — 입지 기준은 법령·지침·공공통계에 근거를 둡니다.'])}</div>
   <div class="card"><h3>판단 흐름</h3>${flow}</div>
   ${critCards()}
 `}
@@ -791,7 +791,7 @@ function impCalc(nm){const o=I2(nm),vd=vacDef(nm),V=o.vac,py=num(V.py)??vd.py??0
   const rev=vacGain+addGain+legacy.rev,cut=save+legacy.cut;
   return{py,rent,mng,rate,vacGain,vacFull,addGain,C,tot,save,gfa:g,per,bench,over,chg,rev,cut,legacy}}
 function s3(r){const x=impCalc(r.name),add=x.rev+x.cut,o=rankOf(S.y),oth=o.L.filter(q=>q.n!==r.name),after=r.pv&&r.totR!=null?r.totR+add/r.pv:null,ar=after==null||IDC.has(r.name)?null:1+oth.filter(q=>q.t>after).length;
-  const lim=oth[o.N-LOWN-1],need=lim&&r.pv&&r.totR!=null?Math.max(0,(lim.t-r.totR)*r.pv):null;return{cut:x.cut,rev:x.rev,add,after,ar,ok:add>0&&ar!=null?ar<=o.N-LOWN:(add>0?null:false),need,x}}
+  const need=o.avg!=null&&r.pv&&r.totR!=null&&!IDC.has(r.name)?Math.max(0,(o.avg-r.totR)*r.pv):null;return{cut:x.cut,rev:x.rev,add,after,ar,ok:add>0&&ar!=null?after>=o.avg:(add>0?null:false),need,x}}
 /* 도넛 차트 (SVG) */
 function donut(C,o={}){const T=C.reduce((s,c)=>s+(c.v||0),0),R=o.r||70,W=o.w||26,cx=R+4,cy=R+4;if(!T)return `<div class="mut" style="font-size:.8rem;padding:30px 0;text-align:center">금액을 넣으면 차트가 그려집니다</div>`;
   let a=-Math.PI/2;const arcs=C.filter(c=>c.v>0).map(c=>{const da=c.v/T*Math.PI*2,a2=a+da,lg=da>Math.PI?1:0,p=(ang,rr)=>[cx+rr*Math.cos(ang),cy+rr*Math.sin(ang)],[x1,y1]=p(a,R),[x2,y2]=p(a2-1e-6,R),[x3,y3]=p(a2-1e-6,R-W),[x4,y4]=p(a,R-W);const d=`M${x1},${y1}A${R},${R} 0 ${lg} 1 ${x2},${y2}L${x3},${y3}A${R-W},${R-W} 0 ${lg} 0 ${x4},${y4}Z`;a=a2;return `<path d="${d}" fill="${c.col}" stroke="var(--panel)" stroke-width="1.5"${o.sel===c.k?' style="filter:brightness(1.25)"':''} data-icat="${c.k||''}"><title>${esc(c.l)} ${fm(c.v)} (${(c.v/T*100).toFixed(1)}%)</title></path>`}).join('');
@@ -830,19 +830,18 @@ function imp(){const R=rows(),T=R.filter(r=>!IDC.has(r.name)&&(S.allS||s1ok(r)==
     ${sel==='도급'?'<p class="note">결산 도급료는 FM·미화·경비 통합 계약 총액입니다. 계약서 내역으로 나눠 넣으면 나머지는 "미구분"으로 남습니다.</p>':''}`:`<p class="note">${q.l}은 결산 지출내역에 없어 직접 입력합니다. "+ 세부 항목"으로 추가하세요.</p>`}</div>`}
   const costCard=`<div class="card"><h3>③ 비용 절감 — 관리비용 드릴다운 <small>관리비용 100 → 항목별 비중 → 큰 항목의 세부 비중 → 절감액</small></h3>${lvl0}${lvl1}${lvl2}</div>`;
   const resCard=`<div class="card"><h3>개선 결과 · ${esc(nm)}</h3><div class="ichain"><div><small>현재 투자수익률</small><b>${pc(r.totR)}</b><span>${S.y}년${rankOf(S.y).r[nm]?` · ${rankOf(S.y).r[nm]}위`:''}</span></div><i>+</i><div><small>수익 증대</small><b class="pos">${fm(x.rev)}</b><span>공실 ${fm(x.vacGain)} · 추가 ${fm(x.addGain)}${x.legacy.rev?` · 기타 ${fm(x.legacy.rev)}`:''}</span></div><i>+</i><div><small>비용 절감</small><b class="pos">${fm(x.cut)}</b><span>${x.legacy.cut?`세부 ${fm(x.save)} · 기타 ${fm(x.legacy.cut)}`:'관리비용 절감안'}</span></div><i>÷</i><div><small>전년 감정가</small><b>${eok(r.pv)}</b><span>억원</span></div><i>=</i><div class="${c.add?(c.ok?'g':'r'):''}"><small>개선 후 투자수익률</small><b>${c.add?pc(c.after):'-'}</b><span>${c.add&&c.ar?c.ar+'위 (다른 사옥은 현재 기준)':'-'}</span></div></div>
-    <p class="note" style="margin-top:10px">하위 ${LOWN}개를 벗어나는 데 필요한 개선액 <b>${c.need!=null?fm(c.need):'-'}</b>백만원 · ${c.add?(c.ok?stag(`하위 ${LOWN}개 벗어남`,'g'):stag(`개선 후에도 하위 ${LOWN}개`,'y')):'<span class="mut">개선안을 넣어 주세요</span>'}</p></div>`;
+    <p class="note" style="margin-top:10px">사옥 평균까지 필요한 개선액 <b>${c.need!=null?fm(c.need):'-'}</b>백만원 · ${c.add?(c.ok?stag('평균 이상','g'):stag('개선 후에도 평균 미달','y')):'<span class="mut">개선안을 넣어 주세요</span>'}</p></div>`;
   return `${hd}<div class="det">${list}<div style="display:grid;gap:18px;min-width:0">${resCard}${vacCard}${addCard}${costCard}</div></div>`}
 
 /* ---------- 판단 흐름: 1차 수익률 → 2차 입지 → 3차 개선 → 4차 심층 검토 ---------- */
 function flow(r){if(IDC.has(r.name))return{done:1,sug:'제외(전산센터)',why:'전력 절감방안 별도 검토',k:'t'};
-  const a=s1ok(r);if(a==null)return{sug:'-',why:'3개년 자료 필요',k:''};if(a)return{done:1,sug:'보유',why:'3개년 연속 하위 해당 없음',k:'g'};
+  const a=s1ok(r);if(a==null)return{sug:'-',why:'3개년 자료 필요',k:''};if(a)return{done:1,sug:'보유',why:'3년 연속 평균 미달 해당 없음',k:'g'};
   const c=s3(r),im=c.add?` · 개선 시 ${pc(c.after)}`:'',L=s2(r.name);
   if(!r.low3)return{sug:'개선',why:`공실 ${f1(vacPy(r.name))}평(최다)${im}`,k:'y'};
   const o=SG('st4')[r.name]||{};
   if(r.k==='r'){if(o.need==='예')return{sug:'보유(밸류업)',why:'영업 거점 역할 → 가치 제고',k:'g'};
     if(o.need==='아니오')return o.alt==='있음'?{sug:'매각 · 대체 임차',why:'영업 거점 아님 · 옮길 곳 있음',k:'r'}:o.alt==='없음'?{sug:'매각 · 세일앤리스백',why:'영업 거점 아님 · 옮길 곳 없음',k:'r'}:{sug:'심층 검토',why:'영업 거점 아님 · 대체 임차지 확인 필요',k:'r'}}
-  if(L.g==='좋음')return{sug:'보유(입지 우수)',why:'3개년 연속 하위이나 입지 좋음',k:'g'};
-  return r.k==='r'?{sug:'심층 검토',why:`3개년 연속 하위 · 3년 평균 최하위${im}`,k:'r'}:{sug:'개선',why:`3개년 연속 하위 ${LOWN}개${im}`,k:'y'}}
+  return r.k==='r'?{sug:'심층 검토',why:`3년 모두 평균 미달 · 3년 평균 최하위${im}`,k:'r'}:{sug:'개선',why:`3년 모두 평균 미달${L.g==='좋음'?' · 입지 좋음(보유하며 개선)':''}${im}`,k:'y'}}
 function flowCard(R){const f1_=R.filter(r=>s1ok(r)===false),G=R.filter(r=>!IDC.has(r.name)),f2=f1_.filter(r=>s2(r.name).g!=='좋음'),f3=f1_.filter(r=>s3(r).add>0),f4=f1_.filter(r=>r.k==='r');
   const step=(n,t,c,sub,tab)=>`<button class="fstep" data-tab="${tab}"><small>${n}</small><b>${c}</b><span>${t}</span><em>${sub}</em></button>`;
   return `<div class="card"><h3>판단 흐름 <small>${S.y}년 기준 · 단계를 누르면 해당 화면으로</small></h3><div class="flow">
@@ -850,7 +849,7 @@ function flowCard(R){const f1_=R.filter(r=>s1ok(r)===false),G=R.filter(r=>!IDC.h
     ${step('2차 입지','입지 보통·나쁨',f2.length,'객관 지표 100점','loc')}<i>→</i>
     ${step('3차 개선','개선안 입력',f3.length,'공실·추가면적·비용절감','imp')}<i>→</i>
     ${step('4차 심층 검토','대안 비교',f4.length,'보유·개선·매각, 영업 거점','fin')}</div>
-  <div class="tw"><table><thead><tr><th>사옥</th><th>1차 3년 평균</th><th>하위 ${LOWN}개 횟수</th><th>2차 입지</th><th>3차 개선 후 (${S.y})</th><th>4차 영업 거점</th><th>운용 방향</th><th style="text-align:left">사유</th></tr></thead><tbody>
+  <div class="tw"><table><thead><tr><th>사옥</th><th>1차 3년 평균</th><th>평균 미달 횟수</th><th>2차 입지</th><th>3차 개선 후 (${S.y})</th><th>4차 영업 거점</th><th>운용 방향</th><th style="text-align:left">사유</th></tr></thead><tbody>
   ${R.map(r=>{const p=s1ok(r)===false,L=s2(r.name),c=s3(r),o=SG('st4')[r.name]||{},d=fdec(r),z='<span class="mut">-</span>';
     return `<tr class="click" data-go="${esc(r.name)}"><td><b>${esc(r.name)}</b></td><td>${pc(r.avgT)}${r.avgR?` <span class="mut">(${r.avgR}위)</span>`:''}</td><td>${IDC.has(r.name)?z:r.nLow+'회'}</td><td>${p?(L.g?stag(L.g,L.g==='좋음'?'g':L.g==='나쁨'?'r':'y'):'<span class="mut">미확인</span>'):z}</td><td>${p?(c.add?`${pc(r.totR)} → <b>${pc(c.after)}</b> <span class="mut">(${c.ar}위)</span>`:'<span class="mut">미입력</span>'):z}</td><td>${r.k==='r'?(o.need?`${o.need==='예'?'거점 역할':'거점 아님'}${o.alt?' · 옮길 곳 '+esc(o.alt):''}`:'<span class="mut">확인 중</span>'):z}</td><td>${stag(d,DEC_K(d))}${o.dec||IDC.has(r.name)?'':'<small class="mut"> 제안</small>'}</td><td style="text-align:left" class="mut">${esc(flow(r).why)}</td></tr>`}).join('')}</tbody></table></div></div>`}
 
@@ -882,7 +881,7 @@ function fin(){const R=rows(),T=R.filter(r=>S.allS?!IDC.has(r.name):r.k==='r');
     ${row('세일앤리스백 (마스터리스)',L.lb,`<div class="mut" style="font-size:.7rem">연 임차료 ${inp('lb',o.lb,fm(x.rent),70)} 백만원 · 당사환산 ${x.rentY||''}</div>`)}
     ${row('대체 임차지',L.alt,`<div class="mut" style="font-size:.7rem">면적 ${inp('aPy',o.aPy,L.py!=null?f1(L.py):'평',76)}평 · 임대료 ${inp('aR',o.aR,'원/평/월',70)} · 관리비 ${inp('aM',o.aM,'원/평/월',70)}</div>`)}
     </tbody></table></div><p class="note">보증금 ${inp('depM',o.depM,'10',40)}개월 · 상승률 ${inp('g',o.g,String(rentG()),40)}% · 재투자 수익률 ${inp('rr',o.rr,L.rr!=null?String(L.rr):'',44)}%</p></div>`}).join('')||'<p class="note">오른쪽 위에서 사옥을 고르면 계산합니다.</p>'}</div>`;
-  return `${head(`4차 · 심층 검토`,`3개년 연속 하위이면서 3년 평균이 가장 낮은 사옥의 대안(보유 · 개선 · 매각)을 비교합니다`)}${altCard(R)}${tbl}${ana}${sellCard(R)}`}
+  return `${head(`4차 · 심층 검토`,`3년 모두 평균 미달이면서 3년 평균이 가장 낮은 사옥의 대안(보유 · 개선 · 매각)을 비교합니다`)}${altCard(R)}${tbl}${ana}${sellCard(R)}`}
 
 function dt(){const R=rows();if(!S.sel||!R.find(r=>r.name===S.sel))S.sel=(R[0]||{}).name;const r=R.find(x=>x.name===S.sel);if(!r)return '';const d=det(r.name),L=locEval(r.name);
   return `<div class="det">${blist(R,x=>pc(x.totR,1))}<div style="display:grid;gap:18px;min-width:0">
@@ -1010,7 +1009,7 @@ function rMatrix(R){const W=640,H=400,P={l:50,r:30,t:20,b:40},pts=R.filter(r=>r.
     ${pts.filter(p=>p.y!=null).map(p=>`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="6" fill="${{g:'#1a9850',y:'#f2a900',r:'#d62828'}[DEC_K(p.d)]||'#5b6675'}" stroke="#fff" stroke-width="1.5"/><text x="${X(p.x)+9}" y="${Y(p.y)+4}" font-size="10" font-weight="700" fill="#1b2430">${esc(p.r.name.replace(/사옥$/,''))}</text>`).join('')}</svg>`}
 function rAsset(r){const nm=r.name,bd=DB.cache['bd:'+nm]||{},ld=DB.cache['ld:'+nm]||{},ch=ld.ch||{},B=bldMain(bd),m=B&&B.m;return{bd,ld,ch,m,addr:bd.road||ld.addr||(SEED[nm]||[])[3]||'-',apr:(()=>{const mu=num((DB.cfg.aprY||{})[nm]);if(mu)return String(mu);const t=x=>String(x||'').trim();if(m&&t(m.apr))return t(m.apr).slice(0,4);if(m&&t(m.stc))return t(m.stc).slice(0,4)+'(착공)';if(m&&t(m.pms))return t(m.pms).slice(0,4)+'(허가)';return '대장 미기재'})(),fl:m?`${m.up}F / B${m.dn}`:'-',plat:(m&&m.plat)||ch.area||null,tot:m&&m.tot||null,zone:[ch.zone].filter(Boolean).join('')||'-'}}
 function rFlow(r){const L=s2(r.name),E=locEval(r.name),c=s3(r),o=SG('st4')[r.name]||{},F=flow(r),d=fdec(r);
-  return [['1차 수익률',IDC.has(r.name)?'전산센터(순위 제외)':`3년 평균 ${pc(r.avgT)}${r.avgR?` (${r.avgR}위)`:''} · 하위 ${LOWN}개 ${r.nLow}회`,r.l,r.k==='g'?'g':r.k==='y'?'y':r.k==='r'?'r':''],
+  return [['1차 수익률',IDC.has(r.name)?'전산센터(순위 제외)':`3년 평균 ${pc(r.avgT)}${r.avgR?` (${r.avgR}위)`:''} · 평균 미달 ${r.nLow}회`,r.l,r.k==='g'?'g':r.k==='y'?'y':r.k==='r'?'r':''],
     ['2차 입지',E.v?`${E.sc}점 (${E.F.length}개 항목)`:'자료 없음',L.g||'-',L.g==='좋음'?'g':L.g==='나쁨'?'r':'y'],
     ['3차 개선',c.add?`절감 ${c.cut.toLocaleString('ko-KR')} + 개선 ${c.rev.toLocaleString('ko-KR')}백만원 → ${pc(c.after)}`:'미입력',c.add?(c.ar?c.ar+'위':'-'):'-',c.add?(c.ok?'g':'y'):''],
     ['4차 심층 검토',`영업 거점 ${o.need||'-'} · 옮길 곳 ${o.alt||'-'}`,d,DEC_K(d)]]}
@@ -1030,17 +1029,17 @@ function reportHtml(){const R=rows(),Ys=rYrs(),D=R.map(fdec),cnt=re=>D.filter(d=
   const cover=`<section class="rpg rcv"><div class="rcvb"><small>${S.y}년 결산 기준</small><h1>보유사옥<br>전략 청사진</h1><p>사옥 ${R.length}개 · 1차 수익률 → 2차 입지 → 3차 개선 → 4차 심층 검토</p></div><div class="rcvf"><span>${rDate()}</span><b>총무부 · 부동산전략TFT</b></div></section>`;
   const toc=rPage('','목차','','',`<ol class="rtoc"><li><b>I. 총괄</b><span>검토 개요 · 판단 체계 · 판정 총괄 · 포트폴리오 매트릭스 · Action Plan</span></li><li><b>II. 사옥별 검토</b><span>${R.map(r=>r.name.replace(/사옥$/,'')).join(' · ')}</span></li><li><b>부록</b><span>A. 매각가치 · B. 기준 및 출처</span></li></ol>`);
   const p11=rPage('I-1','검토 개요','대상 자산',`보유 사옥 ${R.length}개의 수익성·입지를 같은 기준으로 비교해 운용 방향을 정함`,`<table class="rtb"><thead><tr><th>사옥</th><th>주소</th><th>사용승인</th><th>규모</th><th>대지(평)</th><th>연면적(평)</th><th>용도지역</th><th>취득가(억)</th><th>감정가(억)</th></tr></thead><tbody>${R.map(r=>{const A=rAsset(r);return `<tr><td><b>${esc(r.name)}</b></td><td class="l">${esc(A.addr)}</td><td class="c">${A.apr}</td><td class="c">${A.fl}</td><td>${pyA(A.plat)}</td><td>${pyA(A.tot)}</td><td class="c">${esc(A.zone)}</td><td>${eok2(r.acq)}</td><td>${eok2(r.v)}</td></tr>`}).join('')}</tbody><tfoot><tr><td><b>합계</b></td><td></td><td></td><td></td><td>${pyA(R.reduce((s,r)=>s+(rAsset(r).plat||0),0))}</td><td>${pyA(R.reduce((s,r)=>s+(rAsset(r).tot||0),0))}</td><td></td><td>${eok2(R.reduce((s,r)=>s+(r.acq||0),0))}</td><td>${eok2(R.reduce((s,r)=>s+(r.v||0),0))}</td></tr></tfoot></table><p class="rnt">규모·면적: 건축물대장(건축HUB) · 용도지역: 브이월드 토지특성 · 취득가·감정가: ${S.y}년 사옥별 투자수익률 결산</p>`);
-  const st=[['1차','수익률',`투자수익률 3개년 연속 하위 ${LOWN}개 사옥 선정`,'전산센터 제외 · 한 해의 공실·감정가 변동을 걸러냄 · 공실 최다 사옥은 개선 대상에 추가'],['2차','입지','4개 조건 6개 항목 100점','접근 · 환경 · 행정적 · 기타 각 25점 → 67점↑ 좋음'],['3차','개선','공실 해소·추가 임대면적·비용 절감 효과','개선 후 투자수익률 = 당해 투자수익률 + 개선 금액 ÷ 전년 감정가'],['4차','심층 검토','3년 평균 최하위 사옥의 대안 비교','현행 보유 · 개선 후 보유 · 매각 후 재투자, 영업 거점 필요성 확인']];
+  const st=[['1차','수익률',`투자수익률 3년 모두 평균 미달 사옥 선정`,'전산센터 제외 · 한 해의 공실·감정가 변동을 걸러냄 · 공실 최다 사옥은 개선 대상에 추가'],['2차','입지','4개 조건 6개 항목 100점','접근 · 환경 · 행정적 · 기타 각 25점 → 67점↑ 좋음'],['3차','개선','공실 해소·추가 임대면적·비용 절감 효과','개선 후 투자수익률 = 당해 투자수익률 + 개선 금액 ÷ 전년 감정가'],['4차','심층 검토','3년 평균 최하위 사옥의 대안 비교','현행 보유 · 개선 후 보유 · 매각 후 재투자, 영업 거점 필요성 확인']];
   const p12=rPage('I-2','판단 체계','4단계','수익률로 고르고, 입지·개선 여력을 본 뒤, 가장 낮은 사옥은 대안을 비교',`<div class="rflow">${st.map(([a,b,c,d],i)=>`<div class="rfs"><span>${a}</span><b>${b}</b><p>${c}</p><small>${d}</small></div>${i<3?'<i>▶</i>':''}`).join('')}</div>
     <div class="rg2" style="margin-top:6mm"><div><h5>전체 투자수익률</h5><table class="rtb"><thead><tr><th>연도</th><th>임대수익률</th><th>자본수익률</th><th>투자수익률</th></tr></thead><tbody>${Ys.map(y=>{const x=totOf(y);return `<tr><td class="c">${y}</td><td>${x?pc(x.rent):'-'}</td><td>${x?pc(x.cap):'-'}</td><td><b>${x?pc(x.tot):'-'}</b></td></tr>`}).join('')}</tbody></table></div>
     <div><h5>투자수익률 산식</h5><p class="rnt">임대수익률 = 임대손익 ÷ 전년 감정가<br>자본수익률 = 감정가 증가액 ÷ 전년 감정가<br>1년 전 가치를 원금으로 보고 1년간 번 성과를 계산</p></div></div>`);
-  const p13=rPage('I-3','운용 방향 총괄','',`보유 ${cnt(/^보유/)} · 개선 ${cnt(/^개선/)} · 심층 검토 ${cnt(/심층/)} · 제외 ${cnt(/제외/)}${cnt(/매각/)?` · 매각 ${cnt(/매각/)}`:''}`,`<table class="rtb"><thead><tr><th rowspan="2">사옥</th><th colspan="${Ys.length}">투자수익률 (순위)</th><th rowspan="2">3년 평균</th><th rowspan="2">하위 ${LOWN}개</th><th rowspan="2">2차 입지</th><th rowspan="2">3차 개선 후</th><th rowspan="2">임대손익(억)</th><th rowspan="2">운용 방향</th></tr><tr>${Ys.map(y=>`<th>${y}</th>`).join('')}</tr></thead><tbody>
-    ${R.map(r=>{const c3=s3(r),E=locEval(r.name),d=fdec(r),L=s2(r.name);return `<tr><td><b>${esc(r.name)}</b></td>${Ys.map(y=>{const x=(r.avgL||[]).find(q=>q.y===y);return `<td class="${x&&x.low?'neg':''}">${x?pc(x.t)+(x.rk?` (${x.rk})`:''):'-'}</td>`}).join('')}<td><b>${pc(r.avgT)}</b>${r.avgR?` (${r.avgR})`:''}</td><td class="c">${IDC.has(r.name)?'-':r.nLow+'회'}</td><td class="c">${L.g?rtag(L.g+(E.sc!=null?' '+E.sc:''),L.g==='좋음'?'g':L.g==='나쁨'?'r':'y'):'-'}</td><td>${c3.add?pc(c3.after):'-'}</td><td>${eok2(r.J)}</td><td class="c">${rtag(d,DEC_K(d))}</td></tr>`}).join('')}</tbody></table><p class="rnt">빨간 숫자 = 그 해 하위 ${LOWN}개 · 순위는 전산센터(부평·천안) 제외</p>`);
+  const p13=rPage('I-3','운용 방향 총괄','',`보유 ${cnt(/^보유/)} · 개선 ${cnt(/^개선/)} · 심층 검토 ${cnt(/심층/)} · 제외 ${cnt(/제외/)}${cnt(/매각/)?` · 매각 ${cnt(/매각/)}`:''}`,`<table class="rtb"><thead><tr><th rowspan="2">사옥</th><th colspan="${Ys.length}">투자수익률 (순위)</th><th rowspan="2">3년 평균</th><th rowspan="2">평균 미달</th><th rowspan="2">2차 입지</th><th rowspan="2">3차 개선 후</th><th rowspan="2">임대손익(억)</th><th rowspan="2">운용 방향</th></tr><tr>${Ys.map(y=>`<th>${y}</th>`).join('')}</tr></thead><tbody>
+    ${R.map(r=>{const c3=s3(r),E=locEval(r.name),d=fdec(r),L=s2(r.name);return `<tr><td><b>${esc(r.name)}</b></td>${Ys.map(y=>{const x=(r.avgL||[]).find(q=>q.y===y);return `<td class="${x&&x.low?'neg':''}">${x?pc(x.t)+(x.rk?` (${x.rk})`:''):'-'}</td>`}).join('')}<td><b>${pc(r.avgT)}</b>${r.avgR?` (${r.avgR})`:''}</td><td class="c">${IDC.has(r.name)?'-':r.nLow+'회'}</td><td class="c">${L.g?rtag(L.g+(E.sc!=null?' '+E.sc:''),L.g==='좋음'?'g':L.g==='나쁨'?'r':'y'):'-'}</td><td>${c3.add?pc(c3.after):'-'}</td><td>${eok2(r.J)}</td><td class="c">${rtag(d,DEC_K(d))}</td></tr>`}).join('')}</tbody></table><p class="rnt">빨간 숫자 = 그 해 사옥 평균(${Ys.map(y=>y+' '+pc(rankOf(y).avg)).join(', ')}) 미달 · 순위는 전산센터(부평·천안) 제외</p>`);
   const p14=rPage('I-4','포트폴리오 매트릭스','수익률 × 입지','가로: 3년 평균 투자수익률 · 세로: 입지 점수 · 점 색: 운용 방향(초록 보유 · 노랑 개선 · 빨강 심층 검토)',`<div class="rg2 rg73"><div>${rMatrix(R)}</div><div><h5>운용 방향별 사옥</h5>${[['보유',/^보유/],['개선',/^개선/],['심층 검토',/심층/],['매각',/매각/],['전산센터',/제외/]].map(([t,re])=>{const L=R.filter(r=>re.test(fdec(r)));return L.length?`<div class="rzn"><b>${t}</b><span>${L.map(r=>esc(r.name.replace(/사옥$/,''))).join(' · ')}</span></div>`:''}).join('')}</div></div>`);
   const p15=rPage('I-5','Action Plan','사옥별',`운용 방향과 후속 조치`,`<table class="rtb"><thead><tr><th>사옥</th><th>최종 결정</th><th class="l">근거</th><th class="l">개선 내용 (3차)</th><th>영업 거점 / 옮길 곳</th><th class="l">확인 내용 (4차)</th></tr></thead><tbody>${R.map(r=>{const d=fdec(r),F=flow(r),o3=SG('st3')[r.name]||{},o4=SG('st4')[r.name]||{};return `<tr><td><b>${esc(r.name)}</b></td><td class="c">${rtag(d,DEC_K(d))}</td><td class="l">${esc(F.why||'')}</td><td class="l">${esc(o3.memo||'-')}</td><td class="c">${esc(o4.need||'-')} / ${esc(o4.alt||'-')}</td><td class="l">${esc(o4.memo||'-')}</td></tr>`}).join('')}</tbody></table>`);
   const II=R.map((r,i)=>rSaok(r,i)).join('');
   const ax=rPage('부록 A','매각가치','감정가 기준',`매각 시 순매각대금과 연간 재투자 수익 · 보유 시 연간 수익과 비교`,`<table class="rtb"><thead><tr><th>사옥</th><th>감정가</th><th>세무상 장부가</th><th>법인세</th><th>매각비용</th><th>순매각대금</th><th>재투자 수익률(가정)</th><th>매각 시 연간</th><th>보유 시 연간</th><th>차이</th><th>장부가 출처</th></tr></thead><tbody>${R.map(r=>{const s=sellCalc(r)||{};return `<tr><td><b>${esc(r.name)}</b></td><td>${eok2(s.v)}</td><td>${eok2(s.tb)}</td><td>${eok2(s.tax)}</td><td>${eok2(s.cost)}</td><td><b>${eok2(s.net)}</b></td><td>${s.ar!=null?s.ar+'%':'-'}</td><td>${eok2(s.inv)}</td><td>${eok2(s.hold)}</td><td class="${s.diff>=0?'pos':'neg'}">${s.diff!=null?(s.diff>=0?'+':'')+eok2(s.diff):'-'}</td><td class="c mut">${esc(s.tbSrc||'-')}</td></tr>`}).join('')}</tbody></table><p class="rnt">단위 억원 · 법인세 = max(0, 감정가 − 세무상 장부가) × ${taxRate()}% · 매각비용 ${sellCostP()}% · 재투자 수익률은 가정치 · 보유 시 연간 = 임대손익(J)</p>`);
-  const bx=rPage('부록 B','기준 및 출처','',``,`<div class="rg2"><div><h5>판정 기준</h5><ul class="rul"><li>투자수익률 = 임대손익 ÷ 전년 감정가 + 감정가 증가액 ÷ 전년 감정가</li><li>1차: 전산센터 제외, 최근 3개년 연속 하위 ${LOWN}개 선정 → 3년 평균 최하위는 심층 검토, 나머지는 개선 · 공실 최다 사옥도 개선 · 그 외 보유</li><li>2차: 4개 조건 × 25점 · 상 100% · 중 50% · 하 0% → 67점↑ 좋음 · 33점 미만 나쁨 (자료 없는 항목 제외 후 환산)</li>${CRIT2.map(c=>`<li>${c[1]} (${c[2]}점): 상 ${c[3]} · ${c[4]!=='—'?'중 '+c[4]+' · ':''}하 ${c[5]} — ${c[6]}</li>`).join('')}<li>참고(0점): ${CRIT2R.map(c=>c[0]).join('·')}</li><li>3차: 개선 후 투자수익률과 순위 확인</li><li>4차: 현행 보유 · 개선 후 보유 · 매각 후 재투자 비교, 영업 거점 필요성 확인</li></ul></div>
+  const bx=rPage('부록 B','기준 및 출처','',``,`<div class="rg2"><div><h5>판정 기준</h5><ul class="rul"><li>투자수익률 = 임대손익 ÷ 전년 감정가 + 감정가 증가액 ÷ 전년 감정가</li><li>1차: 전산센터 제외, 최근 3년 모두 사옥 평균(단순평균) 미달 선정 → 3년 평균 최하위는 심층 검토, 나머지는 개선 · 공실 최다 사옥도 개선 · 그 외 보유</li><li>2차: 4개 조건 × 25점 · 상 100% · 중 50% · 하 0% → 67점↑ 좋음 · 33점 미만 나쁨 (자료 없는 항목 제외 후 환산)</li>${CRIT2.map(c=>`<li>${c[1]} (${c[2]}점): 상 ${c[3]} · ${c[4]!=='—'?'중 '+c[4]+' · ':''}하 ${c[5]} — ${c[6]}</li>`).join('')}<li>참고(0점): ${CRIT2R.map(c=>c[0]).join('·')}</li><li>3차: 개선 후 투자수익률과 순위 확인</li><li>4차: 현행 보유 · 개선 후 보유 · 매각 후 재투자 비교, 영업 거점 필요성 확인</li></ul></div>
     <div><h5>데이터 출처</h5><ul class="rul"><li>투자수익률·임대손익·감정가: ${esc((DB.years[S.y]||{}).src||S.y+'년 결산')}</li><li>건물 규모·층별: 국토교통부 건축HUB 건축물대장</li><li>토지·공시지가·소유구분: 브이월드(국토교통부)</li><li>실거래: 국토교통부 상업업무용 부동산 매매 실거래가</li><li>인구·소득·상권: 통계청 KOSIS · 한국부동산원</li><li>지하철·타사 위치: 카카오 로컬 · 버스: 서울시·경기도·국토부 TAGO 버스정보</li><li>개발계획: 공개 보도·고시 조사 (작성 시점 기준)</li></ul></div></div>`);
   return cover+toc+p11+p12+p13+p14+p15+II+ax+bx}
 /* 보고서 페이지 채우기: 본문을 페이지 여백에 맞게 확대(최대 1.6배) */
